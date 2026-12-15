@@ -148,7 +148,9 @@ services:
     profiles: [models]
     image: ghcr.io/berriai/litellm:v1.111.0
     command: ["--config", "/app/config.yaml", "--port", "4000"]
-    env_file: [.llm.env]
+    env_file:
+      - path: .llm.env
+        required: false   # clone mới chưa có file: `config`/CP0 vẫn chạy; make up tạo bằng init-env
     environment:
       LLM_MODEL: ${LLM_MODEL:-}
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-}
