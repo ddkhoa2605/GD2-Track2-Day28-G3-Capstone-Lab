@@ -1,0 +1,30 @@
+# CP1 · Core — 2026-12-15 16:18 +0700
+# Máy: Docker ~7,9 GiB RAM; core(postgres,qdrant,minio)+models(vllm-embedding,litellm); LLM_MODEL=openai/gpt-4o-mini
+# Cách chạy lại (Khánh):
+#   bash scripts/init-env.sh   # rồi điền LLM_API_KEY (OpenAI) vào .llm.env
+#   python3 infra/embedding/download_model.py
+#   COMPOSE_PROFILES=core,models docker compose up -d --build && python3 scripts/wait_ready.py
+#   bash infra/minio/init-buckets.sh && python3 infra/litellm/bootstrap.py
+#   python3 scripts/verify.py cp1
+# Mục tool calling dùng virtual key agent-api: cần chạy bootstrap.py trước, nếu không sẽ 401.
+CP1 · Core
+  [PASS] postgres pg_isready
+  [PASS] extension vector
+  [PASS] wal_level=logical
+  [PASS] database capstone
+  [PASS] database airflow
+  [PASS] database litellm
+  [PASS] database langfuse
+  [PASS] database agent
+  [PASS] qdrant thiếu api-key -> 401
+  [PASS] qdrant có api-key -> 200
+  [PASS] minio live
+  [PASS] litellm /health/liveliness
+  [PASS] litellm key sai -> 401
+  [PASS] chat qua alias llm có câu trả lời
+  [PASS] tool calling: gọi read_crm đúng tham số (virtual key agent-api)
+  [PASS] tool calling: trả lời dùng kết quả tool (400.000.000)
+  [PASS] embed trả vector 384 chiều
+  [PASS] litellm /metrics/ có litellm_*
+
+Tổng: 18 PASS, 0 FAIL (4s)
