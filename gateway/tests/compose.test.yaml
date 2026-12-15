@@ -31,6 +31,9 @@ services:
       POSTGRES_USER: test_admin
       POSTGRES_PASSWORD: ${TEST_DB_PASSWORD}
       POSTGRES_DB: capstone
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD}
+    volumes: ["./tests/init-agent.sql:/docker-entrypoint-initdb.d/agent.sql:ro"]
     tmpfs: [/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "test_admin", "-d", "capstone"]
@@ -45,11 +48,17 @@ services:
   proxy:
     profiles: [proxy]
     image: ghcr.io/berriai/litellm:v1.111.0
-    networks: [agents-net]
-    volumes: ["./litellm-mcp.yaml:/app/test-config.yaml:ro"]
+    networks: [agents-net, core-net]
+    depends_on:
+      postgres: {condition: service_healthy}
+    volumes: ["../infra/litellm/config.yaml:/app/test-config.yaml:ro"]
     command: ["--config", "/app/test-config.yaml", "--port", "4000"]
     environment:
-      LITELLM_MASTER_KEY: ${TEST_PROXY_KEY:-}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-}
+      DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD}@postgres:5432/litellm
+      LLM_MODEL: openai/gpt-4o-mini
+      LLM_API_KEY: test-only
+      OPENAI_API_BASE: http://tester:8000/v1
       LITELLM_LOCAL_MODEL_COST_MAP: "True"
       LITELLM_TELEMETRY: "False"
     healthcheck:
@@ -57,20 +66,70 @@ services:
       interval: 4s
       timeout: 5s
       retries: 16
+  bootstrap:
+    profiles: [tests]
+    image: day28-minh-gateway:local
+    networks: [agents-net]
+    volumes: ["../infra/litellm/bootstrap.py:/bootstrap.py:ro"]
+    entrypoint: ["python", "/bootstrap.py"]
+    environment:
+      LITELLM_URL: http://proxy:4000
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-}
+      LITELLM_KEY_AGENT: ${LITELLM_KEY_AGENT:-}
+      LITELLM_KEY_KNOWLEDGE: ${LITELLM_KEY_KNOWLEDGE}
+      LITELLM_KEY_RESEARCH: ${LITELLM_KEY_RESEARCH}
+      LITELLM_KEY_PIPELINE: ${LITELLM_KEY_PIPELINE}
+  agent-api:
+    profiles: [proxy]
+    image: day28-minh-agent:local
+    networks: [core-net, agents-net]
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      AGENT_LOCAL_DEMO: "0"
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD}
+      AGENT_LITELLM_URL: http://proxy:4000
+      AGENT_LITELLM_KEY: ${LITELLM_KEY_AGENT:-}
+      JWT_SECRET: ${JWT_SECRET}
+      APPROVAL_SECRET: ${APPROVAL_SECRET}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 3s
+      retries: 15
+  prometheus:
+    profiles: [prometheus]
+    image: prom/prometheus:v3.5.0
+    networks: [obs-net]
+    volumes: ["${TEST_PROM_DIR}:/etc/prometheus:ro"]
+    secrets: [metrics_pipeline, metrics_sandbox, metrics_qdrant]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"]
+      interval: 3s
+      retries: 15
   tester:
     image: day28-minh-gateway:local
     profiles: [tests]
-    networks: [agents-net, core-net]
+    networks: [agents-net, core-net, obs-net]
     volumes: ["./tests/integration.py:/integration.py:ro"]
     entrypoint: ["python","/integration.py"]
     environment:
       - JWT_SECRET
-      - METRICS_TOKEN
+      - APPROVAL_SECRET
+      - ANALYST_PASSWORD
+      - VIEWER_PASSWORD
+      - TEST_PROMETHEUS
       - PIPELINE_TOKEN
       - QDRANT_API_KEY
       - A2A_TOKEN
-      - KNOWLEDGE_LITELLM_KEY
-      - RESEARCH_LITELLM_KEY
+      - LITELLM_KEY_KNOWLEDGE
+      - LITELLM_KEY_RESEARCH
       - TEST_DB_PASSWORD
       - APP_DB_PASSWORD
-      - TEST_PROXY_KEY
+      - LITELLM_KEY_AGENT
+
+secrets:
+  metrics_pipeline: {environment: PIPELINE_TOKEN}
+  metrics_sandbox: {environment: SANDBOX_TOKEN}
+  metrics_qdrant: {environment: QDRANT_API_KEY}

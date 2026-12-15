@@ -12,11 +12,18 @@ python3.12 -m venv .venv
 sh gateway/tests/run-integration.sh
 ```
 
-Bộ Docker tạo project ngẫu nhiên với PostgreSQL 16 và Qdrant v1.20.3. Cả schema và dữ liệu chỉ dùng cho lần thử. Các phản hồi API pipeline, embedding và chat được mô phỏng. Script tự tạo khóa tạm và dọn project khi kết thúc. Không cần `.env` hoặc khóa nhà cung cấp mô hình. Dùng `sh gateway/tests/run-integration.sh --proxy` để kiểm tra thêm danh sách công cụ và JWT qua LiteLLM.
+Bộ Docker tạo project ngẫu nhiên với PostgreSQL 16 và Qdrant v1.20.3. Cả schema và dữ liệu chỉ dùng cho lần thử. Các phản hồi API pipeline, embedding và chat được mô phỏng. Script tự tạo khóa tạm và dọn project khi kết thúc. Không cần `.env` hoặc khóa nhà cung cấp mô hình. Hai tùy chọn có thể dùng cùng nhau.
+
+- `--proxy` khởi động Agent API, LiteLLM có DB và virtual key riêng, chạy test Agent và thử duyệt thật qua HTTP với checkpoint trong PostgreSQL. Chế độ này dùng mẫu lệnh rõ ràng, không gọi nhà cung cấp LLM.
+- `--prometheus` dùng cấu hình `observability/prometheus/` của nhóm hoặc đọc hai file từ `origin/khanh` nếu nhánh hiện tại chưa có. Nếu máy chưa có ref này thì chạy `git fetch origin khanh`. Bộ thử chỉ kiểm tra 4 target Gateway.
+
+```sh
+sh gateway/tests/run-integration.sh --proxy --prometheus
+```
 
 ## Ghép với Compose của Khoa
 
-Thêm `gateway/compose.yaml` vào `include` của Compose gốc. Các mạng chung là `core-net`, `agents-net` và `obs-net`. Dùng mạng của dịch vụ để kết nối nội bộ. Các cổng host chỉ lắng nghe trên 127.0.0.1.
+Compose gốc đã include `gateway/compose.yaml`. Các mạng chung là `core-net`, `agents-net` và `obs-net`. Dùng mạng của dịch vụ để kết nối nội bộ. Các cổng host chỉ lắng nghe trên 127.0.0.1.
 
 | Service | Cổng | Phụ thuộc |
 |---|---:|---|
@@ -33,17 +40,18 @@ Dùng `.env` cục bộ hoặc biến môi trường. Chỉ LiteLLM cần khóa 
 | `APP_DB_PASSWORD` | Tài khoản `agent_app`, DB `capstone`. Mặc định `PGHOST=postgres`, `PGPORT=5432`. |
 | `PIPELINE_TOKEN`, `PIPELINE_URL` | Bearer của pipeline. URL mặc định `http://pipeline:28116`. |
 | `QDRANT_API_KEY`, `QDRANT_URL` | API key và URL mặc định `http://qdrant:6333`. |
-| `KNOWLEDGE_LITELLM_KEY`, `RESEARCH_LITELLM_KEY` | Hai virtual key riêng do Khoa cấp. Thiếu key thì thao tác embedding hoặc tổng hợp tương ứng sẽ lỗi. |
+| `LITELLM_KEY_KNOWLEDGE`, `LITELLM_KEY_RESEARCH` | Hai virtual key riêng do Khoa cấp. Thiếu key thì thao tác embedding hoặc tổng hợp tương ứng sẽ lỗi. |
 | `LITELLM_URL` | Mặc định `http://litellm:4000`, không kèm `/v1`. |
 | `A2A_TOKEN` | Bearer chung giữa Agent API và Research Agent. |
 | `RESEARCH_PUBLIC_URL` | URL trong agent card, mặc định `http://research-agent:28111/`. |
-| `METRICS_TOKEN` | Bearer riêng cho Prometheus để scrape `GET /metrics` trên cả bốn service. Không cấp quyền gọi công cụ. |
+| `APPROVAL_SECRET` | Khóa ký riêng tối thiểu 32 ký tự, khác `JWT_SECRET`. Compose chỉ truyền cho Agent API và MCP Actions. |
+| `LITELLM_KEY_AGENT` | Virtual key của Agent API. Bootstrap cấp quyền cho 3 MCP server và giữ nguyên khóa đã tạo ở CP1. |
 
-Sau khi có Compose gốc, môi trường nhóm, schema, dữ liệu và virtual key, chạy ở gốc repo.
+Chạy `make env` cả trên máy đã có `.env` để bổ sung `APPROVAL_SECRET`. Sau khi có cấu hình model, schema và dữ liệu của nhóm, chạy ở gốc repo. Lệnh `make up` của nhóm cũng gọi bootstrap khi LiteLLM đã chạy.
 
 ```sh
 docker compose --profile "*" config --quiet
-COMPOSE_PROFILES=core,models,data,gateway docker compose up -d --build
+COMPOSE_PROFILES=core,models,data,gateway,agents make up
 curl -fsS http://127.0.0.1:28112/health
 ```
 
@@ -51,7 +59,7 @@ curl -fsS http://127.0.0.1:28112/health
 
 ## Tích hợp với Thịnh
 
-Cài riêng gói dùng chung bằng `python -m pip install ./gateway/auth`. Trong Docker, copy cả thư mục `gateway/auth/` vào build context trước khi cài. Ví dụ sau áp dụng sau khi đã kiểm tra tên đăng nhập và mật khẩu. Lấy vai trò từ tài khoản đã xác thực.
+Cài riêng gói dùng chung bằng `python -m pip install ./gateway/auth`. Docker Compose truyền thư mục này vào image Agent qua `additional_contexts.gateway_auth`. Ví dụ sau áp dụng sau khi đã kiểm tra tên đăng nhập và mật khẩu. Lấy vai trò từ tài khoản đã xác thực.
 
 ```python
 from fastapi import HTTPException
@@ -69,9 +77,18 @@ if not allowed(claims["role"], tool_name):
     raise HTTPException(status_code=403)
 ```
 
-Backend kiểm quyền theo tên ngắn trước khi gọi. Chỉ gọi `create_credit_request` sau khi đã nhận phê duyệt. Thịnh giữ cùng `idempotency_key` cho cùng ý định khi gửi lại. Chặn đường gọi ghi trực tiếp qua `/tools/call` nếu chưa có phê duyệt. MCP kiểm JWT và quyền analyst/admin, kiểm tra tham số rồi ghi một lần theo khóa. MCP không có dữ liệu checkpoint của Agent API để tự xác nhận bước duyệt.
+### Luồng ghi ERP
 
-Khoa ghép khối `mcp_servers` từ [litellm-mcp.yaml](litellm-mcp.yaml) vào cấu hình chung và cấp quyền 3 server cho virtual key của Agent API. Dùng [quy ước header của LiteLLM](https://docs.litellm.ai/docs/mcp_config_reference) trên `http://litellm:4000/mcp`.
+1. `POST /chat` nhận lệnh tường minh dạng `Tạo yêu cầu nâng hạn mức <số> VND cho C-<số>, lý do <lý do>`. Agent lưu nội dung chờ duyệt theo chủ thread và trả `approval_required`. Đường `/tools/call` luôn từ chối thao tác ghi.
+2. Chỉ analyst/admin sở hữu thread được gọi `POST /chat/resume`. Khi `approve=true`, Agent ký chính nội dung đã lưu bằng `APPROVAL_SECRET`. Chữ ký HS256 có hiệu lực 60 giây, gắn với `sub`, `role` và SHA-256 của tên hành động, khách hàng, số tiền, lý do và khóa chống ghi trùng. Khi từ chối, không phát hành chữ ký.
+3. LiteLLM chỉ chuyển `x-mcp-mcp_actions-x-day28-approval` cho MCP Actions dưới dạng header `x-day28-approval`. JWT người dùng được gửi riêng. Không đưa hai giá trị này vào tham số công cụ, checkpoint hoặc log.
+4. MCP kiểm JWT, quyền, chữ ký và nội dung trước khi mở kết nối ghi. Gọi trực tiếp chỉ có JWT sẽ bị từ chối. Cùng yêu cầu được duyệt lại trên cùng thread có chữ ký mới và cùng khóa, trả cùng mã ERP. Gửi lại `/chat/resume` khi không còn chờ duyệt nhận HTTP 409.
+
+Chế độ `AGENT_LOCAL_DEMO=1` vẫn dùng kho giả, không gửi giao dịch thật. Ở chế độ thường, luồng ghi này hỗ trợ mẫu lệnh trên. Việc chọn công cụ bằng mô hình hội thoại vẫn là phần tích hợp riêng.
+
+### LiteLLM
+
+[Cấu hình nhóm](../infra/litellm/config.yaml) đăng ký ba server. [Bootstrap](../infra/litellm/bootstrap.py) cấp [quyền MCP cho virtual key](https://docs.litellm.ai/docs/mcp_control) của Agent API. Nếu đã dựng máy từ CP1, sau khi nạp lại cấu hình LiteLLM hãy chạy `python3 infra/litellm/bootstrap.py` để bổ sung quyền cho khóa cũ. Dùng [quy ước header của LiteLLM](https://docs.litellm.ai/docs/mcp_config_reference) trên `http://litellm:4000/mcp`.
 
 ```python
 headers = {"x-litellm-api-key": f"Bearer {agent_virtual_key}"}
@@ -99,4 +116,4 @@ Giữ tên đầy đủ của `tools/list` khi gọi qua proxy. Trả tên ngắ
 - `agent_app` cần USAGE hai schema, SELECT trên ba bảng nguồn và INSERT trên `erp.credit_requests`. Cột `idempotency_key` phải UNIQUE, `id` kiểu text chứa được tiền tố `R-` và 29 chữ số.
 - `GET /facts/{account_id}` và `GET /gold/region_summary` trả object có `gold_version` cùng dữ liệu đã công bố. `GET /lineage/events?limit=...` trả danh sách hoặc object chứa sự kiện. Khi thiếu phiên bản trong lineage, công cụ đọc phiên bản hiện công bố từ `/publication`.
 - Collection `docs` dùng vector 384 chiều và payload có `doc_id` (ánh xạ từ `id` của JSON nguồn), `min_role`, `category`, `title`, `content`. Cả truy vấn theo ID và theo vector đều lọc quyền trong Qdrant.
-- Prometheus theo dõi `day28_mcp_calls_total{tool,role,outcome}` và `day28_a2a_tasks_total{outcome}`. Agent API phụ trách `day28_agent_tool_denied_total`.
+- Prometheus gọi `http://<tên-service>:8000/metrics` trên mạng Docker, không cần bearer. Cổng 8000 chỉ phục vụ số liệu, không publish lên host. `/metrics` trên cổng API 28111–28114 vẫn cần xác thực như API tương ứng. Prometheus theo dõi `day28_mcp_calls_total{tool,role,outcome}` và `day28_a2a_tasks_total{outcome}`. Agent API phụ trách `day28_agent_tool_denied_total`.

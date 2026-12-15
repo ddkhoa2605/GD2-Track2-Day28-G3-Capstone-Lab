@@ -1,9 +1,10 @@
 import hashlib
 from typing import Annotated
 
+from day28_auth.approvals import HEADER, approved
 from pydantic import Field, StringConstraints
 from shared.db import connect
-from shared.tools import AccountID, GatewayMCP, UserError
+from shared.tools import AccountID, ApprovalDenied, GatewayMCP, UserError
 from shared.web import AuthenticatedApp
 
 mcp = GatewayMCP("mcp-actions")
@@ -24,6 +25,16 @@ async def create_credit_request(
     số tiền requested_vnd (1 VND đến 5 tỷ VND), reason và idempotency_key ổn định 8–80 ký tự.
     Gửi lại cùng ý định phải dùng lại chính khóa đó.
     """
+    request = mcp.get_context().request_context.request
+    proofs = request.headers.getlist(HEADER)
+    arguments = {
+        "account_id": account_id,
+        "requested_vnd": requested_vnd,
+        "reason": reason,
+        "idempotency_key": idempotency_key,
+    }
+    if len(proofs) != 1 or not approved(proofs[0], request.state.identity, arguments):
+        raise ApprovalDenied("Forbidden: thiếu phê duyệt hợp lệ cho yêu cầu này")
     digest = hashlib.sha256(idempotency_key.encode()).digest()
     request_id = f"R-{int.from_bytes(digest[:12], 'big')}"
     async with await connect(read_only=False) as db:

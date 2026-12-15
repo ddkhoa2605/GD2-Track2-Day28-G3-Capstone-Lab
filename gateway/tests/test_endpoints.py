@@ -25,7 +25,7 @@ pytestmark = pytest.mark.asyncio
 def apps():
     with pytest.MonkeyPatch.context() as env:
         env.syspath_prepend(str(Path(__file__).resolve().parents[1]))
-        for key in ("JWT_SECRET", "A2A_TOKEN", "METRICS_TOKEN"):
+        for key in ("JWT_SECRET", "A2A_TOKEN", "APPROVAL_SECRET"):
             env.setenv(key, secrets.token_hex(32))
         yield {
             name: importlib.import_module(name)
@@ -58,8 +58,7 @@ async def test_tools_and_denied(apps, name):
         assert (await client.get("/health")).json() == {"status": "ok"}
         assert (await client.post("/mcp")).status_code == 401
         assert (await client.get("/metrics")).status_code == 401
-        metrics_key = {"Authorization": "Bearer " + os.environ["METRICS_TOKEN"]}
-        assert (await client.post("/mcp", headers=metrics_key)).status_code == 401
+        metrics_key = {"Authorization": "Bearer " + issue("tester", "analyst")}
         assert (await client.get("/metrics", headers=metrics_key)).status_code == 200
         tools = (await rpc(client, "tools/list", {}))["tools"]
         assert {t["name"] for t in tools} == SERVICES[name]
@@ -88,6 +87,22 @@ async def test_tools_and_denied(apps, name):
                 "reason": "Test",
                 "idempotency_key": "12345678",
             }
+            for role in ("analyst", "admin"):
+                result = await rpc(
+                    client,
+                    "tools/call",
+                    {
+                        "name": "create_credit_request",
+                        "arguments": valid | {"approved": True},
+                    },
+                    role,
+                )
+                assert result["isError"] and "Forbidden" in result["content"][0]["text"]
+            counters = (await client.get("/metrics", headers=metrics_key)).text
+            assert (
+                'outcome="denied",role="analyst",tool="create_credit_request"'
+                in counters
+            )
             for field, value in [
                 ("account_id", "bad"),
                 ("requested_vnd", -1),

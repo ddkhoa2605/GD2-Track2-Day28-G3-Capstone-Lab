@@ -29,4 +29,14 @@ litellm_settings:
   callbacks: ["prometheus"]   # metrics tại /metrics/ (có dấu / cuối, nếu không trả 307)
   drop_params: true
   require_auth_for_metrics_endpoint: false   # Prometheus (mạng nội bộ, cổng bind 127.0.0.1) scrape không cần khóa
-# Mốc 4 sẽ thêm: mcp_servers (mcp-data, mcp-knowledge, mcp-actions) và callback Langfuse.
+
+mcp_servers:
+  mcp_data:
+    url: http://mcp-data:28112/mcp
+    transport: http
+  mcp_knowledge:
+    url: http://mcp-knowledge:28113/mcp
+    transport: http
+  mcp_actions:
+    url: http://mcp-actions:28114/mcp
+    transport: http

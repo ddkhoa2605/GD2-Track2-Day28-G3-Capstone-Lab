@@ -20,13 +20,17 @@ class UserError(ValueError):
     """A fixed, non-sensitive explanation that can be returned to the caller."""
 
 
+class ApprovalDenied(UserError):
+    """A denied write, distinct from an upstream or input error."""
+
+
 class GatewayMCP(FastMCP):
     def __init__(self, name: str):
         super().__init__(name, host="0.0.0.0", stateless_http=True, json_response=True)
 
     @property
     def role(self) -> str:
-        return self.get_context().request_context.request.state.role
+        return self.get_context().request_context.request.state.identity["role"]
 
     async def call_tool(self, name, arguments):
         role = self.role
@@ -38,8 +42,9 @@ class GatewayMCP(FastMCP):
         try:
             result = await super().call_tool(name, arguments)
         except ToolError as exc:
-            CALLS.labels(name, role, "error").inc()
             cause = exc.__cause__
+            outcome = "denied" if isinstance(cause, ApprovalDenied) else "error"
+            CALLS.labels(name, role, outcome).inc()
             if isinstance(cause, UserError):
                 raise ToolError(str(cause)) from None
             if isinstance(cause, ValidationError):

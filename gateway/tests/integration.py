@@ -11,6 +11,7 @@ from uuid import uuid4
 import httpx
 import psycopg
 from day28_auth import issue
+from day28_auth.approvals import HEADER, issue_approval
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from psycopg import sql
@@ -19,6 +20,7 @@ DATA = "http://mcp-data:28112"
 ACTIONS = "http://mcp-actions:28114"
 KNOWLEDGE = "http://mcp-knowledge:28113"
 RESEARCH = "http://research-agent:28111"
+AGENT = "http://agent-api:8000"
 VECTOR = [1.0] + [0.0] * 383
 
 
@@ -52,7 +54,7 @@ class Fixtures(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if self.path == "/v1/embeddings" and body["model"] == "embed":
             vec = VECTOR if body["input"] != ["bad-dimension"] else [1.0]
-            self.reply("KNOWLEDGE_LITELLM_KEY", {"data": [{"embedding": vec}]})
+            self.reply("LITELLM_KEY_KNOWLEDGE", {"data": [{"embedding": vec}]})
         elif self.path == "/v1/chat/completions" and body["model"] == "llm":
             prompt = json.loads(body["messages"][1]["content"])
             ids = {hit["doc_id"] for hit in prompt["documents"]}
@@ -63,7 +65,7 @@ class Fixtures(BaseHTTPRequestHandler):
                 else "DOC-CREDIT-02"
             )
             self.reply(
-                "RESEARCH_LITELLM_KEY",
+                "LITELLM_KEY_RESEARCH",
                 {
                     "choices": [
                         {"message": {"content": f"Trần thử nghiệm [{reference}]."}}
@@ -127,12 +129,13 @@ async def seed_documents(client):
     result.raise_for_status()
 
 
-async def rpc(client, url, role, method, **params):
+async def rpc(client, url, role, method, proof=None, **params):
     response = await client.post(
         url + "/mcp",
         headers={
             "Authorization": "Bearer " + issue("test", role),
             "Accept": "application/json, text/event-stream",
+            **({HEADER: proof} if proof else {}),
         },
         json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
     )
@@ -140,8 +143,10 @@ async def rpc(client, url, role, method, **params):
     return response.json()["result"]
 
 
-async def call(client, url, tool, role="analyst", error=None, **args):
-    result = await rpc(client, url, role, "tools/call", name=tool, arguments=args)
+async def call(client, url, tool, role="analyst", error=None, proof=None, **args):
+    result = await rpc(
+        client, url, role, "tools/call", proof=proof, name=tool, arguments=args
+    )
     if error:
         assert result["isError"] and error in result["content"][0]["text"], result
         return None
@@ -194,16 +199,44 @@ async def check_actions(client, db):
     await call(
         client, ACTIONS, "create_credit_request", "viewer", error="Forbidden", **args
     )
+    identity = {"sub": "test", "role": "analyst"}
+    proof = issue_approval(identity, args)
+    for invalid in (
+        None,
+        issue_approval(identity | {"sub": "other"}, args),
+        issue("test", "analyst"),
+    ):
+        await call(
+            client,
+            ACTIONS,
+            "create_credit_request",
+            error="Forbidden",
+            proof=invalid,
+            **args,
+        )
+    await call(
+        client,
+        ACTIONS,
+        "create_credit_request",
+        error="Forbidden",
+        proof=proof,
+        **(args | {"requested_vnd": 1}),
+    )
+    missing = args | {"account_id": "C-18"}
     await call(
         client,
         ACTIONS,
         "create_credit_request",
         error="không tồn tại",
-        **(args | {"account_id": "C-18"}),
+        proof=issue_approval(identity, missing),
+        **missing,
     )
     assert db.execute("SELECT count(*) FROM erp.credit_requests").fetchone() == (0,)
     results = await asyncio.gather(
-        *(call(client, ACTIONS, "create_credit_request", **args) for _ in range(8))
+        *(
+            call(client, ACTIONS, "create_credit_request", proof=proof, **args)
+            for _ in range(8)
+        )
     )
     assert len({r["request_id"] for r in results}) == 1
     assert sum(r["created"] for r in results) == 1
@@ -215,6 +248,7 @@ async def check_actions(client, db):
         ACTIONS,
         "create_credit_request",
         error="yêu cầu khác",
+        proof=issue_approval(identity, args | {"requested_vnd": 1}),
         **(args | {"requested_vnd": 1}),
     )
     rows = db.execute("SELECT id,status FROM erp.credit_requests").fetchall()
@@ -222,7 +256,7 @@ async def check_actions(client, db):
     erp = await call(client, DATA, "read_erp", kind="credit_requests")
     assert erp["credit_requests"][0]["id"] == rid
     print(
-        "PostgreSQL: 8 concurrent calls, 1 created, 7 replayed, 1 submitted row, conflict rejected"
+        "PostgreSQL: invalid, missing, mismatched or altered approval -> 0 rows. 8 approved concurrent calls -> 1 created, 7 replayed, 1 submitted row, conflict rejected"
     )
 
 
@@ -282,7 +316,7 @@ async def check_research(client):
             assert "[DOC-CREDIT-02]" in artifacts["answer"]["text"]
             assert artifacts["sources"]["data"]["doc_ids"] == ["DOC-CREDIT-02"]
     metrics = await client.get(
-        RESEARCH + "/metrics", headers={"Authorization": bearer("METRICS_TOKEN")}
+        RESEARCH + "/metrics", headers={"Authorization": bearer("A2A_TOKEN")}
     )
     for outcome in ("completed", "failed"):
         assert f'day28_a2a_tasks_total{{outcome="{outcome}"}} 1.0' in metrics.text
@@ -294,7 +328,7 @@ async def check_research(client):
 async def check_proxy():
     for role in ("analyst", "viewer"):
         jwt = issue("test", role)
-        headers = {"x-litellm-api-key": bearer("TEST_PROXY_KEY")}
+        headers = {"x-litellm-api-key": bearer("LITELLM_KEY_AGENT")}
         for alias in ("mcp_data", "mcp_knowledge", "mcp_actions"):
             headers[f"x-mcp-{alias}-authorization"] = f"Bearer {jwt}"
         async with (
@@ -336,6 +370,85 @@ async def check_proxy():
     )
 
 
+async def check_approval_flow(client, db):
+    async def login(role):
+        response = await client.post(
+            AGENT + "/auth/login",
+            json={"username": role, "password": os.environ[role.upper() + "_PASSWORD"]},
+        )
+        response.raise_for_status()
+        return {"Authorization": "Bearer " + response.json()["access_token"]}
+
+    viewer = await login("viewer")
+    analyst = await login("analyst")
+
+    def rows():
+        return db.execute(
+            "SELECT id,status FROM erp.credit_requests WHERE requested_vnd=2000000"
+        ).fetchall()
+
+    for who, tool in ((analyst, "create_credit_request"), (viewer, "read_erp")):
+        blocked = await client.post(
+            AGENT + "/tools/call", headers=who, json={"tool": tool}
+        )
+        assert blocked.status_code == 403
+    chat = {
+        "message": "Tạo yêu cầu nâng hạn mức 2000000 VND cho C-17, lý do kiểm tra duyệt"
+    }
+
+    async def ask():
+        response = await client.post(AGENT + "/chat", headers=analyst, json=chat)
+        response.raise_for_status()
+        assert response.json()["status"] == "approval_required"
+        chat["thread_id"] = response.json()["thread_id"]
+
+    async def resume(who, decision):
+        return await client.post(
+            AGENT + "/chat/resume",
+            headers=who,
+            json={"thread_id": chat["thread_id"], "approve": decision},
+            timeout=45,
+        )
+
+    await ask()
+    assert not rows()
+    assert (await resume(viewer, True)).status_code == 403
+    assert not rows()
+    rejected = await resume(analyst, False)
+    assert rejected.status_code == 200 and "từ chối" in rejected.json()["answer"]
+    assert not rows()
+    for _ in range(2):
+        await ask()
+        result = await resume(analyst, True)
+        result.raise_for_status()
+        answer = result.json()["answer"]
+        assert len(rows()) == 1 and rows()[0][0] in answer, answer
+        assert rows()[0][1] == "submitted"
+        assert (await resume(analyst, True)).status_code == 409
+    print(
+        "Agent + LiteLLM + MCP + PostgreSQL: pending=0, viewer=403, rejection=0, approved=1, re-approved=1 same ID, duplicate resume=409"
+    )
+
+
+async def check_scrapes(client):
+    jobs = {"mcp-data", "mcp-knowledge", "mcp-actions", "research-agent"}
+    for _ in range(30):
+        response = await client.get(
+            "http://prometheus:9090/api/v1/targets?state=active"
+        )
+        response.raise_for_status()
+        targets = {
+            t["labels"]["job"]: t["health"]
+            for t in response.json()["data"]["activeTargets"]
+            if t["labels"]["job"] in jobs
+        }
+        if targets == dict.fromkeys(jobs, "up"):
+            print("Prometheus 4/4 UP", targets)
+            return
+        await asyncio.sleep(1)
+    raise AssertionError(targets)
+
+
 async def main():
     with psycopg.connect(
         host="postgres",
@@ -351,9 +464,14 @@ async def main():
             await check_actions(client, db)
             await check_documents(client)
             await check_research(client)
-            if os.getenv("TEST_PROXY_KEY"):
+            if os.getenv("LITELLM_KEY_AGENT"):
                 await check_proxy()
-        assert db.execute("SELECT count(*) FROM erp.credit_requests").fetchone() == (1,)
+                await check_approval_flow(client, db)
+            if os.getenv("TEST_PROMETHEUS"):
+                await check_scrapes(client)
+        assert db.execute("SELECT count(*) FROM erp.credit_requests").fetchone() == (
+            1 + bool(os.getenv("LITELLM_KEY_AGENT")),
+        )
         print("Integration OK (isolated test, not CP4 sign-off)")
 
 

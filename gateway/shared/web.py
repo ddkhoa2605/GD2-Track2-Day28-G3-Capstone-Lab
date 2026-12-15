@@ -4,7 +4,7 @@ import os
 from secrets import compare_digest
 
 from day28_auth import InvalidToken, verify
-from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest, start_http_server
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
@@ -31,6 +31,15 @@ class AuthenticatedApp:
             raise RuntimeError("JWT_SECRET too short")
 
     async def __call__(self, scope, receive, send):
+        if scope["type"] == "lifespan" and os.getenv("PROMETHEUS_PORT"):
+            # Scrape listener on the container network only. No MCP or A2A routes.
+            server, worker = start_http_server(int(os.environ["PROMETHEUS_PORT"]))
+            try:
+                return await self.app(scope, receive, send)
+            finally:
+                server.shutdown()
+                server.server_close()
+                worker.join()
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         request = Request(scope)
@@ -49,13 +58,11 @@ class AuthenticatedApp:
         if scheme.lower() != "bearer":
             token = ""
         metrics = request.method == "GET" and path == "/metrics"
-        if metrics and matches(token, os.getenv("METRICS_TOKEN", "")):
-            authenticated = True
-        elif self.a2a:
+        if self.a2a:
             authenticated = matches(token, self.a2a_token)
         else:
             try:
-                request.state.role = verify(token)["role"]
+                request.state.identity = verify(token)
                 authenticated = True
             except InvalidToken:
                 authenticated = False

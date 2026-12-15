@@ -5,8 +5,10 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from psycopg.conninfo import conninfo_to_dict
 
+from approval import approval_credentials, approved_request
 from config import checkpoint_dsn
 from main import app
+from tools import ToolUnavailable, Tools
 
 
 class LocalAgentTest(unittest.TestCase):
@@ -15,7 +17,7 @@ class LocalAgentTest(unittest.TestCase):
             "AGENT_LOCAL_DEMO": "1",
             "AGENT_CHECKPOINT_DSN": "",
             "AGENT_DB_PASSWORD": "",
-            "JWT_SECRET": "unit-test-only-signing-key",
+            "JWT_SECRET": "unit-test-only-signing-key-for-day28",
             "ANALYST_PASSWORD": "test-analyst",
             "VIEWER_PASSWORD": "test-viewer",
         }))
@@ -80,6 +82,18 @@ class LocalAgentTest(unittest.TestCase):
         self.assertEqual(metrics.status_code, 200)
         self.assertIn("day28_agent_chat_seconds", metrics.text)
         self.assertIn("day28_agent_tool_denied_total", metrics.text)
+
+    def test_real_write_requires_a_live_approval_context(self):
+        with self.assertRaises(ToolUnavailable):
+            Tools(local_demo=False).call("create_credit_request", {})
+        pending = {"account_id": "C-1001", "requested_vnd": 1, "reason": "Thử"}
+        identity = {"sub": "analyst", "role": "analyst"}
+        with patch.dict(os.environ, {"APPROVAL_SECRET": "a" * 32}):
+            with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                with approved_request(identity, "Bearer test", "analyst:abc", pending):
+                    self.assertIsNotNone(approval_credentials.get())
+                    raise RuntimeError("interrupted")
+        self.assertIsNone(approval_credentials.get())
 
 
 class CheckpointConfigTest(unittest.TestCase):
