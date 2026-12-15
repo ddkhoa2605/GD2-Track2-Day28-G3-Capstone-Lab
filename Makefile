@@ -18,6 +18,7 @@ up: env                    ## dựng toàn bộ, chờ sẵn sàng; chạy lại
 	$(PY) scripts/wait_ready.py
 	@if docker compose ps --services --status running | grep -qx minio; then bash infra/minio/init-buckets.sh; fi
 	@if docker compose ps --services --status running | grep -qx litellm; then $(PY) infra/litellm/bootstrap.py; fi
+	@if docker compose ps --services --status running | grep -qx airflow-scheduler; then $(PY) data/checks/wait_data.py; fi
 
 status:                    ## trạng thái container
 	docker compose ps -a
