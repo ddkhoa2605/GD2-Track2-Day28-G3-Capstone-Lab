@@ -1,0 +1,40 @@
+# Data contract cho Silver (kiểu ODCS v3). Mỗi query trả SỐ DÒNG VI PHẠM, 0 là đạt.
+# Query dạng "SELECT count(*) FROM ..." được dùng lại để lấy dòng mẫu đưa vào quarantine.
+apiVersion: v3.0.2
+kind: DataContract
+id: vin-day28-silver
+version: 1.0.0
+status: active
+schema:
+  - name: accounts
+    quality:
+      - {name: accounts_not_empty, type: sql, mustBe: 0, query: "SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM accounts"}
+      - {name: accounts_id_unique, type: sql, mustBe: 0, query: "SELECT count(*) FROM (SELECT id FROM accounts GROUP BY id HAVING count(*) > 1)"}
+      - {name: accounts_display_name_present, type: sql, mustBe: 0, query: "SELECT count(*) FROM accounts WHERE trim(coalesce(display_name, '')) = ''"}
+      - {name: accounts_region_present, type: sql, mustBe: 0, query: "SELECT count(*) FROM accounts WHERE trim(coalesce(region, '')) = ''"}
+      - {name: accounts_segment_valid, type: sql, mustBe: 0, query: "SELECT count(*) FROM accounts WHERE coalesce(segment, '') NOT IN ('sme', 'mid', 'enterprise')"}
+      - {name: accounts_status_valid, type: sql, mustBe: 0, query: "SELECT count(*) FROM accounts WHERE coalesce(status, '') NOT IN ('active', 'paused', 'pending')"}
+      - {name: accounts_credit_non_negative, type: sql, mustBe: 0, query: "SELECT count(*) FROM accounts WHERE credit_vnd IS NULL OR credit_vnd < 0"}
+      - name: accounts_credit_within_segment_cap
+        type: sql
+        mustBe: 0
+        query: >-
+          SELECT count(*) FROM accounts WHERE credit_vnd > CASE segment
+          WHEN 'sme' THEN 400000000 WHEN 'mid' THEN 2000000000 WHEN 'enterprise' THEN 10000000000 END
+      - {name: accounts_updated_at_present, type: sql, mustBe: 0, query: "SELECT count(*) FROM accounts WHERE updated_at IS NULL"}
+  - name: orders
+    quality:
+      - {name: orders_not_empty, type: sql, mustBe: 0, query: "SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM orders"}
+      - {name: orders_id_unique, type: sql, mustBe: 0, query: "SELECT count(*) FROM (SELECT id FROM orders GROUP BY id HAVING count(*) > 1)"}
+      - {name: orders_amount_non_negative, type: sql, mustBe: 0, query: "SELECT count(*) FROM orders WHERE amount_vnd IS NULL OR amount_vnd < 0"}
+      - {name: orders_status_valid, type: sql, mustBe: 0, query: "SELECT count(*) FROM orders WHERE coalesce(status, '') NOT IN ('draft', 'confirmed', 'paid')"}
+      - {name: orders_account_exists, type: sql, mustBe: 0, query: "SELECT count(*) FROM orders o WHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE a.id = o.account_id)"}
+  - name: credit_requests
+    quality:
+      - {name: credit_requests_not_empty, type: sql, mustBe: 0, query: "SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM credit_requests"}
+      - {name: credit_requests_id_unique, type: sql, mustBe: 0, query: "SELECT count(*) FROM (SELECT id FROM credit_requests GROUP BY id HAVING count(*) > 1)"}
+      - {name: credit_requests_amount_positive, type: sql, mustBe: 0, query: "SELECT count(*) FROM credit_requests WHERE requested_vnd IS NULL OR requested_vnd <= 0"}
+      - {name: credit_requests_status_valid, type: sql, mustBe: 0, query: "SELECT count(*) FROM credit_requests WHERE coalesce(status, '') NOT IN ('submitted', 'approved', 'rejected')"}
+      - {name: credit_requests_key_present, type: sql, mustBe: 0, query: "SELECT count(*) FROM credit_requests WHERE trim(coalesce(idempotency_key, '')) = ''"}
+      - {name: credit_requests_key_unique, type: sql, mustBe: 0, query: "SELECT count(*) FROM (SELECT idempotency_key FROM credit_requests GROUP BY idempotency_key HAVING count(*) > 1)"}
+      - {name: credit_requests_account_exists, type: sql, mustBe: 0, query: "SELECT count(*) FROM credit_requests r WHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE a.id = r.account_id)"}
