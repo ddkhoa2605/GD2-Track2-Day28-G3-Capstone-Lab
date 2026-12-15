@@ -99,6 +99,8 @@ def main(argv=None):
     for index in indices:
         entry = execute(index, env, args, run_id)
         report["cases"].append(entry)
+        if entry["status"] == "FAIL" and entry["calls"]:
+            print("Thread", ", ".join(sorted({c["thread"] for c in entry["calls"]})))
         print(f"{index:02} {entry['name']} {entry['status']} ({entry['seconds']}s) "
               f"{entry.get('error', '')}", flush=True)
         report["passed"] = sum(c["status"] == "PASS" for c in report["cases"])

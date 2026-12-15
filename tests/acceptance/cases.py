@@ -131,7 +131,7 @@ class Cases:
         require(restored["checkpoint_id"] == before["checkpoint_id"] and restored["messages"] == before["messages"],
                 "Mất checkpoint sau restart")
         second = self.chat("memory", thread=thread)
-        require(customer["id"] in second["answer"], "Không nhớ mã khách hàng")
+        require(customer["id"] in re.findall(r"\bC-\d+\b", second["answer"]), "Không nhớ mã khách hàng")
         check_crm(second["answer"], customer)
         after = self.api.thread(thread)
         require(after["messages"] >= before["messages"] + 2 and after["checkpoint_id"] != before["checkpoint_id"],

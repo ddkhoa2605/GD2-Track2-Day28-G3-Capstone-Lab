@@ -67,9 +67,10 @@ def check_crm(answer, row):
 
 def check_gold(answer, fact, version):
     require(version is not None, "query_gold thiếu gold_version")
-    has_number(answer, fact["confirmed_total_vnd"], "doanh thu Gold")
     pattern = rf"(?:gold[ _-]*version|phien ban(?: gold)?|version)\W*(?:la\s+)?v?{int(version)}\b"
-    require(re.search(pattern, fold(answer)), f"Sai hoặc thiếu gold_version, cần {int(version)}")
+    text = fold(answer)
+    require(re.search(pattern, text), f"Sai hoặc thiếu gold_version, cần {int(version)}")
+    has_number(re.sub(pattern, "", text), fact["confirmed_total_vnd"], "doanh thu Gold")
 
 
 def check_policy(answer, document, *, caps=False):
@@ -85,11 +86,12 @@ def check_policy(answer, document, *, caps=False):
             require(expected is not None, f"Tài liệu thiếu trần {segment}")
             has_number(by_segment(answer), expected, "trần " + segment)
     else:
-        values = list(numbers(content))
-        require(len(values) >= 3, "Tài liệu chưa đủ số liệu về điều kiện nâng hạn mức")
-        for value in values:
-            has_number(answer, value, "số liệu chính sách")
-        require("%" in answer or "phan tram" in fold(answer), "Thiếu đơn vị phần trăm")
+        for unit in (r"don\b", r"ngay\b", r"(?:%|phan tram\b)"):
+            pattern = rf"(?<![\d-])(\d+)\s*{unit}"
+            expected = re.search(pattern, fold(content))
+            require(expected, "Tài liệu chưa đủ số liệu về đơn, ngày hoặc phần trăm")
+            values = re.findall(pattern, fold(answer.replace("*", "")))
+            require(expected[1] in values, f"Sai hoặc thiếu điều kiện {expected[0]}")
 
 
 def check_tools(reply, *names):

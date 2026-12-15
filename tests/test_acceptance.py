@@ -34,6 +34,8 @@ class Assertions(unittest.TestCase):
         check_gold(answer, fact, 11)
         with self.assertRaises(Failure):
             check_gold(answer, fact, 1)
+        with self.assertRaises(Failure):
+            check_gold("gold_version: 0", {"confirmed_total_vnd": 0}, 0)
 
     def test_policy_and_segment_swap(self):
         policy, caps = generate_documents()[:2]
@@ -41,6 +43,8 @@ class Assertions(unittest.TestCase):
         check_policy(answer, policy)
         with self.assertRaises(Failure):
             check_policy(answer.replace("20%", "25%"), policy)
+        with self.assertRaises(Failure):
+            check_policy(answer.replace("90 ngày", "3 ngày").replace("3 đơn", "90 đơn"), policy)
         with self.assertRaises(Failure):
             check_policy(policy["content"], policy)
         answer = "SME 400 triệu, mid 2 tỷ, enterprise 10 tỷ [DOC-CREDIT-02]"
