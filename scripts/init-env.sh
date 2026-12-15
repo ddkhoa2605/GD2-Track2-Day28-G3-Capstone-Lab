@@ -14,11 +14,13 @@ rand() {
 
 [ -f .env ] || cp .env.example .env
 # Bổ sung biến mới của .env.example vào .env đã có (không đổi giá trị cũ)
-while IFS= read -r l; do
+while IFS= read -r l || [ -n "$l" ]; do
+  l="${l%$'\r'}"
   [[ "$l" =~ ^([A-Z0-9_]+)= ]] && ! grep -q "^${BASH_REMATCH[1]}=" .env && printf '%s\n' "$l" >> .env
 done < .env.example
 tmp="$(mktemp)"
 while IFS= read -r line || [ -n "$line" ]; do
+  line="${line%$'\r'}"
   if [[ "$line" =~ ^([A-Z0-9_]+)=(.*)$ ]]; then
     key="${BASH_REMATCH[1]}"; val="${BASH_REMATCH[2]}"
     if [ -z "$val" ] && [[ ! "$key" =~ $SKIP_RE ]]; then

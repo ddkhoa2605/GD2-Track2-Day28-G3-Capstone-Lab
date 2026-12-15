@@ -4,9 +4,8 @@
 Giá trị key do scripts/init-env.sh sinh trong .env (LITELLM_KEY_*); bootstrap chỉ đăng ký vào LiteLLM
 nếu chưa tồn tại. Chạy sau khi litellm healthy: python3 infra/litellm/bootstrap.py
 """
-import json, os, sys, urllib.error, urllib.parse, urllib.request
+import hashlib, json, os, sys, urllib.error, urllib.request
 
-sys.stdout.reconfigure(encoding="utf-8")
 BASE = os.environ.get("LITELLM_URL", "http://127.0.0.1:28108")
 # (biến .env, alias, model được phép, ngân sách USD). Ngân sách tham khảo theo docs/SERVICES.md.
 KEYS = [
@@ -38,7 +37,7 @@ def call(method, path, body=None):
         r = urllib.request.urlopen(req, timeout=30)
         return r.status, json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:
-        return e.code, {"error": e.read().decode("utf-8", "replace")[:200]}
+        return e.code, {}
 
 
 def main():
@@ -49,17 +48,21 @@ def main():
         key = env(var)
         if not key.startswith("sk-"):
             print(f"[LỖI] {var} thiếu hoặc không bắt đầu bằng sk- (chạy scripts/init-env.sh)"); rc = 1; continue
-        s, _ = call("GET", "/key/info?key=" + urllib.parse.quote(key))
+        digest = hashlib.sha256(key.encode()).hexdigest()
+        s, _ = call("GET", "/key/info?key=" + digest)
         if s == 200:
             print(f"[có sẵn] {alias}"); continue
-        s, j = call("POST", "/key/generate", {"key": key, "key_alias": alias, "models": models,
+        if s != 404:
+            print(f"[LỖI] {alias}: tra cứu key HTTP {s}"); rc = 1; continue
+        s, _ = call("POST", "/key/generate", {"key": key, "key_alias": alias, "models": models,
                                               "max_budget": budget, "metadata": {"service": alias}})
         if s == 200:
             print(f"[đã tạo] {alias} (ngân sách {budget} USD, models {models})")
         else:
-            print(f"[LỖI] {alias}: HTTP {s} {j}"); rc = 1
+            print(f"[LỖI] {alias}: HTTP {s}"); rc = 1
     return rc
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(main())

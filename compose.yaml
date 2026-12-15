@@ -152,7 +152,7 @@ services:
       - path: .llm.env
         required: false   # clone mới chưa có file: `config`/CP0 vẫn chạy; make up tạo bằng init-env
     environment:
-      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_MODEL: ${LLM_MODEL:-openai/gpt-4o-mini}
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-}
       DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:-}@postgres:5432/litellm
       LITELLM_MODE: PRODUCTION
