@@ -97,6 +97,28 @@ def cp1():
                 {"model": "llm", "max_tokens": 256, "messages": [{"role": "user", "content": "Trả lời đúng một từ: xin chào"}]}, key)
     txt = j["choices"][0]["message"].get("content") if s == 200 and isinstance(j, dict) else None
     check("chat qua alias llm có câu trả lời", bool(txt), s)
+    # Tool calling (yêu cầu của agent-api): dùng virtual key agent-api nếu đã bootstrap, đồng thời kiểm key đó dùng được
+    akey = env("LITELLM_KEY_AGENT")
+    tools = [{"type": "function", "function": {
+        "name": "read_crm", "description": "Đọc thông tin khách hàng trong CRM theo mã.",
+        "parameters": {"type": "object", "properties": {"account_id": {"type": "string"}},
+                       "required": ["account_id"]}}}]
+    q = {"model": "llm", "max_tokens": 256, "tools": tools,
+         "messages": [{"role": "user", "content": "Hạn mức tín dụng của C-1001 là bao nhiêu?"}]}
+    s, j = http("POST", "litellm", "/v1/chat/completions", q, bearer(akey))
+    calls = (j["choices"][0]["message"].get("tool_calls") or []) if s == 200 and isinstance(j, dict) else []
+    arg = json.loads(calls[0]["function"]["arguments"]).get("account_id") if calls else None
+    check("tool calling: gọi read_crm đúng tham số (virtual key agent-api)",
+          bool(calls) and calls[0]["function"]["name"] == "read_crm" and arg == "C-1001",
+          f"{s} (đã chạy infra/litellm/bootstrap.py chưa?) calls={len(calls)}")
+    if calls:
+        msg = j["choices"][0]["message"]
+        q["messages"] += [msg, {"role": "tool", "tool_call_id": calls[0]["id"],
+                                "content": json.dumps({"id": "C-1001", "credit_vnd": 400000000})}]
+        s, j2 = http("POST", "litellm", "/v1/chat/completions", q, bearer(akey))
+        ans = j2["choices"][0]["message"].get("content") if s == 200 and isinstance(j2, dict) else ""
+        check("tool calling: trả lời dùng kết quả tool (400.000.000)",
+              bool(ans) and ("400.000.000" in ans or "400000000" in ans or "400 triệu" in ans), f"{s} {str(ans)[:80]}")
     s, j = http("POST", "litellm", "/v1/embeddings", {"model": "embed", "input": "hạn mức tín dụng"}, key)
     dim = len(j["data"][0]["embedding"]) if s == 200 and isinstance(j, dict) else None
     check("embed trả vector 384 chiều", dim == 384, f"{s} dim={dim}")
