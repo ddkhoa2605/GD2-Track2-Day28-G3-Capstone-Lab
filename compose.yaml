@@ -2,7 +2,7 @@
 # Profile: core | models | data | gateway | agents | observability  (xem plan.md mục 4)
 # Chạy:  COMPOSE_PROFILES=core,models docker compose up -d --build
 # Cần Compose v2.20+ (include). Chỉ bind cổng host vào 127.0.0.1.
-name: day28
+name: vin-day28
 
 include:
   - path: data/compose.yaml
