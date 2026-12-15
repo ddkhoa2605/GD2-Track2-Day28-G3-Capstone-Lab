@@ -1,0 +1,2 @@
+# Compose con của observability (chủ phần tự thêm service). Được include từ compose.yaml gốc.
+services: {}
