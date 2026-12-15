@@ -9,6 +9,7 @@ import httpx
 import psycopg
 from langgraph.checkpoint.postgres import PostgresSaver
 
+from config import checkpoint_dsn
 from graph import build_graph
 from tools import Tools
 
@@ -18,9 +19,9 @@ class CheckError(Exception):
 
 
 def check_postgres():
-    dsn = os.getenv("AGENT_CHECKPOINT_DSN")
+    dsn = checkpoint_dsn()
     if not dsn:
-        raise CheckError("Thiếu AGENT_CHECKPOINT_DSN")
+        raise CheckError("Thiếu AGENT_DB_PASSWORD hoặc AGENT_CHECKPOINT_DSN")
     config = {"configurable": {"thread_id": f"cp1-smoke:{uuid4().hex}"}}
     with psycopg.connect(dsn, connect_timeout=5) as connection:
         database, role = connection.execute("SELECT current_database(), current_user").fetchone()

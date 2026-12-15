@@ -3,7 +3,9 @@ import unittest
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+from psycopg.conninfo import conninfo_to_dict
 
+from config import checkpoint_dsn
 from main import app
 
 
@@ -12,6 +14,7 @@ class LocalAgentTest(unittest.TestCase):
         config = self.enterContext(patch.dict(os.environ, {
             "AGENT_LOCAL_DEMO": "1",
             "AGENT_CHECKPOINT_DSN": "",
+            "AGENT_DB_PASSWORD": "",
             "JWT_SECRET": "unit-test-only-signing-key",
             "ANALYST_PASSWORD": "test-analyst",
             "VIEWER_PASSWORD": "test-viewer",
@@ -73,9 +76,26 @@ class LocalAgentTest(unittest.TestCase):
             self.assertEqual(answer.status_code, status)
         direct = self.client.post("/tools/call", json={"tool": "create_credit_request"}, headers=self.analyst)
         self.assertEqual(direct.status_code, 403)
-        metrics = self.client.get("/metrics", headers=self.analyst)
+        metrics = self.client.get("/metrics")
+        self.assertEqual(metrics.status_code, 200)
         self.assertIn("day28_agent_chat_seconds", metrics.text)
         self.assertIn("day28_agent_tool_denied_total", metrics.text)
+
+
+class CheckpointConfigTest(unittest.TestCase):
+    def test_platform_password_keeps_special_characters(self):
+        password = "example @:/\\ 'password"
+        with patch.dict(os.environ, {"AGENT_CHECKPOINT_DSN": "", "AGENT_DB_PASSWORD": password}):
+            config = conninfo_to_dict(checkpoint_dsn())
+        self.assertEqual(config["password"], password)
+        self.assertEqual((config["host"], config["dbname"], config["user"]), ("postgres", "agent", "agent_state"))
+
+    def test_non_demo_requires_checkpoint_configuration(self):
+        with patch.dict(os.environ, {
+            "AGENT_LOCAL_DEMO": "0", "AGENT_CHECKPOINT_DSN": "", "AGENT_DB_PASSWORD": "",
+        }):
+            with self.assertRaisesRegex(RuntimeError, "AGENT_DB_PASSWORD"), TestClient(app):
+                self.fail("Agent started without PostgreSQL configuration")
 
 
 if __name__ == "__main__":

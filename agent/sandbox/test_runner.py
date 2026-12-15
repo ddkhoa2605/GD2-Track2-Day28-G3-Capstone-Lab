@@ -1,7 +1,21 @@
 import unittest
 from unittest.mock import MagicMock, patch
 
+from fastapi.testclient import TestClient
+
+from main import app
+
 from runner import IMAGE, run_python
+
+
+class SandboxAccessTest(unittest.TestCase):
+    def test_metrics_are_public_but_execution_and_probe_require_token(self):
+        with TestClient(app) as client:
+            metrics = client.get("/metrics")
+            self.assertEqual(metrics.status_code, 200)
+            self.assertIn("day28_sandbox_runs_total", metrics.text)
+            self.assertEqual(client.post("/run", json={"code": "print(1)"}).status_code, 401)
+            self.assertEqual(client.get("/probe").status_code, 401)
 
 
 class SandboxRunnerTest(unittest.TestCase):

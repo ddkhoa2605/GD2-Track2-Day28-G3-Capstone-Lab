@@ -64,6 +64,6 @@ def probe():
     return {"kernel": result["stdout"].strip(), "runtime": result["runtime"]}
 
 
-@app.get("/metrics", dependencies=[Depends(authorized)])
+@app.get("/metrics")
 def metrics():
     return Response(generate_latest(), headers={"Content-Type": CONTENT_TYPE_LATEST})

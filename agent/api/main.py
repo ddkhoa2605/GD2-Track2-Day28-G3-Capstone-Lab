@@ -13,6 +13,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_
 from pydantic import BaseModel, Field, StringConstraints
 
 from auth import authenticate, caller
+from config import checkpoint_dsn
 from graph import build_graph
 from tools import DENIED, PERMISSIONS, WRITERS, ToolUnavailable, Tools
 
@@ -79,13 +80,16 @@ class ToolResult(BaseModel):
 @asynccontextmanager
 async def lifespan(app):
     with ExitStack() as stack:
-        dsn = os.getenv("AGENT_CHECKPOINT_DSN")
+        local_demo = os.getenv("AGENT_LOCAL_DEMO") == "1"
+        dsn = checkpoint_dsn()
         if dsn:
             saver = stack.enter_context(PostgresSaver.from_conn_string(dsn))
             saver.setup()
-        else:
+        elif local_demo:
             saver = InMemorySaver()
-        app.state.tools = Tools(local_demo=os.getenv("AGENT_LOCAL_DEMO") == "1")
+        else:
+            raise RuntimeError("Cần AGENT_DB_PASSWORD hoặc AGENT_CHECKPOINT_DSN để lưu checkpoint")
+        app.state.tools = Tools(local_demo=local_demo)
         app.state.graph = build_graph(saver, app.state.tools)
         app.state.locks = [Lock() for _ in range(64)]
         yield
@@ -201,5 +205,5 @@ def sandbox_probe(identity: Identity):
 
 
 @app.get("/metrics")
-def metrics(identity: Identity):
+def metrics():
     return Response(generate_latest(), headers={"Content-Type": CONTENT_TYPE_LATEST})

@@ -31,7 +31,7 @@ API ở `http://127.0.0.1:28101`. Runner dùng Docker daemon của môi trườn
 - [ ] **Phê duyệt.** Chat `Tạo yêu cầu nâng hạn mức 1000000 VND cho C-1001, lý do mở rộng` bằng analyst. Xác nhận `approval_required` và ba trường trong `interrupt`. Viewer gửi `{"thread_id":"…","approve":true}` tới `/chat/resume` nhận 403. Analyst gửi cùng body nhận mã `R-…`.
 - [ ] **Replay và từ chối.** Resume lại khi thread đã xong nhận 409. Gửi lại câu tạo yêu cầu trong cùng thread, duyệt và so mã `R-…` với lần đầu. Gửi lại rồi resume với `approve:false`, kết quả báo đã từ chối. Bộ test tự động đối chiếu số dòng trong bộ ghi giả.
 - [ ] **Sandbox.** `GET /sandbox/probe` trả kernel và runtime thực. Chat `Chạy Python: print(sum(range(1, 101)))` trả `5050`. Thử `Chạy Python: import socket; socket.create_connection(("192.0.2.1", 80), 2)` và kiểm tra mã thoát khác 0. Thử `Chạy Python: import time; time.sleep(30)` và kiểm tra báo quá hạn. Sau mỗi lượt, kiểm tra container tạm đã được dọn.
-- [ ] **Metrics.** Gọi `GET /metrics` của Agent bằng JWT và xem counter chat, histogram thời lượng và counter từ chối tool. Khánh có thể scrape runner qua endpoint nội bộ với bearer `SANDBOX_TOKEN`.
+- [ ] **Metrics.** Gọi `GET /metrics` của Agent và Sandbox không kèm token. Kiểm tra counter chat, histogram thời lượng, counter từ chối tool và counter sandbox. Runner vẫn chỉ truy cập được qua mạng nội bộ.
 
 ## Khi ghép với nhóm
 
@@ -43,9 +43,12 @@ Sau khi Khoa dựng Core và LiteLLM, đặt các giá trị sau trong môi trư
 
 | Biến | Giá trị cần nhận |
 |---|---|
-| `AGENT_CHECKPOINT_DSN` | DSN đến DB `agent` bằng role `agent_state`, ví dụ `postgresql://agent_state:<password>@postgres:5432/agent?connect_timeout=5`. Mã hóa ký tự đặc biệt của mật khẩu theo URI. |
+| `AGENT_DB_PASSWORD` | Mật khẩu do Platform cấp cho role `agent_state` trên DB `agent`. Agent tự tạo cấu hình kết nối đến `postgres:5432`. |
+| `AGENT_CHECKPOINT_DSN` | Ghi đè tùy chọn khi dùng Postgres ở địa chỉ khác. Mã hóa ký tự đặc biệt nếu dùng DSN dạng URI. |
 | `AGENT_LITELLM_URL` | URL gốc của LiteLLM từ mạng Docker, mặc định `http://litellm:4000`. |
-| `AGENT_LITELLM_KEY` | Virtual key riêng của Agent có quyền gọi alias `llm`. |
+| `LITELLM_KEY_AGENT` | Virtual key riêng của Agent có quyền gọi alias `llm`. Compose truyền giá trị vào biến nội bộ `AGENT_LITELLM_KEY`. |
+
+Khi chưa có cấu hình PostgreSQL, chỉ chế độ demo cho phép khởi động với bộ nhớ trong tiến trình.
 
 ```bash
 docker compose --profile core --profile models --profile agents build agent-api
