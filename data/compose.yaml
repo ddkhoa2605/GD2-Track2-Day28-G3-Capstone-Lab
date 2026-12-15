@@ -1,5 +1,5 @@
 # Mặt phẳng dữ liệu (Thắng). Include từ compose.yaml gốc; mạng và postgres/kafka/minio/qdrant thuộc profile core.
-# Vai trò và database Postgres do infra/postgres/init/00-databases.sql tạo trước.
+# Vai trò và database Postgres do infra/postgres/init/00-databases.sh tạo trước.
 x-airflow: &airflow
   profiles: [data]
   image: apache/airflow:2.11.1-python3.11
@@ -98,8 +98,8 @@ services:
       QDRANT_URL: http://qdrant:6333
       QDRANT_API_KEY: ${QDRANT_API_KEY:-}
       LITELLM_URL: http://litellm:4000
-      # Ưu tiên virtual key riêng của pipeline khi Khoa đã tạo
-      LITELLM_KEY: ${PIPELINE_LITELLM_KEY:-${LITELLM_MASTER_KEY:-}}
+      # Virtual key riêng, infra/litellm/bootstrap.py đăng ký sau khi LiteLLM sẵn sàng
+      LITELLM_KEY: ${LITELLM_KEY_PIPELINE:-}
       DOCUMENTS_PATH: /seed/documents.json
     volumes:
       # Mount cả thư mục để thấy file mới khi trình sinh tài liệu thay file

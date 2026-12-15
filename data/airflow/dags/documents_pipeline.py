@@ -14,5 +14,6 @@ with DAG(
     bronze = ShortCircuitOperator(task_id="docs_bronze", python_callable=run_step, op_args=["docs_bronze"])
     silver = PythonOperator(task_id="docs_silver", python_callable=run_step, op_args=["docs_silver"])
     contract = PythonOperator(task_id="docs_contract", python_callable=run_step, op_args=["docs_contract"])
-    embed = PythonOperator(task_id="docs_embed", python_callable=run_step, op_args=["docs_embed"])
+    embed = PythonOperator(task_id="docs_embed", python_callable=run_step, op_args=["docs_embed"],
+                           retries=30)  # make up đăng ký virtual key LiteLLM sau khi DAG đã chạy lượt đầu
     bronze >> silver >> contract >> embed

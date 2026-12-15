@@ -1,4 +1,4 @@
--- Quyền tối thiểu theo docs/SERVICES.md. Vai trò do infra/postgres/init/00-databases.sql (Khoa) tạo trước.
+-- Quyền tối thiểu theo docs/SERVICES.md. Vai trò do infra/postgres/init/00-databases.sh (Khoa) tạo trước.
 GRANT USAGE ON SCHEMA crm, erp TO cdc;
 GRANT SELECT ON crm.accounts, erp.orders, erp.credit_requests TO cdc;
 

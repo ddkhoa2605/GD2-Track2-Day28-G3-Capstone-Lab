@@ -9,11 +9,13 @@ Airflow chỉ gọi `POST /steps/<bước>` trên service `pipeline`. Mọi tr�
 
 ## Chạy
 
-Cần [vai trò và database Postgres](../docs/SERVICES.md) (`infra/postgres/init`), `.env` (`make env`), `generator/documents.json` của Khánh và LiteLLM có alias `embed`.
+Cần `.env` (`make env`), mô hình embedding (`make models`) và `generator/documents.json` của Khánh.
 
 ```bash
 COMPOSE_PROFILES=core,models,data docker compose up -d --build
 python scripts/wait_ready.py
+python infra/litellm/bootstrap.py     # đăng ký virtual key, pipeline cần để embed
+python data/checks/wait_data.py       # chờ Gold và tài liệu lần đầu
 python data/checks/run_checks.py cp2 | tee evidence/cp2-cdc.txt       # khoảng 20 giây
 python data/checks/run_checks.py cp3 | tee evidence/cp3-lakehouse.txt # khoảng 8 phút, chờ DAG thật
 ```
@@ -49,7 +51,7 @@ Airflow ở http://127.0.0.1:28102, tài khoản `admin`, mật khẩu `AIRFLOW_
 - Vai trò `agent_app` chỉ SELECT và INSERT `erp.credit_requests`. Ghi idempotent bằng `INSERT ... ON CONFLICT DO NOTHING` rồi SELECT lại.
 - Payload Qdrant `docs`: `doc_id, title, category, min_role, content, revision`. Vector là trung bình của vector tiêu đề và vector nội dung, câu hỏi chỉ cần embed bình thường.
 
-**Khoa** · `data-init` và `register-cdc` chạy một lần rồi thoát 0. `data-init` đã lo schema, publication, quyền và seed, bootstrap chỉ cần tạo vai trò và database trước. Pipeline dùng `PIPELINE_LITELLM_KEY` nếu có, nếu không dùng `LITELLM_MASTER_KEY`.
+**Khoa** · `data-init` và `register-cdc` chạy một lần rồi thoát 0. `data-init` đã lo schema, publication, quyền và seed, bootstrap chỉ cần tạo vai trò và database trước. Pipeline dùng virtual key `LITELLM_KEY_PIPELINE`, chỉ được gọi alias `embed`.
 
 **Khánh** · Metrics ở `pipeline:8000/metrics`, cần `PIPELINE_TOKEN`. `outcome` gồm `ok`, `failed` (contract từ chối) và `error`. Lượt bronze không có sự kiện mới vẫn tính `ok` nhưng không ghi lineage.
 
