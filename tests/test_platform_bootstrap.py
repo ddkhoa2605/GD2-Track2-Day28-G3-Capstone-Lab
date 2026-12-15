@@ -1,0 +1,82 @@
+"""Regression tests for CP1 setup. No provider or database required."""
+
+import hashlib
+import io
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+from infra.litellm import bootstrap
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class InitEnvTests(unittest.TestCase):
+    def test_windows_defaults_and_repeat_run(self):
+        for existing in (False, True):
+            with self.subTest(existing=existing), tempfile.TemporaryDirectory() as tmp:
+                project = Path(tmp)
+                (project / "scripts").mkdir()
+                shutil.copyfile(ROOT / "scripts/init-env.sh", project / "scripts/init-env.sh")
+                for name in (".env.example", ".llm.env.example"):
+                    text = (ROOT / name).read_text(encoding="utf-8")
+                    (project / name).write_bytes(text.replace("\n", "\r\n").encode())
+                env = project / ".env"
+                if existing:
+                    env.write_bytes(b"PG_ADMIN_PASSWORD=existing\r\nLITELLM_MASTER_KEY=\r\n")
+                cmd = ["bash", "scripts/init-env.sh"]
+                subprocess.run(cmd, cwd=tmp, check=True, capture_output=True)
+                first = env.read_bytes()
+                self.assertNotIn(b"\r", first)
+                values = dict(line.split("=", 1) for line in first.decode().splitlines()
+                              if line and not line.startswith("#"))
+                self.assertTrue(values["PG_ADMIN_PASSWORD"] and values["LITELLM_MASTER_KEY"])
+                if existing:
+                    self.assertEqual(values["PG_ADMIN_PASSWORD"], "existing")
+                keys = {values[name] for name, *_ in bootstrap.KEYS}
+                self.assertEqual(len(keys), len(bootstrap.KEYS))
+                self.assertTrue(all(key.startswith("sk-") for key in keys))
+                subprocess.run(cmd, cwd=tmp, check=True, capture_output=True)
+                self.assertEqual(first, env.read_bytes())
+
+
+class VirtualKeyTests(unittest.TestCase):
+    def setUp(self):
+        self.keys = {name: "sk-" + name for name, *_ in bootstrap.KEYS}
+        self.env = {**self.keys, "LITELLM_MASTER_KEY": "local-test-only"}
+
+    def test_hash_lookup_and_create_only_once(self):
+        registered = set()
+
+        def fake_call(method, path, body=None):
+            if method == "GET":
+                digest = path.removeprefix("/key/info?key=")
+                self.assertIn(digest, {hashlib.sha256(v.encode()).hexdigest() for v in self.keys.values()})
+                return (200, {}) if digest in registered else (404, {})
+            self.assertEqual((method, path), ("POST", "/key/generate"))
+            digest = hashlib.sha256(body["key"].encode()).hexdigest()
+            self.assertNotIn(digest, registered)
+            registered.add(digest)
+            return 200, {}
+
+        with patch.dict(os.environ, self.env), patch.object(bootstrap, "call", fake_call), \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(bootstrap.main(), 0)
+            self.assertEqual(bootstrap.main(), 0)
+        self.assertEqual(len(registered), len(self.keys))
+
+    def test_errors_do_not_leak_or_create_on_lookup_failure(self):
+        for status in (403, 404, 503):
+            output = io.StringIO()
+            with self.subTest(status=status), patch.dict(os.environ, self.env), \
+                    patch.object(bootstrap, "call", return_value=(status, {"error": "private-data"})) as call, \
+                    redirect_stdout(output):
+                self.assertNotEqual(bootstrap.main(), 0)
+                self.assertNotIn("private-data", output.getvalue())
+                if status != 404:
+                    self.assertTrue(all(c.args[0] == "GET" for c in call.call_args_list))
