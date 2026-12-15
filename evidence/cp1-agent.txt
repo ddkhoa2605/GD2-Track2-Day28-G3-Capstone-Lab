@@ -1,0 +1,16 @@
+CP1 · Kiểm tra độc lập phía Agent · 2026-12-15 (Asia/Saigon)
+
+PASS    Docker Compose kiểm tra cấu hình profile agents thành công.
+PASS    PostgreSQL 15 tạm. Kết nối DB agent bằng role agent_state
+        (role thường, là owner của DB thử). Tạo bảng checkpoint, ghi thread
+        thử, mở kết nối mới đọc lại và xóa thread. Chạy smoke hai lần.
+MOCK    Dùng HTTP mock để kiểm tra đường dẫn health, request alias llm,
+        HTTP 401 cho key sai và phân tích tool_calls. Kết quả này chỉ xác
+        nhận giao thức của script.
+
+CHỜ     DB agent của nhóm và quyền agent_state do Khoa bàn giao.
+CHỜ     Compose gốc còn TODO ở LiteLLM. Cần service đang chạy, alias llm
+        và virtual key Agent để kiểm tra tool calling trên model thật.
+
+Lệnh chạy khi các service nhóm sẵn sàng
+docker compose --profile core --profile models --profile agents run --rm --no-deps agent-api python check_cp1.py

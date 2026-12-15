@@ -1,2 +1,36 @@
-# Compose con của agent (chủ phần tự thêm service). Được include từ compose.yaml gốc.
-services: {}
+# Compose con của Agent, được include từ compose.yaml gốc.
+services:
+  agent-api:
+    profiles: [agents]
+    build: ./api
+    environment:
+      AGENT_LOCAL_DEMO: ${AGENT_LOCAL_DEMO:-0}
+      AGENT_CHECKPOINT_DSN: ${AGENT_CHECKPOINT_DSN:-}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:-}
+      AGENT_LITELLM_URL: ${AGENT_LITELLM_URL:-http://litellm:4000}
+      AGENT_LITELLM_KEY: ${LITELLM_KEY_AGENT:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD:-}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:-}
+      SANDBOX_URL: http://sandbox-runner:8000
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:-}
+    ports:
+      - "127.0.0.1:28101:8000"
+    networks: [core-net, agents-net, sandbox-net, obs-net]
+    mem_limit: 512m
+    healthcheck: &http-health
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+
+  sandbox-runner:
+    profiles: [agents]
+    build: ./sandbox
+    environment:
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:-}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [sandbox-net, obs-net]
+    mem_limit: 384m
+    healthcheck: *http-health
