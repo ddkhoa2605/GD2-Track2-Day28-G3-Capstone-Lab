@@ -1,0 +1,81 @@
+rule_files: [slo.yaml]
+evaluation_interval: 10s
+
+tests:
+  - name: Nguồn đứng yên, Bronze vẫn chạy và số chat chưa đủ
+    interval: 1m
+    input_series:
+      - series: 'process_start_time_seconds{job="prometheus"}'
+        values: '0+0x65'
+      - series: 'day28_pipeline_steps_total{step="bronze",outcome="ok"}'
+        values: '0+1x65'
+      - series: 'day28_pipeline_published_seconds'
+        values: '0+0x65'
+      - series: 'day28_agent_chats_total{outcome="error"}'
+        values: '0+0x59 4'
+      - series: 'day28_agent_chat_seconds_bucket{le="20"}'
+        values: '0+0x60'
+      - series: 'day28_agent_chat_seconds_bucket{le="60"}'
+        values: '0+0x59 4'
+      - series: 'day28_agent_chat_seconds_bucket{le="+Inf"}'
+        values: '0+0x59 4'
+    alert_rule_test:
+      - {eval_time: 60m, alertname: PipelineStalled, exp_alerts: []}
+      - {eval_time: 60m, alertname: AgentAvailabilityLow, exp_alerts: []}
+      - {eval_time: 60m, alertname: AgentLatencyHigh, exp_alerts: []}
+
+  - name: Traffic đủ và tất cả chat lỗi
+    interval: 1m
+    input_series:
+      - series: 'day28_agent_chats_total{outcome="error"}'
+        values: '0+0x59 10'
+      - series: 'day28_agent_chat_seconds_bucket{le="20"}'
+        values: '0+0x60'
+      - series: 'day28_agent_chat_seconds_bucket{le="60"}'
+        values: '0+0x59 10'
+      - series: 'day28_agent_chat_seconds_bucket{le="+Inf"}'
+        values: '0+0x59 10'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: AgentAvailabilityLow
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations: {summary: "Tỷ lệ chat thành công dưới 99% trong một giờ"}
+      - eval_time: 60m
+        alertname: AgentLatencyHigh
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: "p95 vượt 20 giây trong 5 phút"}
+
+  - name: Mất nhịp, có lỗi và hồi phục
+    interval: 1m
+    input_series:
+      - series: 'process_start_time_seconds{job="prometheus"}'
+        values: '0+0x26'
+      - series: 'day28_pipeline_steps_total{step="bronze",outcome="ok"}'
+        values: '0+0x15 1+1x10'
+      - series: 'day28_pipeline_steps_total{step="contract",outcome="failed"}'
+        values: '0 1+0x25'
+      - series: 'up{job="pipeline"}'
+        values: '1 0 0 1+0x23'
+    alert_rule_test:
+      - {eval_time: 14m, alertname: PipelineStalled, exp_alerts: []}
+      - eval_time: 15m
+        alertname: PipelineStalled
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations: {summary: "Không có bước Bronze thành công trong 15 phút"}
+      - {eval_time: 16m, alertname: PipelineStalled, exp_alerts: []}
+      - eval_time: 2m
+        alertname: PipelineErrors
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: "Pipeline có bước lỗi trong 10 phút"}
+      - {eval_time: 12m, alertname: PipelineErrors, exp_alerts: []}
+      - {eval_time: 1m50s, alertname: ScrapeDown, exp_alerts: []}
+      - eval_time: 2m
+        alertname: ScrapeDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: pipeline}
+            exp_annotations: {summary: "Không thu được metrics của pipeline trong một phút"}
+      - {eval_time: 3m, alertname: ScrapeDown, exp_alerts: []}
