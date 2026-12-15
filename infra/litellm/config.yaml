@@ -1,13 +1,13 @@
 # LiteLLM gateway. Khóa và tên model lấy từ biến môi trường, KHÔNG ghi vào YAML.
 #  - LLM_API_KEY  : trong .llm.env (chỉ LiteLLM đọc)
-#  - LLM_MODEL    : định dạng LiteLLM, ví dụ openai/gpt-4o-mini hoặc openrouter/anthropic/claude-haiku-4.5
+#  - LLM_MODEL    : định dạng LiteLLM, mặc định openai/gpt-4o-mini (đổi nhà cung cấp chỉ cần sửa dòng này và khóa trong .llm.env)
 model_list:
   - model_name: llm
     litellm_params:
       model: os.environ/LLM_MODEL
       api_key: os.environ/LLM_API_KEY
     # Bắt buộc có chi phí khi model chưa nằm trong bảng giá nội bộ (xem TROUBLESHOOTING).
-    # Giá USD/token ví dụ cho hạng nhỏ-rẻ; đổi theo model nhóm chọn.
+    # Giá USD/token của gpt-4o-mini (0,15 và 0,60 USD/1M token); đổi theo model nếu nhóm đổi.
     model_info:
       input_cost_per_token: 0.00000015
       output_cost_per_token: 0.0000006
