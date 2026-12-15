@@ -1,0 +1,24 @@
+# CP1 · Core — 2026-12-15 15:58 +0700
+# Máy: Docker ~7,9 GiB RAM; chạy core(postgres,qdrant,minio)+models(vllm-embedding,litellm); LLM_MODEL=openrouter/google/gemma-4-31b-it:free
+CP1 · Core
+  [PASS] postgres pg_isready
+  [PASS] extension vector
+  [PASS] wal_level=logical
+  [PASS] database capstone
+  [PASS] database airflow
+  [PASS] database litellm
+  [PASS] database langfuse
+  [PASS] database agent
+  [PASS] qdrant thiếu api-key -> 401
+  [PASS] qdrant có api-key -> 200
+  [PASS] minio live
+  [PASS] litellm /health/liveliness
+  [PASS] litellm key sai -> 401
+  [FAIL] chat qua alias llm có câu trả lời  (429)
+  [PASS] embed trả vector 384 chiều
+  [PASS] litellm /metrics/ có litellm_*
+
+Tổng: 15 PASS, 1 FAIL (6s)
+
+# Kết luận: 15/16. Mục chat qua alias llm FAIL 429: model free bị giới hạn tốc độ upstream (OpenRouter).
+# Khóa OpenRouter hợp lệ (đã xác nhận 200 với openrouter/free) nhưng model reasoning dùng hết max_tokens. Cần model rẻ có trả phí để qua CP1/CP5.

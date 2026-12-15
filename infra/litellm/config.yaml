@@ -1,0 +1,32 @@
+# LiteLLM gateway. Khóa và tên model lấy từ biến môi trường, KHÔNG ghi vào YAML.
+#  - LLM_API_KEY  : trong .llm.env (chỉ LiteLLM đọc)
+#  - LLM_MODEL    : định dạng LiteLLM, ví dụ openai/gpt-4o-mini hoặc openrouter/anthropic/claude-haiku-4.5
+model_list:
+  - model_name: llm
+    litellm_params:
+      model: os.environ/LLM_MODEL
+      api_key: os.environ/LLM_API_KEY
+    # Bắt buộc có chi phí khi model chưa nằm trong bảng giá nội bộ (xem TROUBLESHOOTING).
+    # Giá USD/token ví dụ cho hạng nhỏ-rẻ; đổi theo model nhóm chọn.
+    model_info:
+      input_cost_per_token: 0.00000015
+      output_cost_per_token: 0.0000006
+  - model_name: embed
+    litellm_params:
+      model: openai/embed
+      api_base: http://vllm-embedding:8000/v1
+      api_key: none
+    model_info:
+      mode: embedding
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+
+litellm_settings:
+  callbacks: ["prometheus"]   # metrics tại /metrics/ (có dấu / cuối, nếu không trả 307)
+  drop_params: true
+  require_auth_for_metrics_endpoint: false   # Prometheus (mạng nội bộ, cổng bind 127.0.0.1) scrape không cần khóa
+# Mốc 4 sẽ thêm: mcp_servers (mcp-data, mcp-knowledge, mcp-actions) và callback Langfuse.
