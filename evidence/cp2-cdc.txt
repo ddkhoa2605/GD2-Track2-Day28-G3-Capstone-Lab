@@ -1,6 +1,5 @@
-Môi trường: máy Thắng, project riêng day28-thang dựng từ volume trống, profile core,data.
-Vai trò Postgres tạo bằng script thử vì infra/postgres/init chưa có.
-CP2 · 2026-12-15 09:10:42Z · commit f107fc6-dirty
+Môi trường: máy Thắng, project riêng day28-thang dựng từ volume trống, profile core,models,data (Postgres init, LiteLLM, vLLM của nhánh main).
+CP2 · 2026-12-15 10:35:31Z · commit 0550157-dirty
 == Dữ liệu xác định
 d02f015019b7622482db41568943eb283d07e5cc3c716c8ac641d2201bbbe80d  accounts.csv  200
 7d277d32722a9370dd785da46f4fcff453487efdf5a8651087c6d607856b082e  orders.csv  2400
@@ -15,7 +14,7 @@ crm.accounts đã có dữ liệu, giữ nguyên
 [PASS] vin.erp.orders đủ snapshot · SQL 2400 dòng, topic 2400 sự kiện
 [PASS] vin.erp.credit_requests đủ snapshot · SQL 320 dòng, topic 320 sự kiện
 == Bắt thay đổi
-[PASS] UPDATE xuất hiện trong topic · 1 giây
-{"op": "u", "before": {"id": "C-1001", "display_name": "Công ty TNHH In ấn Nam Phong", "region": "Đông Bắc Bộ", "segment": "sme", "status": "active", "credit_vnd": 41000000, "updated_at": "2026-03-16T15:09:46.000000Z"}, "after": {"id": "C-1001", "display_name": "Công ty TNHH In ấn Nam Phong", "region": "Đông Bắc Bộ", "segment": "sme", "status": "active", "credit_vnd": 40000000, "updated_at": "2026-12-15T09:10:53.804572Z"}}
+[PASS] UPDATE xuất hiện trong topic · 2 giây
+{"op": "u", "before": {"id": "C-1001", "display_name": "Công ty TNHH In ấn Nam Phong", "region": "Đông Bắc Bộ", "segment": "sme", "status": "active", "credit_vnd": 41000000, "updated_at": "2026-03-16T15:09:46.000000Z"}, "after": {"id": "C-1001", "display_name": "Công ty TNHH In ấn Nam Phong", "region": "Đông Bắc Bộ", "segment": "sme", "status": "active", "credit_vnd": 40000000, "updated_at": "2026-12-15T10:35:45.687194Z"}}
 [PASS] sự kiện có đúng giá trị trước và sau · C-1001
 KẾT LUẬN: ĐẠT
