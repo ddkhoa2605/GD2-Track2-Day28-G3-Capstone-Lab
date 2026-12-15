@@ -1,0 +1,36 @@
+Gateway Minh — kiểm thử cục bộ, chưa nghiệm thu CP4.
+Nhánh và commit nền bên dưới. Các file Gateway đang ở working tree, chưa commit.
+Postgres và Qdrant thật. Dữ liệu thử, pipeline, embedding và chat mô phỏng.
+LiteLLM /mcp dùng proxy thật, khóa tạm riêng cho project thử.
+Chưa tích hợp Agent API, cơ chế duyệt hoặc dữ liệu dự án.
+
+2026-12-15T09:33:29Z
+feat/gateway-tools
+f76d319af17f6efdf0cbc5b99dec22055831820b
+Python 3.12.16
+$ .venv/bin/python -m pytest -q gateway/tests
+.......................                                                  [100%]
+23 passed in 0.66s
+$ .venv/bin/ruff check gateway
+All checks passed!
+$ .venv/bin/ruff format --check gateway
+15 files already formatted
+
+$ sh gateway/tests/run-integration.sh --proxy
+Trích log Docker, thời gian UTC của request thử đầu tiên:
+172.31.0.5 - - [15/Dec/2026 09:33:22] "GET /facts/C-17 HTTP/1.1" 200 -
+sha256:f1813740681d4ec45155e0f8a309f8ffb090541271d895dd148758164efc6f3e
+ Container minh-test-fb70203f0ec2-qdrant-1 Healthy
+ Container minh-test-fb70203f0ec2-postgres-1 Healthy
+ Container minh-test-fb70203f0ec2-mcp-actions-1 Healthy
+ Container minh-test-fb70203f0ec2-research-agent-1 Healthy
+ Container minh-test-fb70203f0ec2-mcp-knowledge-1 Healthy
+ Container minh-test-fb70203f0ec2-mcp-data-1 Healthy
+ Container minh-test-fb70203f0ec2-proxy-1 Healthy
+Direct MCP: 8 tools, CRM/ERP + RBAC OK, fixture Gold and lineage OK
+PostgreSQL: 8 concurrent calls, 1 created, 7 replayed, 1 submitted row, conflict rejected
+Qdrant: role-filtered search and exact lookup OK, rejected invalid embedding
+A2A: public card 200, missing token 401, valid citation completed, unknown citation failed, metrics OK
+LiteLLM /mcp: 8 tools, JWT forwarding OK, viewer CRM allowed / ERP denied, analyst ERP allowed
+Integration OK (isolated test, not CP4 sign-off)
+Exit code: 0

@@ -1,0 +1,76 @@
+# Isolated only. No host ports or external credentials.
+x-test: &test
+  image: day28-minh-gateway:local
+  ports: !reset []
+
+services:
+  mcp-data:
+    <<: *test
+    environment:
+      PIPELINE_URL: http://tester:8000
+      PGHOST: postgres
+      PGPORT: 5432
+  mcp-actions:
+    <<: *test
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+  mcp-knowledge:
+    <<: *test
+    environment:
+      LITELLM_URL: http://tester:8000
+      QDRANT_URL: http://qdrant:6333
+  research-agent:
+    <<: *test
+    environment:
+      LITELLM_URL: http://tester:8000
+  postgres:
+    image: postgres:16-alpine
+    networks: [core-net]
+    environment:
+      POSTGRES_USER: test_admin
+      POSTGRES_PASSWORD: ${TEST_DB_PASSWORD}
+      POSTGRES_DB: capstone
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "test_admin", "-d", "capstone"]
+      interval: 2s
+      retries: 15
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    networks: [core-net]
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY}
+      QDRANT__TELEMETRY_DISABLED: "true"
+  proxy:
+    profiles: [proxy]
+    image: ghcr.io/berriai/litellm:v1.111.0
+    networks: [agents-net]
+    volumes: ["./litellm-mcp.yaml:/app/test-config.yaml:ro"]
+    command: ["--config", "/app/test-config.yaml", "--port", "4000"]
+    environment:
+      LITELLM_MASTER_KEY: ${TEST_PROXY_KEY:-}
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      LITELLM_TELEMETRY: "False"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=4)"]
+      interval: 4s
+      timeout: 5s
+      retries: 16
+  tester:
+    image: day28-minh-gateway:local
+    profiles: [tests]
+    networks: [agents-net, core-net]
+    volumes: ["./tests/integration.py:/integration.py:ro"]
+    entrypoint: ["python","/integration.py"]
+    environment:
+      - JWT_SECRET
+      - METRICS_TOKEN
+      - PIPELINE_TOKEN
+      - QDRANT_API_KEY
+      - A2A_TOKEN
+      - KNOWLEDGE_LITELLM_KEY
+      - RESEARCH_LITELLM_KEY
+      - TEST_DB_PASSWORD
+      - APP_DB_PASSWORD
+      - TEST_PROXY_KEY

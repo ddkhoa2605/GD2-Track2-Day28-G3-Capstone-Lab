@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "day28-auth"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["PyJWT==2.15.1"]
+
+[tool.setuptools]
+packages = ["day28_auth"]
+package-dir = {day28_auth = "."}

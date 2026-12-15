@@ -1,0 +1,12 @@
+*
+!auth/
+!shared/
+!mcp-data/
+!mcp-actions/
+!mcp-knowledge/
+!research-agent/
+!requirements.txt
+**/__pycache__/
+**/*.egg-info/
+**/build/
+**/*.env
