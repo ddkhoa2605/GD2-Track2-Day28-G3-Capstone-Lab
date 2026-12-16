@@ -68,5 +68,5 @@ def send_trace(session, start, end, outcome, tools):
             logger.warning("Langfuse rejected OTLP spans")
     except httpx.HTTPStatusError as exc:
         logger.warning("Langfuse OTLP export failed (HTTP %s)", exc.response.status_code)
-    except (httpx.HTTPError, ValueError, AttributeError) as exc:
+    except Exception as exc:  # noqa: BLE001 - mất trace được, nhưng không được che lỗi gốc của lượt chat
         logger.warning("Langfuse OTLP export failed (%s)", type(exc).__name__)

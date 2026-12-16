@@ -1,6 +1,6 @@
 import os
 from contextlib import ExitStack, asynccontextmanager
-from threading import Lock
+from threading import Lock, Thread
 from time import perf_counter, time_ns
 from typing import Annotated, Literal
 from uuid import uuid4
@@ -133,8 +133,11 @@ def invoke(payload, thread, thread_id, background):
         return response
     except Exception:
         Chats.labels("error").inc()
-        # BackgroundTasks không chạy khi request lỗi, nên gửi ngay (tối đa 3 giây).
-        send_trace(thread["configurable"]["thread_id"], trace_start, time_ns(), "error", spans)
+        # BackgroundTasks không chạy khi request lỗi. Gửi ở luồng riêng để không giữ khóa thread,
+        # không làm chậm câu trả lời lỗi và không tính vào độ trễ chat.
+        Thread(target=send_trace, daemon=True, args=(
+            thread["configurable"]["thread_id"], trace_start, time_ns(), "error", spans,
+        )).start()
         raise
     finally:
         active_spans.reset(token)

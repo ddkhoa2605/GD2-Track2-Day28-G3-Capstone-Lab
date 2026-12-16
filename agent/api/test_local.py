@@ -2,6 +2,7 @@ import json
 import os
 import unittest
 from contextlib import asynccontextmanager, contextmanager
+from threading import Event
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
@@ -12,6 +13,7 @@ from psycopg.conninfo import conninfo_to_dict
 from approval import approval_credentials, approved_request
 from config import checkpoint_dsn
 from main import app
+from telemetry import send_trace
 from model_chat import execute_tool
 from tools import ToolUnavailable, Tools, ask_research, gateway_call, request_authorization
 
@@ -231,12 +233,16 @@ class LocalAgentTest(unittest.TestCase):
     @contextmanager
     def exported_spans(self):
         """Gom các span của mọi lần gửi trace: (tên, loại, kết quả)."""
-        spans = []
+        class Spans(list):
+            sent = Event()
+
+        spans = Spans()
 
         def post(url, **kwargs):
             for item in kwargs["json"]["resourceSpans"][0]["scopeSpans"][0]["spans"]:
                 values = {a["key"]: a["value"]["stringValue"] for a in item["attributes"]}
                 spans.append((item["name"], values["langfuse.observation.type"], values["agent.outcome"]))
+            spans.sent.set()
             return httpx.Response(200, request=httpx.Request("POST", url))
 
         with patch.dict(os.environ, {"LANGFUSE_PUBLIC_KEY": "test-public", "LANGFUSE_SECRET_KEY": "test-secret"}), \
@@ -262,8 +268,34 @@ class LocalAgentTest(unittest.TestCase):
         with self.exported_spans() as spans, patch.object(app.state.tools, "_call", side_effect=RuntimeError("boom")):
             with self.assertRaises(RuntimeError):
                 self.client.post("/chat", json={"message": "Hạn mức của C-42?"}, headers=self.analyst)
+            self.assertTrue(spans.sent.wait(5))
         self.assertIn(("agent-chat", "agent", "error"), spans)
         self.assertIn(("read_crm", "tool", "error"), spans)
+
+    def test_slow_langfuse_does_not_delay_a_failed_turn(self):
+        release, finished = Event(), Event()
+
+        def slow_post(url, **kwargs):
+            release.wait(5)
+            finished.set()
+            return httpx.Response(200, request=httpx.Request("POST", url))
+
+        with patch.dict(os.environ, {"LANGFUSE_PUBLIC_KEY": "test-public", "LANGFUSE_SECRET_KEY": "test-secret"}), \
+                patch("telemetry.httpx.post", slow_post), \
+                patch.object(app.state.tools, "_call", side_effect=RuntimeError("boom")):
+            with self.assertRaises(RuntimeError):
+                self.client.post("/chat", json={"message": "Hạn mức của C-42?"}, headers=self.analyst)
+            # Request đã trả về trong khi việc gửi trace còn treo, tức khóa thread đã được nhả.
+            self.assertFalse(finished.is_set())
+            release.set()
+            self.assertTrue(finished.wait(5))
+
+    def test_broken_trace_config_never_raises(self):
+        with patch.dict(os.environ, {
+            "LANGFUSE_PUBLIC_KEY": "test-public", "LANGFUSE_SECRET_KEY": "test-secret",
+            "LANGFUSE_HOST": "http://langfuse-web:abc",
+        }), self.assertLogs("telemetry", "WARNING"):
+            send_trace("viewer:t", 1, 2, "error", [])
 
     def test_template_path_denial_is_traced(self):
         with self.exported_spans() as spans:
