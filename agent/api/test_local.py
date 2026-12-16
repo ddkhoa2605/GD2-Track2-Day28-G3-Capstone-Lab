@@ -12,6 +12,7 @@ from psycopg.conninfo import conninfo_to_dict
 from approval import approval_credentials, approved_request
 from config import checkpoint_dsn
 from main import app
+from model_chat import execute_tool
 from tools import ToolUnavailable, Tools, ask_research, gateway_call, request_authorization
 
 
@@ -273,6 +274,15 @@ class GatewayReadTest(unittest.IsolatedAsyncioTestCase):
         ):
             await gateway_call("mcp_data", "read_crm", {}, "test-key", "Bearer user-token")
         session.call_tool.assert_awaited_once_with(remote_name, {})
+
+
+class SandboxModelOutputTest(unittest.TestCase):
+    def test_empty_stdout_instructs_model_to_print_results(self):
+        tools = SimpleNamespace(call=lambda name, args: {"exit_code": 0, "stdout": ""})
+        called, denied = [], []
+        result = execute_tool(tools, "viewer", {"name": "run_python", "arguments": '{"code":"1 + 1"}'}, called, denied)
+        self.assertIn("print()", result["error"])
+        self.assertEqual(called, ["run_python"])
 
 
 if __name__ == "__main__":
