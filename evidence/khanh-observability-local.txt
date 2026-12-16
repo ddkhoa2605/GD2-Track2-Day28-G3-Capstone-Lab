@@ -1,0 +1,79 @@
+Khánh | Kiểm tra riêng Redis, Prometheus và Grafana. Chưa nghiệm thu CP6 hoặc CP7.
+Project qa-khanh-d28, biến thử cục bộ trong .work/validation.env, không dùng key mô hình.
+2026-12-15T15:08:20.9195985+07:00
+25c25e5bda4f725206980f63d5bf66ccffd34fc3
+python -m unittest discover -s tests -v
+test_approval_and_replay (test_acceptance.Assertions.test_approval_and_replay) ... ok
+test_crm_updated_data (test_acceptance.Assertions.test_crm_updated_data) ... ok
+test_no_accidental_version_match (test_acceptance.Assertions.test_no_accidental_version_match) ... ok
+test_no_action_or_leak (test_acceptance.Assertions.test_no_action_or_leak) ... ok
+test_numerals_and_ids (test_acceptance.Assertions.test_numerals_and_ids) ... ok
+test_policy_and_segment_swap (test_acceptance.Assertions.test_policy_and_segment_swap) ... ok
+test_select_and_fail_closed (test_acceptance.Assertions.test_select_and_fail_closed) ... ok
+test_trace_requires_session_and_span (test_acceptance.Assertions.test_trace_requires_session_and_span) ... ok
+test_contract (test_documents.CorpusTests.test_contract) ... ok
+test_export (test_documents.CorpusTests.test_export) ... ok
+test_full_approval (test_flows.FlowTests.test_full_approval) ... ok
+test_reject_premature_write_and_duplicate (test_flows.FlowTests.test_reject_premature_write_and_duplicate) ... ok
+test_restart_checkpoint (test_flows.FlowTests.test_restart_checkpoint) ... ok
+test_viewer_denied_still_checks_leaks (test_flows.FlowTests.test_viewer_denied_still_checks_leaks) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.098s
+
+OK
+python data/generator/documents.py --seed 28 --output .work/repeated.json
+45 documents -> .work\repeated.json
+15452D0257EDC6C80E38FEBE77F595D19789F4B0A14D9A54DD795A055F766571
+15452D0257EDC6C80E38FEBE77F595D19789F4B0A14D9A54DD795A055F766571
+docker compose -p qa-khanh-d28 --env-file .work/validation.env -f observability/compose.yaml --profile observability up -d --wait --wait-timeout 120 prometheus grafana redis
+docker compose ps
+grafana grafana/grafana:12.1.1 healthy
+prometheus prom/prometheus:v3.5.0 healthy
+redis redis:7.2.11-alpine healthy
+docker stats --no-stream
+qa-khanh-d28-grafana-1 98.27MiB / 512MiB
+qa-khanh-d28-redis-1 4.016MiB / 256MiB
+qa-khanh-d28-prometheus-1 36.11MiB / 512MiB
+docker compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/slo.yaml
+  SUCCESS: 8 rules found
+
+docker compose exec -T prometheus promtool test rules /etc/prometheus/slo.test.yml
+  SUCCESS
+
+python tests/check_observability.py --metrics-only --env-file .work/validation.env
+2026-12-15T08:08:26.330+00:00
+UP 1/10. Thiếu hoặc DOWN: agent-api, litellm, mcp-actions, mcp-data, mcp-knowledge, pipeline, qdrant, research-agent, sandbox-runner
+Rule hoạt động 8/8
+ScrapeDown litellm firing
+ScrapeDown pipeline firing
+ScrapeDown sandbox-runner firing
+ScrapeDown mcp-knowledge firing
+ScrapeDown agent-api firing
+ScrapeDown mcp-actions firing
+ScrapeDown mcp-data firing
+ScrapeDown qdrant firing
+ScrapeDown research-agent firing
+Chưa có dữ liệu: Chat thành công · 1 giờ
+Chưa có dữ liệu: Phiên bản Gold
+Chưa có dữ liệu: Chi phí LiteLLM · 1 giờ
+Chưa có dữ liệu: Độ trễ p95 · 5 phút
+Chưa có dữ liệu: Chat theo kết quả · 5 phút
+Chưa có dữ liệu: Token · 5 phút
+Chưa có dữ liệu: Lượt gọi công cụ · 5 phút
+Chưa có dữ liệu: Từ chối theo quyền · 5 phút
+Chưa có dữ liệu: Độ trễ CDC
+Chưa có dữ liệu: Thời gian từ lần công bố Gold gần nhất
+Chưa có dữ liệu: Nhịp Bronze thành công · 15 phút
+Chưa có dữ liệu: Kết quả từng bước pipeline · 10 phút
+Chưa có dữ liệu: Thực thi Python · 5 phút
+Chưa có dữ liệu: Tác vụ nghiên cứu A2A · 5 phút
+Panel có dữ liệu trong giờ qua 2/16
+Chỉ kiểm tra metrics, chưa xác nhận trace.
+Exit code 1
+Kết luận. Ba dịch vụ chạy, cần ghép chín nguồn metrics và kiểm tra Langfuse trên máy tích hợp.

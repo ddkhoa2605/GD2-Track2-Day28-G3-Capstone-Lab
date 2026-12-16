@@ -38,6 +38,12 @@ class InitEnvTests(unittest.TestCase):
                 self.assertTrue(values["PG_ADMIN_PASSWORD"] and values["LITELLM_MASTER_KEY"])
                 if existing:
                     self.assertEqual(values["PG_ADMIN_PASSWORD"], "existing")
+                # Assert booleans to keep generated values out of failure logs.
+                encryption = values["LANGFUSE_ENCRYPTION_KEY"]
+                self.assertTrue(len(encryption) == 64 and all(c in "0123456789abcdef" for c in encryption))
+                self.assertTrue(values["LANGFUSE_PUBLIC_KEY"].startswith("pk-lf-"))
+                self.assertTrue(values["LANGFUSE_SECRET_KEY"].startswith("sk-lf-"))
+                self.assertTrue(values["LANGFUSE_USER_PASSWORD"])
                 keys = {values[name] for name, *_ in bootstrap.KEYS}
                 self.assertGreaterEqual(len(values["APPROVAL_SECRET"]), 32)
                 self.assertNotEqual(values["APPROVAL_SECRET"], values["JWT_SECRET"])
