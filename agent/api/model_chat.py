@@ -62,9 +62,11 @@ def completion(client, messages, specs):
     body = {"model": "llm", "messages": messages}
     if specs is not None:
         body.update(tools=specs, tool_choice="auto")
-    response = client.post("/v1/chat/completions", json=body)
-    response.raise_for_status()
-    return response.json()["choices"][0]["message"]
+    # Span của lời gọi model: loại generation để bộ chấm không đếm nhầm là span công cụ.
+    with tool_span("chat", kind="generation"):
+        response = client.post("/v1/chat/completions", json=body)
+        response.raise_for_status()
+        return response.json()["choices"][0]["message"]
 
 
 def execute_tool(tools, role, function, called, denied):

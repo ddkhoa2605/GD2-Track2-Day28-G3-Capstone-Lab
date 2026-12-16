@@ -59,7 +59,8 @@ def build_graph(checkpointer, tools):
         if not name:
             return result | finish("Hãy cung cấp mã khách C-<số> để tra cứu.")
         if state["role"] not in PERMISSIONS[name]:
-            DENIED.labels(name, state["role"]).inc()
+            with tool_span(name, "denied"):
+                DENIED.labels(name, state["role"]).inc()
             return result | {"denied_tools": [name]} | finish(f"Từ chối công cụ {name} theo quyền truy cập.")
         result["tool_calls"] = [name]
         if name == "create_credit_request":

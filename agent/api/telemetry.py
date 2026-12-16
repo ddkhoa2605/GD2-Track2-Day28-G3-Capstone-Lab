@@ -15,7 +15,7 @@ active_spans = ContextVar("agent_trace_spans", default=None)
 
 
 @contextmanager
-def tool_span(name, outcome="ok"):
+def tool_span(name, outcome="ok", kind="tool"):
     spans = active_spans.get()
     if spans is None:
         yield
@@ -30,7 +30,7 @@ def tool_span(name, outcome="ok"):
         outcome = "error"
         raise
     finally:
-        spans.append((name, start, time_ns(), outcome))
+        spans.append((name, start, time_ns(), outcome, kind))
 
 
 def attributes(values):
@@ -51,11 +51,11 @@ def send_trace(session, start, end, outcome, tools):
         "attributes": attributes(common | {"langfuse.observation.type": "agent", "agent.outcome": outcome}),
     }
     spans = [root]
-    for name, tool_start, tool_end, tool_outcome in tools:
+    for name, tool_start, tool_end, tool_outcome, kind in tools:
         spans.append({
             "traceId": trace_id, "spanId": token_hex(8), "parentSpanId": root_id, "name": name,
             "startTimeUnixNano": str(tool_start), "endTimeUnixNano": str(tool_end),
-            "attributes": attributes(common | {"langfuse.observation.type": "tool", "agent.outcome": tool_outcome}),
+            "attributes": attributes(common | {"langfuse.observation.type": kind, "agent.outcome": tool_outcome}),
         })
     payload = {"resourceSpans": [{
         "resource": {"attributes": attributes({"service.name": "agent-api"})},
@@ -68,5 +68,5 @@ def send_trace(session, start, end, outcome, tools):
             logger.warning("Langfuse rejected OTLP spans")
     except httpx.HTTPStatusError as exc:
         logger.warning("Langfuse OTLP export failed (HTTP %s)", exc.response.status_code)
-    except (httpx.HTTPError, ValueError, AttributeError) as exc:
+    except Exception as exc:  # noqa: BLE001 - mất trace được, nhưng không được che lỗi gốc của lượt chat
         logger.warning("Langfuse OTLP export failed (%s)", type(exc).__name__)
