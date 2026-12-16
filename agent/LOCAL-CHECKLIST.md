@@ -35,7 +35,12 @@ API ở `http://127.0.0.1:28101`. Runner dùng Docker daemon của môi trườn
 
 ## Khi ghép với nhóm
 
-Thay bộ chọn theo mẫu câu bằng model thật qua LiteLLM, dùng prompt đã soạn trong `api/prompts.py`. Agent đã dùng JWT/RBAC chung và có thể ghi ERP sau phê duyệt qua LiteLLM khi tắt demo. Chạy `make env` để cấp `APPROVAL_SECRET` và xem [cách kiểm thử luồng ghi](../gateway/README.md#luồng-ghi-erp). Còn cần nối các công cụ đọc và A2A vào luồng hội thoại. Chốt DSN với Khoa và kết nối Langfuse với Khánh. Chạy lại bộ nghiệm thu của repo trên hệ thật để chốt CP5.
+Khi tắt demo, chat tra cứu gọi model `llm` qua LiteLLM. Agent chuyển JWT người dùng tới MCP Data hoặc Knowledge và kiểm quyền trước mỗi lần gọi công cụ. Research Agent dùng `A2A_TOKEN` riêng và chỉ dành cho analyst/admin. Đường ghi ERP dùng mẫu lệnh tường minh và đi qua bước chờ duyệt. Chạy `make env` để cấp `APPROVAL_SECRET` và xem [cách kiểm thử luồng ghi](../gateway/README.md#luồng-ghi-erp).
+
+- [ ] Đăng nhập viewer, hỏi hạn mức của một khách thật và kiểm tra `tool_calls` có `read_crm`. Đối chiếu tên, vùng và hạn mức với CRM.
+- [ ] Với viewer, hỏi đơn hàng và kiểm tra `denied_tools` có `read_erp`. Đăng nhập analyst, hỏi lại và so kết quả với ERP.
+- [ ] Khi đã có dữ liệu pipeline và tài liệu, hỏi doanh thu xác nhận, chính sách và nhờ Research Agent tra cứu. Đối chiếu phiên bản Gold, nguồn trích và kết quả A2A.
+- [ ] Kiểm tra luồng chờ duyệt, từ chối và gửi lại trên stack nhóm, sau đó chạy bộ nghiệm thu CP5 và kiểm tra Langfuse với Khánh.
 
 ### Kiểm tra kết nối CP1 từ container Agent
 
