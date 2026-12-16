@@ -1,12 +1,15 @@
-"""Read-only tool calling through LiteLLM's OpenAI-compatible endpoint."""
+"""Tool calling without ERP writes through LiteLLM's OpenAI-compatible endpoint."""
 
 import json
+import logging
 import os
 
 import httpx
 
 from prompts import SYSTEM_PROMPT
 from tools import DENIED, PERMISSIONS, ToolUnavailable
+
+logger = logging.getLogger(__name__)
 
 TEXT = {"type": "string"}
 LIMIT = {"type": "integer", "minimum": 1, "maximum": 100}
@@ -29,6 +32,12 @@ TOOLS = {
         "query": TEXT, "top_k": {"type": "integer", "minimum": 1, "maximum": 20}, "category": TEXT,
     }, ("query",)),
     "get_document": ("Đọc tài liệu theo mã DOC.", {"doc_id": TEXT}, ("doc_id",)),
+    "run_python": ("Chạy Python trong sandbox khi người dùng yêu cầu tính toán hoặc kiểm tra sandbox.", {
+        "code": {"type": "string", "minLength": 1, "maxLength": 8000},
+    }, ("code",)),
+    "create_credit_request": ("Kiểm quyền tạo yêu cầu nâng hạn mức và hướng dẫn mẫu lệnh.", {
+        "account_id": ACCOUNT, "requested_vnd": {"type": "integer"}, "reason": TEXT,
+    }, ()),
     "ask_research_agent": ("Nhờ Research Agent tra cứu, tổng hợp chính sách và trả nguồn trích dẫn.", {
         "question": TEXT,
     }, ("question",)),
@@ -61,15 +70,17 @@ def execute_tool(tools, role, function, called, denied):
     name = function["name"]
     if name not in TOOLS:
         return {"error": "Công cụ không được hỗ trợ trong luồng tra cứu."}
-    called.append(name)
     if role not in PERMISSIONS[name]:
         denied.append(name)
         DENIED.labels(name, role).inc()
         return {"error": f"Từ chối {name} theo quyền truy cập."}
+    if name == "create_credit_request":
+        return {"error": "Hãy dùng mẫu: Tạo yêu cầu nâng hạn mức <số> VND cho <mã khách>, lý do <lý do>."}
     try:
         args = json.loads(function["arguments"])
         if not isinstance(args, dict):
             raise ValueError
+        called.append(name)
         return tools.call(name, args)
     except (KeyError, TypeError, ValueError):
         return {"error": "Tham số công cụ không hợp lệ."}
@@ -107,5 +118,9 @@ def read_chat(state, tools):
                     })
             final = completion(client, messages, None)
             return final.get("content") or "LiteLLM chưa tổng hợp được kết quả.", called, denied
-    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+    except httpx.HTTPStatusError as exc:
+        logger.warning("LiteLLM request failed (%s, HTTP %s)", type(exc).__name__, exc.response.status_code)
+        return "Không nhận được phản hồi hợp lệ từ LiteLLM.", called, denied
+    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
+        logger.warning("LiteLLM response or transport failed (%s)", type(exc).__name__)
         return "Không nhận được phản hồi hợp lệ từ LiteLLM.", called, denied
