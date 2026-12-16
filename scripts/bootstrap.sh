@@ -8,6 +8,7 @@
 #   2. connector Debezium RUNNING  (chỉ kiểm, không đăng ký lại)
 #   3. bucket MinIO                (infra/minio/init-buckets.sh)
 #   4. virtual key LiteLLM         (infra/litellm/bootstrap.py)
+#   5. image cho sandbox           (tải python:3.12-slim nếu máy chưa có)
 # Bước nào mà service chưa chạy (profile chưa bật) hoặc file chưa có thì báo "bỏ qua", không lỗi.
 # Thoát 1 nếu một bước ĐÃ áp dụng bị lỗi.
 set -uo pipefail
@@ -40,8 +41,15 @@ connector() {
   return 1
 }
 
+sandbox_image() {
+  # sandbox-runner tạo container chạy mã từ image này và không tự tải: thiếu image thì run_python trả 503
+  local image=python:3.12-slim   # phải khớp IMAGE trong agent/sandbox/runner.py
+  docker image inspect "$image" >/dev/null 2>&1 || docker pull -q "$image"
+}
+
 step "quyền Postgres (grants.sql)" postgres grants
 step "connector Debezium RUNNING"  connect  connector
 step "bucket MinIO"                minio    bash infra/minio/init-buckets.sh
 step "virtual key LiteLLM"         litellm  "$PY" infra/litellm/bootstrap.py
+step "image python cho sandbox"   sandbox-runner sandbox_image
 exit "$rc"
