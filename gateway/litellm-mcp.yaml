@@ -1,0 +1,16 @@
+# Merge the mcp_servers block into the platform's LiteLLM config.
+# Each call must supply x-mcp-<alias>-authorization: Bearer <user JWT>.
+mcp_servers:
+  mcp_data:
+    url: http://mcp-data:28112/mcp
+    transport: http
+  mcp_knowledge:
+    url: http://mcp-knowledge:28113/mcp
+    transport: http
+  mcp_actions:
+    url: http://mcp-actions:28114/mcp
+    transport: http
+
+# Only for the standalone test proxy. Keep Khoa's general_settings in the group project.
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

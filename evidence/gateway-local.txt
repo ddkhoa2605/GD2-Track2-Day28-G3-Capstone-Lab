@@ -1,0 +1,61 @@
+Gateway · Kiểm thử sau review PR #3
+Môi trường Docker cô lập, dữ liệu thử. Chưa nghiệm thu CP4 toàn nhóm.
+API pipeline, vector embedding và phản hồi mô hình dùng fixture.
+Agent không bật demo. Luồng duyệt xử lý lệnh tường minh qua HTTP.
+Bắt đầu kiểm thử Docker (UTC) và commit được kiểm tra
+2026-12-15T10:50:00Z
+ed6001dcd71efc2de44fa79d4082eb67f73e8e1e
+
+$ docker compose --profile "*" config --quiet
+$ .venv/bin/python -m pytest -q gateway/tests
+.................................                                        [100%]
+33 passed in 0.59s
+$ .venv/bin/python -m unittest discover -s tests -v
+test_windows_defaults_and_repeat_run (test_platform_bootstrap.InitEnvTests.test_windows_defaults_and_repeat_run) ... ok
+test_errors_do_not_leak_or_create_on_lookup_failure (test_platform_bootstrap.VirtualKeyTests.test_errors_do_not_leak_or_create_on_lookup_failure) ... ok
+test_hash_lookup_and_create_only_once (test_platform_bootstrap.VirtualKeyTests.test_hash_lookup_and_create_only_once) ... ok
+test_upgrade_existing_agent_key_only_once (test_platform_bootstrap.VirtualKeyTests.test_upgrade_existing_agent_key_only_once) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.631s
+
+OK
+$ .venv/bin/ruff check gateway agent/api/{auth,approval,graph,main,tools}.py
+All checks passed!
+$ .venv/bin/ruff format --check gateway
+17 files already formatted
+
+$ sh gateway/tests/run-integration.sh --proxy --prometheus
+Trích log, lược bỏ thông báo tạo và dọn container cùng các dòng lặp.
+sha256:172fb3d02fb42af3bbb268f6a11340697f17b5c914959aa0d1f65bc003eff859
+/usr/local/lib/python3.12/site-packages/langgraph/cache/base/__init__.py:8: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.
+Ran 6 tests in 0.055s
+OK
+sha256:a0bde95cc88b83817d41fde0be1c07c58e287a0a0b886c75e1c5f23013cd5480
+Prometheus config from origin/khanh 1c9eff7
+Container minh-test-6fff27b17d50-postgres-1 Healthy
+Container minh-test-6fff27b17d50-qdrant-1 Healthy
+Container minh-test-6fff27b17d50-prometheus-1 Healthy
+Container minh-test-6fff27b17d50-mcp-actions-1 Healthy
+Container minh-test-6fff27b17d50-mcp-data-1 Healthy
+Container minh-test-6fff27b17d50-agent-api-1 Healthy
+Container minh-test-6fff27b17d50-research-agent-1 Healthy
+Container minh-test-6fff27b17d50-mcp-knowledge-1 Healthy
+Container minh-test-6fff27b17d50-proxy-1 Healthy
+[đã cập nhật] agent-api: quyền MCP
+[có sẵn] agent-api
+[đã tạo] research-agent (ngân sách 0.5 USD, models ['llm', 'embed'])
+[đã tạo] pipeline (ngân sách 1.0 USD, models ['embed'])
+[đã tạo] mcp-knowledge (ngân sách 1.0 USD, models ['embed'])
+[có sẵn] research-agent
+[có sẵn] pipeline
+[có sẵn] mcp-knowledge
+Direct MCP: 8 tools, CRM/ERP + RBAC OK, fixture Gold and lineage OK
+PostgreSQL: invalid, missing, mismatched or altered approval -> 0 rows. 8 approved concurrent calls -> 1 created, 7 replayed, 1 submitted row, conflict rejected
+Qdrant: role-filtered search and exact lookup OK, rejected invalid embedding
+A2A: public card 200, missing token 401, valid citation completed, unknown citation failed, metrics OK
+LiteLLM /mcp: 8 tools, JWT forwarding OK, viewer CRM allowed / ERP denied, analyst ERP allowed
+Agent + LiteLLM + MCP + PostgreSQL: pending=0, viewer=403, rejection=0, approved=1, re-approved=1 same ID, duplicate resume=409
+Prometheus 4/4 UP {'mcp-actions': 'up', 'mcp-data': 'up', 'mcp-knowledge': 'up', 'research-agent': 'up'}
+Integration OK (isolated test, not CP4 sign-off)
+Exit code: 0

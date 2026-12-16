@@ -2,7 +2,10 @@
 services:
   agent-api:
     profiles: [agents]
-    build: ./api
+    build:
+      context: ./api
+      additional_contexts:
+        gateway_auth: ../gateway/auth
     environment:
       AGENT_LOCAL_DEMO: ${AGENT_LOCAL_DEMO:-0}
       AGENT_CHECKPOINT_DSN: ${AGENT_CHECKPOINT_DSN:-}
@@ -10,6 +13,7 @@ services:
       AGENT_LITELLM_URL: ${AGENT_LITELLM_URL:-http://litellm:4000}
       AGENT_LITELLM_KEY: ${LITELLM_KEY_AGENT:-}
       JWT_SECRET: ${JWT_SECRET:-}
+      APPROVAL_SECRET: ${APPROVAL_SECRET:-}
       ANALYST_PASSWORD: ${ANALYST_PASSWORD:-}
       VIEWER_PASSWORD: ${VIEWER_PASSWORD:-}
       SANDBOX_URL: http://sandbox-runner:8000
