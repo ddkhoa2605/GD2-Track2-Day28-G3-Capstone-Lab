@@ -158,6 +158,10 @@ services:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-}
       DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:-}@postgres:5432/litellm
       LITELLM_MODE: PRODUCTION
+      # Trace sang Langfuse (profile observability). Langfuse chưa chạy thì chỉ mất trace, lời gọi model vẫn đi.
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_OTEL_HOST: http://langfuse-web:3000
     volumes:
       - ./infra/litellm/config.yaml:/app/config.yaml:ro
     ports:
