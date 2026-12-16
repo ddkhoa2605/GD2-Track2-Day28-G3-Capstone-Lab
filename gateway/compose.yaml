@@ -29,7 +29,7 @@ services:
       <<: *db
       PORT: "28112"
       PIPELINE_TOKEN: ${PIPELINE_TOKEN:-}
-      PIPELINE_URL: ${PIPELINE_URL:-http://pipeline:28116}
+      PIPELINE_URL: ${PIPELINE_URL:-http://pipeline:8000}
 
   mcp-knowledge:
     <<: *common

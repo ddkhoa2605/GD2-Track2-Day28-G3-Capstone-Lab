@@ -9,6 +9,8 @@ tmp_prom=""
 export TEST_PROMETHEUS=""
 export TEST_PROM_DIR="$PWD/../observability/prometheus"
 export COMPOSE_PROFILES=gateway
+# Exercise the Compose default against the tester's pipeline network alias.
+unset PIPELINE_URL
 for key in JWT_SECRET APP_DB_PASSWORD TEST_DB_PASSWORD PIPELINE_TOKEN QDRANT_API_KEY \
            APPROVAL_SECRET A2A_TOKEN LITELLM_DB_PASSWORD \
            ANALYST_PASSWORD VIEWER_PASSWORD AGENT_DB_PASSWORD SANDBOX_TOKEN

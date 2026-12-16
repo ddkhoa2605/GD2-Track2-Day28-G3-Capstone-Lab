@@ -124,6 +124,24 @@ async def test_tools_and_denied(apps, name):
                 assert result["isError"] and field in result["content"][0]["text"]
 
 
+@pytest.mark.parametrize("override", [None, "http://custom-pipeline:9000"])
+async def test_pipeline_url(apps, monkeypatch, override):
+    if override is None:
+        monkeypatch.delenv("PIPELINE_URL", raising=False)
+    else:
+        monkeypatch.setenv("PIPELINE_URL", override)
+    monkeypatch.setenv("PIPELINE_TOKEN", "test-only")
+    expected = override or "http://pipeline:8000"
+
+    async def send(self, request, **kwargs):
+        assert str(request.url) == f"{expected}/lineage/events?limit=3"
+        return httpx.Response(200, request=request, json={"gold_version": 12})
+
+    monkeypatch.setattr(httpx.AsyncClient, "send", send)
+    result = await apps["mcp-data.server"].get_lineage(limit=3)
+    assert result["gold_version"] == 12
+
+
 async def test_a2a_failure_and_card(apps, monkeypatch):
     module = apps["research-agent.main"]
 

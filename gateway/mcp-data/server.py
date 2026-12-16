@@ -80,7 +80,7 @@ async def read_erp(
 
 async def pipeline(path: str, **params):
     async with httpx.AsyncClient(
-        base_url=os.getenv("PIPELINE_URL", "http://pipeline:28116"),
+        base_url=os.getenv("PIPELINE_URL", "http://pipeline:8000"),
         headers={"Authorization": "Bearer " + required("PIPELINE_TOKEN")},
         timeout=10,
     ) as client:

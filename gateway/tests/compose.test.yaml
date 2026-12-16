@@ -7,7 +7,6 @@ services:
   mcp-data:
     <<: *test
     environment:
-      PIPELINE_URL: http://tester:8000
       PGHOST: postgres
       PGPORT: 5432
   mcp-actions:
@@ -111,7 +110,11 @@ services:
   tester:
     image: day28-minh-gateway:local
     profiles: [tests]
-    networks: [agents-net, core-net, obs-net]
+    networks:
+      agents-net: {}
+      core-net:
+        aliases: [pipeline]
+      obs-net: {}
     volumes: ["./tests/integration.py:/integration.py:ro"]
     entrypoint: ["python","/integration.py"]
     environment:

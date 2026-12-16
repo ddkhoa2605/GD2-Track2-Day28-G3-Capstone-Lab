@@ -38,7 +38,7 @@ Dùng `.env` cục bộ hoặc biến môi trường. Chỉ LiteLLM cần khóa 
 |---|---|
 | `JWT_SECRET` | Dùng chung với Agent API. Tối thiểu 24 ký tự, nên sinh bằng `openssl rand -hex 32`. |
 | `APP_DB_PASSWORD` | Tài khoản `agent_app`, DB `capstone`. Mặc định `PGHOST=postgres`, `PGPORT=5432`. |
-| `PIPELINE_TOKEN`, `PIPELINE_URL` | Bearer của pipeline. URL mặc định `http://pipeline:28116`. |
+| `PIPELINE_TOKEN`, `PIPELINE_URL` | Bearer của pipeline. Trong mạng Docker, MCP Data mặc định gọi `http://pipeline:8000`. Từ máy host, dùng `http://127.0.0.1:28116`. |
 | `QDRANT_API_KEY`, `QDRANT_URL` | API key và URL mặc định `http://qdrant:6333`. |
 | `LITELLM_KEY_KNOWLEDGE`, `LITELLM_KEY_RESEARCH` | Hai virtual key riêng do Khoa cấp. Thiếu key thì thao tác embedding hoặc tổng hợp tương ứng sẽ lỗi. |
 | `LITELLM_URL` | Mặc định `http://litellm:4000`, không kèm `/v1`. |
