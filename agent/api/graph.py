@@ -7,6 +7,7 @@ from langgraph.graph.message import add_messages
 from langgraph.types import interrupt
 from model_chat import read_chat
 from pydantic import ValidationError
+from telemetry import tool_span
 from tools import DENIED, PERMISSIONS, ToolUnavailable
 
 
@@ -83,10 +84,11 @@ def build_graph(checkpointer, tools):
 
     def approval(state):
         intent = state["intent"]
-        approved = interrupt({
-            "action": "create_credit_request", **intent,
-            "message": "Bạn có duyệt yêu cầu nâng hạn mức này không?",
-        })
+        with tool_span("credit_request_approval"):
+            approved = interrupt({
+                "action": "create_credit_request", **intent,
+                "message": "Bạn có duyệt yêu cầu nâng hạn mức này không?",
+            })
         return {"approved": approved} if approved else finish("Người duyệt đã từ chối.")
 
     def write_request(state):

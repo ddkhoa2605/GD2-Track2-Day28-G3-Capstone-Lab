@@ -203,6 +203,30 @@ class LocalAgentTest(unittest.TestCase):
             self.assertEqual(post.call_args.kwargs["json"]["method"], "message/send")
             self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer test-only")
 
+    def test_chat_exports_tool_span_without_content_or_credentials(self):
+        with (
+            patch.dict(os.environ, {
+                "LANGFUSE_PUBLIC_KEY": "test-public",
+                "LANGFUSE_SECRET_KEY": "test-secret",
+                "LANGFUSE_HOST": "http://langfuse.test",
+            }),
+            patch("telemetry.httpx.post", return_value=httpx.Response(
+                200, request=httpx.Request("POST", "http://langfuse.test"),
+            )) as post,
+        ):
+            result = self.chat("Dữ liệu riêng của C-42", self.viewer)
+        self.assertEqual(post.call_args.args[0], "http://langfuse.test/api/public/otel/v1/traces")
+        payload = post.call_args.kwargs["json"]
+        root, tool = payload["resourceSpans"][0]["scopeSpans"][0]["spans"]
+        self.assertEqual((root["name"], tool["name"]), ("agent-chat", "read_crm"))
+        self.assertEqual(tool["parentSpanId"], root["spanId"])
+        session = next(attr["value"]["stringValue"] for attr in tool["attributes"]
+                       if attr["key"] == "langfuse.session.id")
+        self.assertEqual(session, f"viewer:{result['thread_id']}")
+        serialized = json.dumps(payload, ensure_ascii=False)
+        for private in ("Dữ liệu riêng", "C-42", "test-secret", self.viewer["Authorization"]):
+            self.assertNotIn(private, serialized)
+
 
 class CheckpointConfigTest(unittest.TestCase):
     def test_platform_password_keeps_special_characters(self):

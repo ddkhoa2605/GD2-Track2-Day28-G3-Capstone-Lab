@@ -1,7 +1,7 @@
 import os
 from contextlib import ExitStack, asynccontextmanager
 from threading import Lock
-from time import perf_counter
+from time import perf_counter, time_ns
 from typing import Annotated, Literal
 from uuid import uuid4
 
@@ -9,13 +9,14 @@ from approval import approved_request
 from auth import authenticate, caller
 from config import checkpoint_dsn
 from day28_auth.approvals import ApprovalConfigurationError
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, Response
 from graph import build_graph
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.types import Command
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel, Field, StringConstraints
+from telemetry import active_spans, send_trace
 from tools import DENIED, PERMISSIONS, WRITERS, Tools, ToolUnavailable, request_authorization
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8000)]
@@ -112,8 +113,11 @@ def pending_approval(state):
     return any(task.interrupts for task in state.tasks)
 
 
-def invoke(payload, thread, thread_id):
+def invoke(payload, thread, thread_id, background):
     start = perf_counter()
+    trace_start = time_ns()
+    spans = []
+    token = active_spans.set(spans)
     try:
         result = app.state.graph.invoke(payload, thread)
         pending = result.get("__interrupt__", ())
@@ -125,11 +129,13 @@ def invoke(payload, thread, thread_id):
         if pending:
             response["interrupt"] = pending[0].value
         Chats.labels(status).inc()
+        background.add_task(send_trace, thread["configurable"]["thread_id"], trace_start, time_ns(), status, spans)
         return response
     except Exception:
         Chats.labels("error").inc()
         raise
     finally:
+        active_spans.reset(token)
         Latency.observe(perf_counter() - start)
 
 
@@ -144,7 +150,7 @@ def login(body: Login):
 
 
 @app.post("/chat", response_model=ChatResult, response_model_exclude_none=True)
-def chat(body: Chat, identity: Identity, request: Request):
+def chat(body: Chat, identity: Identity, request: Request, background: BackgroundTasks):
     thread_id = body.thread_id or uuid4().hex
     thread = config(identity, thread_id)
     with thread_lock(thread):
@@ -155,13 +161,13 @@ def chat(body: Chat, identity: Identity, request: Request):
             return invoke({
                 "messages": [("human", body.message)], "role": identity["role"],
                 "thread_key": thread["configurable"]["thread_id"],
-            }, thread, thread_id)
+            }, thread, thread_id, background)
         finally:
             request_authorization.reset(token)
 
 
 @app.post("/chat/resume", response_model=ChatResult, response_model_exclude_none=True)
-def resume(body: Resume, identity: Identity, request: Request):
+def resume(body: Resume, identity: Identity, request: Request, background: BackgroundTasks):
     if identity["role"] not in WRITERS:
         raise HTTPException(403, "Vai trò không được duyệt")
     thread = config(identity, body.thread_id)
@@ -178,10 +184,10 @@ def resume(body: Resume, identity: Identity, request: Request):
                     identity, request.headers["authorization"],
                     thread["configurable"]["thread_id"], state.values["intent"],
                 ):
-                    return invoke(Command(resume=True), thread, body.thread_id)
+                    return invoke(Command(resume=True), thread, body.thread_id, background)
             except ApprovalConfigurationError as exc:
                 raise HTTPException(503, "Chưa cấu hình khóa phê duyệt") from exc
-        return invoke(Command(resume=body.approve), thread, body.thread_id)
+        return invoke(Command(resume=body.approve), thread, body.thread_id, background)
 
 
 @app.get("/threads/{thread_id}", response_model=ThreadResult)

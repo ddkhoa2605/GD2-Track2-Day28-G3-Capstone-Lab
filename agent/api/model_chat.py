@@ -7,6 +7,7 @@ import os
 import httpx
 
 from prompts import SYSTEM_PROMPT
+from telemetry import tool_span
 from tools import DENIED, PERMISSIONS, ToolUnavailable
 
 logger = logging.getLogger(__name__)
@@ -71,8 +72,9 @@ def execute_tool(tools, role, function, called, denied):
     if name not in TOOLS:
         return {"error": "Công cụ không được hỗ trợ trong luồng tra cứu."}
     if role not in PERMISSIONS[name]:
-        denied.append(name)
-        DENIED.labels(name, role).inc()
+        with tool_span(name, "denied"):
+            denied.append(name)
+            DENIED.labels(name, role).inc()
         return {"error": f"Từ chối {name} theo quyền truy cập."}
     if name == "create_credit_request":
         return {"error": "Hãy dùng mẫu: Tạo yêu cầu nâng hạn mức <số> VND cho <mã khách>, lý do <lý do>."}
