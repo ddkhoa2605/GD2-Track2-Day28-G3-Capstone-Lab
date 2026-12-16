@@ -24,7 +24,13 @@ while IFS= read -r line || [ -n "$line" ]; do
   if [[ "$line" =~ ^([A-Z0-9_]+)=(.*)$ ]]; then
     key="${BASH_REMATCH[1]}"; val="${BASH_REMATCH[2]}"
     if [ -z "$val" ] && [[ ! "$key" =~ $SKIP_RE ]]; then
-      if [[ "$key" == LITELLM_KEY_* ]]; then line="$key=sk-$(rand)"; else line="$key=$(rand)"; fi
+      case "$key" in
+        LITELLM_KEY_*) line="$key=sk-$(rand)" ;;
+        LANGFUSE_ENCRYPTION_KEY) line="$key=$(rand)$(rand)" ;;
+        LANGFUSE_PUBLIC_KEY) line="$key=pk-lf-$(rand)" ;;
+        LANGFUSE_SECRET_KEY) line="$key=sk-lf-$(rand)" ;;
+        *) line="$key=$(rand)" ;;
+      esac
     fi
   fi
   printf '%s\n' "$line"

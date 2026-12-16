@@ -1,13 +1,13 @@
 # Khánh · Ghép hệ quan sát
 
-[Compose con](compose.yaml) cung cấp Redis, ClickHouse, Langfuse web và worker, Prometheus và Grafana. Khoa thêm `observability/compose.yaml` vào danh sách `include` của Compose gốc và giữ các mạng `core-net`, `agents-net`, `obs-net` nhất quán. [Bộ kiểm thử](../tests/README.md) mô tả cách chạy từng ca.
+[Compose con](compose.yaml) cung cấp Redis, ClickHouse, Langfuse web và worker, Prometheus và Grafana. Compose gốc đã include tệp này. Các dịch vụ dùng chung mạng `core-net`, `agents-net`, `obs-net`. [Bộ kiểm thử](../tests/README.md) mô tả cách chạy từng ca.
 
 ## Khởi động từ gốc repo
 
-1. Chuẩn bị `.env` chung theo [danh sách của Khoa](../.env.example). Cần có `LANGFUSE_DB_PASSWORD`, `MINIO_ROOT_PASSWORD`, `PIPELINE_TOKEN`, `SANDBOX_TOKEN`, `QDRANT_API_KEY`. Dùng mật khẩu hex cho URL Postgres. Đặt `MINIO_ROOT_USER` nếu tên khác `minioadmin`.
-2. Chạy `python observability/langfuse/init_env.py` để điền các biến quan sát còn trống trong `.env`. Script giữ các giá trị đã có. Nó sinh `REDIS_PASSWORD`, `CLICKHOUSE_PASSWORD`, `GRAFANA_ADMIN_PASSWORD`, `LANGFUSE_NEXTAUTH_SECRET`, `LANGFUSE_SALT`, `LANGFUSE_ENCRYPTION_KEY`, `LANGFUSE_USER_PASSWORD`, `LANGFUSE_PUBLIC_KEY` và `LANGFUSE_SECRET_KEY`. Không commit tệp này.
-3. Khoa tạo DB và role `langfuse` tại `postgres:5432`, bucket `langfuse` tại `minio:9000` trên `core-net` trước khi bật web. Hai dịch vụ này thuộc profile core.
-4. Kiểm tra và bật bằng Compose sau khi có file gốc.
+1. Chạy `bash scripts/init-env.sh` ở gốc để tạo hoặc bổ sung `.env` theo [danh sách biến](../.env.example). Chỉ điền khóa mô hình vào `.llm.env`. Giữ cả hai tệp ngoài Git.
+2. Nếu đã tạo `.env` bằng bản cũ, kiểm tra `LANGFUSE_ENCRYPTION_KEY` có [64 ký tự hex](https://langfuse.com/self-hosting/configuration). Script giữ nguyên giá trị có sẵn. Với môi trường mới chưa lưu dữ liệu Langfuse, nếu giá trị cũ chỉ có 32 ký tự, để trống riêng biến này rồi chạy lại bước 1. Với hệ đã lưu dữ liệu, giữ khóa gốc và kiểm tra bản sao lưu trước khi thay đổi.
+3. Tạo DB và role `langfuse` tại `postgres:5432`, bucket `langfuse` tại `minio:9000` trên `core-net` trước khi bật web. Tên người dùng MinIO mặc định là `minio`. Hai dịch vụ này thuộc profile core.
+4. Kiểm tra cấu hình và khởi động từ gốc repo.
 
 ```bash
 docker compose --profile "*" config --quiet
@@ -17,7 +17,7 @@ docker compose --profile observability exec -T prometheus promtool check config 
 docker compose --profile observability exec -T prometheus promtool test rules /etc/prometheus/slo.test.yml
 ```
 
-Khi chưa có Compose gốc, có thể chạy riêng ba dịch vụ như lần kiểm thử cục bộ. Dùng tệp biến riêng đã có đủ các tên ở bước 1 và 2. Tránh dùng chung cổng với một project đang chạy.
+Để kiểm tra riêng Prometheus, Grafana và Redis, dùng tệp biến từ bước 1 và 2. Tránh dùng chung cổng với một project đang chạy.
 
 ```bash
 docker compose -p qa-khanh-d28 --env-file .env -f observability/compose.yaml --profile observability up -d --wait prometheus grafana redis
