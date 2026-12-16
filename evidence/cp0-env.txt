@@ -1,0 +1,45 @@
+CP0 · Môi trường (máy của Khoa, phần Platform)
+Thời điểm đo : 2026-12-16T20:04:51Z (03:04 ngày 17/12 giờ Việt Nam)
+Commit       : 5942a8c
+Cách đo      : lệnh --version trong WSL2, `docker info`, Get-CimInstance / Get-PSDrive trên Windows
+
+== Phần cứng và hệ điều hành
+Host            : Windows 11 Home Single Language, build 10.0.26300, x86_64
+WSL2            : Ubuntu 26.04 LTS, kernel 6.6.87.2-microsoft-standard-WSL2
+CPU             : AMD Ryzen 7 6800H, 8 nhân / 16 luồng
+RAM máy         : 15,2 GiB
+Đĩa trống       : C: 10,4 GiB (nơi Docker Desktop lưu image), D: 68,6 GiB (repo)
+
+== Phần mềm (trong WSL2)
+Docker Engine   : 29.4.0 (Docker Desktop)
+Docker Compose  : v5.1.1
+git             : 2.53.0
+make            : GNU Make 4.4.1
+python3         : 3.14.4
+curl            : 8.18.0
+jq              : CHƯA CÀI
+
+== Tài nguyên Docker
+CPU cấp         : 16
+RAM cấp         : 7898066944 byte (khoảng 7,4 GiB)
+Runtime mặc định: runc (có sẵn: runc, io.containerd.runc.v2, nvidia; không có runsc)
+
+== Đối chiếu yêu cầu (guides/00-SETUP-LAPTOP.md)
+Compose v2.20 trở lên      : ĐẠT
+git, make, curl            : ĐẠT
+Python 3.11 trở lên        : ĐẠT
+jq                         : CHƯA ĐẠT
+CPU cho Docker >= 6        : ĐẠT
+RAM máy >= 16 GiB          : CHƯA ĐẠT (15,2 GiB khả dụng)
+RAM cho Docker >= 12 GiB   : CHƯA ĐẠT (7,4 GiB)
+Đĩa trống >= 40 GiB        : CHƯA ĐẠT (ổ C còn 10,4 GiB)
+
+== Kiểm cấu hình
+docker compose config (mọi profile) : hợp lệ, 24 service (gồm cả job chạy một lần)
+.env và .llm.env                    : được .gitignore bỏ qua
+gVisor                              : không dùng được trên Docker Desktop Windows; dùng runc và cờ cứng hóa của sandbox
+
+== Kết luận
+Máy này dùng để phát triển và chạy từng phần theo profile. KHÔNG đủ làm máy tích hợp
+chạy toàn bộ hệ thống (thiếu RAM cho Docker và thiếu đĩa).
+Máy tích hợp và người giữ máy: CHƯA CHỌN.
