@@ -38,6 +38,15 @@ done < .env > "$tmp"
 mv "$tmp" .env
 chmod 600 .env
 
+# .env cũ có thể giữ khóa 32 ký tự; Langfuse cần 64 ký tự hex. Không tự thay: đổi khóa làm mất dữ liệu đã mã hóa.
+enc="$(sed -n 's/^LANGFUSE_ENCRYPTION_KEY=//p' .env | head -n1)"
+if [[ -n "$enc" && ! "$enc" =~ ^[0-9a-fA-F]{64}$ ]]; then
+  echo "LANGFUSE_ENCRYPTION_KEY trong .env dài ${#enc} ký tự, Langfuse cần đúng 64 ký tự hex." >&2
+  echo "Chưa có dữ liệu Langfuse: để trống biến này rồi chạy lại. Đã có dữ liệu: xem observability/README.md." >&2
+  # chỉ chặn khi đang bật observability, để người chạy core/agents không bị kẹt
+  [[ "${COMPOSE_PROFILES:-}" =~ (^|,)(observability|\*)(,|$) ]] && exit 1
+fi
+
 if [ ! -f .llm.env ]; then
   cp .llm.env.example .llm.env; chmod 600 .llm.env
   echo "Đã tạo .llm.env: hãy điền LLM_API_KEY (khóa nhà cung cấp mô hình của nhóm)."

@@ -53,6 +53,27 @@ class InitEnvTests(unittest.TestCase):
                 self.assertEqual(first, env.read_bytes())
 
 
+class LangfuseKeyLengthTests(unittest.TestCase):
+    def test_short_old_key_is_kept_and_blocks_only_observability(self):
+        for profiles, expected in (("core,observability", 1), ("*", 1), ("core,agents", 0), (None, 0)):
+            with self.subTest(profiles=profiles), tempfile.TemporaryDirectory() as tmp:
+                project = Path(tmp)
+                (project / "scripts").mkdir()
+                shutil.copyfile(ROOT / "scripts/init-env.sh", project / "scripts/init-env.sh")
+                for name in (".env.example", ".llm.env.example"):
+                    shutil.copyfile(ROOT / name, project / name)
+                old = "a" * 32
+                (project / ".env").write_bytes(f"LANGFUSE_ENCRYPTION_KEY={old}\n".encode())
+                env = {k: v for k, v in os.environ.items() if k != "COMPOSE_PROFILES"}
+                if profiles:
+                    env["COMPOSE_PROFILES"] = profiles
+                run = subprocess.run(["bash", "scripts/init-env.sh"], cwd=tmp, env=env, capture_output=True)
+                self.assertEqual(run.returncode, expected)
+                self.assertIn(b"64", run.stderr)
+                self.assertNotIn(old.encode(), run.stdout + run.stderr)
+                self.assertIn(f"LANGFUSE_ENCRYPTION_KEY={old}", (project / ".env").read_text(encoding="utf-8"))
+
+
 class VirtualKeyTests(unittest.TestCase):
     def setUp(self):
         self.keys = {name: "sk-" + name for name, *_ in bootstrap.KEYS}
