@@ -66,7 +66,7 @@ Mọi cổng chỉ mở trên `127.0.0.1`.
 ## Trạng thái và giới hạn
 
 - Chưa chạy trọn đủ profile từ máy trống, và chưa có kết quả `make test` trên toàn hệ thống. Kết quả từng phần nằm trong [evidence/](evidence/).
-- Agent chưa gửi trace `agent-chat` sang Langfuse, nên phần kiểm trace của bộ nghiệm thu chưa đạt được.
+- Trace `agent-chat` và trace LiteLLM chưa được đối chiếu trên Langfuse thật.
 - Sandbox chạy bằng `runc` trên Docker Desktop (không có gVisor).
 
 ## Khi gặp lỗi
