@@ -66,13 +66,13 @@ Mọi cổng chỉ mở trên `127.0.0.1`.
 ## Trạng thái và giới hạn
 
 - Chưa chạy trọn đủ profile từ máy trống, và chưa có kết quả `make test` trên toàn hệ thống. Kết quả từng phần nằm trong [evidence/](evidence/).
-- Trace `agent-chat` và trace LiteLLM chưa được đối chiếu trên Langfuse thật.
+- Trace LiteLLM đã đối chiếu trên Langfuse thật với mô hình giả; trace này lưu nguyên nội dung chat và kết quả công cụ, cần che khi chụp ảnh. Trace `agent-chat` chưa được đối chiếu.
 - Sandbox chạy bằng `runc` trên Docker Desktop (không có gVisor).
 
 ## Khi gặp lỗi
 
 - `.env` tạo từ bản cũ có `LANGFUSE_ENCRYPTION_KEY` 32 ký tự: xem [observability/README.md](observability/README.md) trước khi sinh khóa mới.
-- Đã dựng stack có profile `data` trước ngày 16/12/2026: chạy `docker compose down -v` một lần (xóa toàn bộ dữ liệu trong volume).
+- Đã dựng stack có profile `data` trước khi có PR #8: chạy `docker compose --profile '*' down -v` một lần (xóa toàn bộ dữ liệu trong volume).
 - Các lỗi khác: [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ## Tài liệu
