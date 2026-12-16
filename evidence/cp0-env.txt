@@ -1,45 +1,86 @@
 CP0 · Môi trường (máy của Khoa, phần Platform)
-Thời điểm đo : 2026-12-16T20:04:51Z (03:04 ngày 17/12 giờ Việt Nam)
+Thời điểm đo : 2026-12-16T20:12:41Z
 Commit       : 5942a8c
-Cách đo      : lệnh --version trong WSL2, `docker info`, Get-CimInstance / Get-PSDrive trên Windows
-
-== Phần cứng và hệ điều hành
-Host            : Windows 11 Home Single Language, build 10.0.26300, x86_64
-WSL2            : Ubuntu 26.04 LTS, kernel 6.6.87.2-microsoft-standard-WSL2
-CPU             : AMD Ryzen 7 6800H, 8 nhân / 16 luồng
-RAM máy         : 15,2 GiB
-Đĩa trống       : C: 10,4 GiB (nơi Docker Desktop lưu image), D: 68,6 GiB (repo)
-
-== Phần mềm (trong WSL2)
-Docker Engine   : 29.4.0 (Docker Desktop)
-Docker Compose  : v5.1.1
-git             : 2.53.0
-make            : GNU Make 4.4.1
-python3         : 3.14.4
-curl            : 8.18.0
-jq              : CHƯA CÀI
-
-== Tài nguyên Docker
-CPU cấp         : 16
-RAM cấp         : 7898066944 byte (khoảng 7,4 GiB)
-Runtime mặc định: runc (có sẵn: runc, io.containerd.runc.v2, nvidia; không có runsc)
+Trạng thái   : CHƯA HOÀN THÀNH (chưa chọn máy tích hợp và người giữ máy)
 
 == Đối chiếu yêu cầu (guides/00-SETUP-LAPTOP.md)
 Compose v2.20 trở lên      : ĐẠT
 git, make, curl            : ĐẠT
 Python 3.11 trở lên        : ĐẠT
-jq                         : CHƯA ĐẠT
+jq                         : CHƯA ĐẠT trong WSL2 (Windows có sẵn)
 CPU cho Docker >= 6        : ĐẠT
-RAM máy >= 16 GiB          : CHƯA ĐẠT (15,2 GiB khả dụng)
-RAM cho Docker >= 12 GiB   : CHƯA ĐẠT (7,4 GiB)
-Đĩa trống >= 40 GiB        : CHƯA ĐẠT (ổ C còn 10,4 GiB)
+RAM máy >= 16 GiB          : ĐẠT (lắp 16 GiB, dùng được 15,2 GiB)
+RAM cho Docker >= 12 GiB   : CHƯA ĐẠT (cấp khoảng 7,4 GiB; không có .wslconfig nên WSL2 dùng mức mặc định)
+Đĩa trống >= 40 GiB        : CHƯA ĐẠT trên ổ C, nơi Docker đang lưu image (ổ D còn đủ)
+docker run hello-world     : CHƯA CHẠY riêng (Docker đã chạy được container của dự án)
+Khóa API mô hình           : đã đặt trong .llm.env; CHƯA kiểm còn hạn (khóa dùng lần thử gần nhất đã hết hạn)
+
+== Chuẩn bị trước
+Mô hình embedding (make models): đã tải
+Image bên thứ ba cần cho đủ 24 service (docker image inspect):
+  CHƯA CÓ apache/airflow:2.11.1-python3.11
+  có      apache/kafka:3.9.1
+  CHƯA CÓ clickhouse/clickhouse-server:25.8.33.6-alpine
+  có      coollabsio/minio:RELEASE.2025-10-15T17-29-55Z
+  có      ghcr.io/berriai/litellm:v1.111.0
+  CHƯA CÓ grafana/grafana:12.1.1
+  CHƯA CÓ langfuse/langfuse-worker:3.227.1
+  CHƯA CÓ langfuse/langfuse:3.227.1
+  có      pgvector/pgvector:pg16
+  CHƯA CÓ prom/prometheus:v3.5.0
+  có      qdrant/qdrant:v1.20.3
+  CHƯA CÓ quay.io/debezium/connect:3.2.0.Final
+  CHƯA CÓ redis:7.2.11-alpine
+  có      vllm/vllm-openai-cpu:v0.35.0
 
 == Kiểm cấu hình
-docker compose config (mọi profile) : hợp lệ, 24 service (gồm cả job chạy một lần)
-.env và .llm.env                    : được .gitignore bỏ qua
-gVisor                              : không dùng được trên Docker Desktop Windows; dùng runc và cờ cứng hóa của sandbox
+docker compose config (mọi profile): mã thoát 0, 24 service (gồm cả job chạy một lần)
+  agent-api airflow airflow-scheduler clickhouse connect data-init grafana kafka langfuse-web langfuse-worker litellm mcp-actions mcp-data mcp-knowledge minio pipeline postgres prometheus qdrant redis register-cdc research-agent sandbox-runner vllm-embedding 
+git check-ignore: .env .llm.env 
+gVisor: không có runsc trên Docker Desktop Windows; dùng runc và cờ cứng hóa của sandbox
 
 == Kết luận
-Máy này dùng để phát triển và chạy từng phần theo profile. KHÔNG đủ làm máy tích hợp
-chạy toàn bộ hệ thống (thiếu RAM cho Docker và thiếu đĩa).
+Phần cứng đạt mức tối thiểu 16 GiB, nhưng CẤU HÌNH HIỆN TẠI chưa đủ để chạy toàn bộ hệ thống.
+Cách có thể khắc phục, CHƯA THỬ: tăng RAM WSL2 lên khoảng 12 GiB (.wslconfig; Windows chỉ còn khoảng 3 GiB)
+và chuyển disk image của Docker Desktop sang ổ D.
 Máy tích hợp và người giữ máy: CHƯA CHỌN.
+
+== Lệnh và đầu ra gốc · WSL2 (Ubuntu)
+$ sh -c grep PRETTY_NAME /etc/os-release; uname -r
+PRETTY_NAME="Ubuntu 26.04 LTS"
+6.6.87.2-microsoft-standard-WSL2
+$ git --version
+git version 2.53.0
+$ make --version
+GNU Make 4.4.1
+$ python3 --version
+Python 3.14.4
+$ curl --version
+curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.10
+$ sh -c command -v jq || echo "jq: khong tim thay"
+jq: khong tim thay
+$ docker compose version
+Docker Compose version v5.1.1
+$ docker info --format engine={{.ServerVersion}} cpus={{.NCPU}} mem_bytes={{.MemTotal}} default_runtime={{.DefaultRuntime}} arch={{.Architecture}}
+engine=29.4.0 cpus=16 mem_bytes=7898066944 default_runtime=runc arch=x86_64
+$ docker info --format {{range $k,$v := .Runtimes}}{{$k}} {{end}}
+io.containerd.runc.v2 nvidia runc 
+
+== Lệnh và đầu ra gốc · Windows (PowerShell)
+$ Get-CimInstance Win32_OperatingSystem / Win32_Processor
+Microsoft Windows 11 Home Single Language 10.0.26300
+CPU: AMD Ryzen 7 6800H with Radeon Graphics, 8 cores, 16 threads
+$ Get-CimInstance Win32_PhysicalMemory (RAM lap dat) / Win32_OperatingSystem (RAM dung duoc)
+thanh RAM: 8589934592 byte
+thanh RAM: 8589934592 byte
+RAM dung duoc GiB: 15.2
+$ Get-PSDrive C,D
+C: trong 10.5 GiB
+D: trong 68.6 GiB
+$ jq --version (Windows)
+jq-1.8.2
+$ Test-Path $env:USERPROFILE\.wslconfig
+False
+$ du -sh models ; ls models
+models/paraphrase-multilingual-MiniLM-L12-v2/
+477M
