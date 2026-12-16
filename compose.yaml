@@ -57,6 +57,8 @@ services:
     profiles: [core]
     image: apache/kafka:3.9.1
     environment:
+      # Mặc định image ghi vào /tmp/kafka-logs, ngoài volume: dựng lại container là mất topic, lake lệch offset
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093

@@ -5,17 +5,18 @@ from time import perf_counter
 from typing import Annotated, Literal
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, HTTPException, Response
+from approval import approved_request
+from auth import authenticate, caller
+from config import checkpoint_dsn
+from day28_auth.approvals import ApprovalConfigurationError
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from graph import build_graph
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.types import Command
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel, Field, StringConstraints
-
-from auth import authenticate, caller
-from config import checkpoint_dsn
-from graph import build_graph
-from tools import DENIED, PERMISSIONS, WRITERS, ToolUnavailable, Tools
+from tools import DENIED, PERMISSIONS, WRITERS, Tools, ToolUnavailable
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8000)]
 ThreadId = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9_-]{1,100}$")]
@@ -156,7 +157,7 @@ def chat(body: Chat, identity: Identity):
 
 
 @app.post("/chat/resume", response_model=ChatResult, response_model_exclude_none=True)
-def resume(body: Resume, identity: Identity):
+def resume(body: Resume, identity: Identity, request: Request):
     if identity["role"] not in WRITERS:
         raise HTTPException(403, "Vai trò không được duyệt")
     thread = config(identity, body.thread_id)
@@ -166,6 +167,16 @@ def resume(body: Resume, identity: Identity):
             raise HTTPException(404, "Không tìm thấy thread")
         if not pending_approval(state):
             raise HTTPException(409, "Thread không chờ duyệt")
+        if body.approve and not app.state.tools.local_demo:
+            # Sign the saved intent, never any replacement arguments from the client.
+            try:
+                with approved_request(
+                    identity, request.headers["authorization"],
+                    thread["configurable"]["thread_id"], state.values["intent"],
+                ):
+                    return invoke(Command(resume=True), thread, body.thread_id)
+            except ApprovalConfigurationError as exc:
+                raise HTTPException(503, "Chưa cấu hình khóa phê duyệt") from exc
         return invoke(Command(resume=body.approve), thread, body.thread_id)
 
 

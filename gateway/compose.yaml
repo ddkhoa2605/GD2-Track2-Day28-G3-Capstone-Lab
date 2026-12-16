@@ -1,2 +1,72 @@
-# Compose con của gateway (chủ phần tự thêm service). Được include từ compose.yaml gốc.
-services: {}
+x-common: &common
+  profiles: [gateway]
+  build: .
+  mem_limit: 384m
+  networks: [agents-net, core-net, obs-net]
+  healthcheck:
+    test: ["CMD", "python", "-c", "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:'+os.environ['PORT']+'/health', timeout=3)"]
+    interval: 10s
+    timeout: 5s
+    retries: 6
+    start_period: 20s
+
+x-auth: &auth
+  JWT_SECRET: ${JWT_SECRET:-}
+  PROMETHEUS_PORT: "8000"
+
+x-db: &db
+  <<: *auth
+  PGHOST: ${PGHOST:-postgres}
+  PGPORT: ${PGPORT:-5432}
+  APP_DB_PASSWORD: ${APP_DB_PASSWORD:-}
+
+services:
+  mcp-data:
+    <<: *common
+    command: ["mcp-data.server:app", "--port", "28112"]
+    ports: ["127.0.0.1:28112:28112"]
+    environment:
+      <<: *db
+      PORT: "28112"
+      PIPELINE_TOKEN: ${PIPELINE_TOKEN:-}
+      PIPELINE_URL: ${PIPELINE_URL:-http://pipeline:8000}
+
+  mcp-knowledge:
+    <<: *common
+    command: ["mcp-knowledge.server:app", "--port", "28113"]
+    ports: ["127.0.0.1:28113:28113"]
+    environment:
+      <<: *auth
+      PORT: "28113"
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      LITELLM_URL: ${LITELLM_URL:-http://litellm:4000}
+      LITELLM_VIRTUAL_KEY: ${LITELLM_KEY_KNOWLEDGE:-}
+
+  mcp-actions:
+    <<: *common
+    command: ["mcp-actions.server:app", "--port", "28114"]
+    ports: ["127.0.0.1:28114:28114"]
+    environment:
+      <<: *db
+      PORT: "28114"
+      APPROVAL_SECRET: ${APPROVAL_SECRET:-}
+
+  research-agent:
+    <<: *common
+    command: ["research-agent.main:app", "--port", "28111"]
+    ports: ["127.0.0.1:28111:28111"]
+    networks: [agents-net, obs-net]
+    environment:
+      <<: *auth
+      PORT: "28111"
+      A2A_TOKEN: ${A2A_TOKEN:-}
+      MCP_KNOWLEDGE_URL: http://mcp-knowledge:28113/mcp
+      RESEARCH_PUBLIC_URL: ${RESEARCH_PUBLIC_URL:-http://research-agent:28111/}
+      LITELLM_URL: ${LITELLM_URL:-http://litellm:4000}
+      LITELLM_VIRTUAL_KEY: ${LITELLM_KEY_RESEARCH:-}
+
+networks:
+  agents-net: {}
+  core-net: {}
+  obs-net: {}

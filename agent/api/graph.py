@@ -1,12 +1,11 @@
 import re
 from typing import Annotated, TypedDict
 
+from approval import CreditIntent, credit_arguments
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.types import interrupt
 from pydantic import ValidationError
-
-from approval import CreditIntent, idempotency_key
 from tools import DENIED, PERMISSIONS, ToolUnavailable
 
 
@@ -23,7 +22,7 @@ class ChatState(TypedDict, total=False):
 
 
 def local_decision(message, previous_account):
-    """Deterministic demo model for the prompts in agent/LOCAL-CHECKLIST.md."""
+    """Parse an explicit credit command. Other patterns are demo-only."""
     account = re.search(r"\bC-[0-9]+\b", message)
     account_id = account[0] if account else previous_account
     lowered = message.casefold()
@@ -32,7 +31,7 @@ def local_decision(message, previous_account):
             r"Tạo yêu cầu nâng hạn mức ([0-9]{1,10}) VND cho (C-[0-9]+), lý do (.+)",
             message, re.IGNORECASE,
         )
-        args = dict(requested_vnd=int(match[1]), account_id=match[2], reason=match[3]) if match else {}
+        args = {"requested_vnd": int(match[1]), "account_id": match[2], "reason": match[3]} if match else {}
         return "create_credit_request", args, account_id
     if lowered.startswith("chạy python:"):
         return "run_python", {"code": message.partition(":")[2].strip()}, account_id
@@ -49,9 +48,9 @@ def build_graph(checkpointer, tools):
 
     def turn(state):
         result = {"intent": None, "approved": False, "answer": "", "tool_calls": [], "denied_tools": []}
-        if not tools.local_demo:
-            return result | finish("Model thật chưa được cấu hình.")
         name, args, account = local_decision(state["messages"][-1].content, state.get("account_id"))
+        if not tools.local_demo and name != "create_credit_request":
+            return result | finish("Model thật chưa được cấu hình.")
         if account:
             result["account_id"] = account
         if not name:
@@ -90,9 +89,8 @@ def build_graph(checkpointer, tools):
 
     def write_request(state):
         intent = CreditIntent.model_validate(state["intent"])
-        key = idempotency_key(state["thread_key"], intent)
         try:
-            result = tools.call("create_credit_request", {**intent.model_dump(), "idempotency_key": key})
+            result = tools.call("create_credit_request", credit_arguments(state["thread_key"], intent))
         except ToolUnavailable as exc:
             return finish(str(exc))
         return finish(f"Yêu cầu {result['request_id']} · {result['status']}.")

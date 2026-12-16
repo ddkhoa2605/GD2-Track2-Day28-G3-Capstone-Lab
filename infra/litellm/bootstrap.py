@@ -14,6 +14,7 @@ KEYS = [
     ("LITELLM_KEY_PIPELINE", "pipeline", ["embed"], 1.0),
     ("LITELLM_KEY_KNOWLEDGE", "mcp-knowledge", ["embed"], 1.0),
 ]
+AGENT_MCP_SERVERS = ["mcp_data", "mcp_knowledge", "mcp_actions"]
 
 
 def env(name):
@@ -49,13 +50,31 @@ def main():
         if not key.startswith("sk-"):
             print(f"[LỖI] {var} thiếu hoặc không bắt đầu bằng sk- (chạy scripts/init-env.sh)"); rc = 1; continue
         digest = hashlib.sha256(key.encode()).hexdigest()
-        s, _ = call("GET", "/key/info?key=" + digest)
+        s, data = call("GET", "/key/info?key=" + digest)
         if s == 200:
+            info = data.get("info") or {}
+            if alias == "agent-api" and info.get("key_alias") == alias:
+                grants = info.get("object_permission") or {}
+                servers = grants.get("mcp_servers") or []
+                if not set(AGENT_MCP_SERVERS).issubset(servers):
+                    if servers:
+                        print("[LỖI] agent-api đã có quyền MCP riêng, kiểm tra cấu hình thủ công")
+                        return 1
+                    s, _ = call("POST", "/key/update", {
+                        "key": key, "object_permission": {"mcp_servers": AGENT_MCP_SERVERS},
+                    })
+                    if s != 200:
+                        print(f"[LỖI] agent-api: cập nhật quyền MCP HTTP {s}")
+                        return 1
+                    print("[đã cập nhật] agent-api: quyền MCP")
             print(f"[có sẵn] {alias}"); continue
         if s != 404:
             print(f"[LỖI] {alias}: tra cứu key HTTP {s}"); rc = 1; continue
-        s, _ = call("POST", "/key/generate", {"key": key, "key_alias": alias, "models": models,
-                                              "max_budget": budget, "metadata": {"service": alias}})
+        body = {"key": key, "key_alias": alias, "models": models,
+                "max_budget": budget, "metadata": {"service": alias}}
+        if alias == "agent-api":
+            body["object_permission"] = {"mcp_servers": AGENT_MCP_SERVERS}
+        s, _ = call("POST", "/key/generate", body)
         if s == 200:
             print(f"[đã tạo] {alias} (ngân sách {budget} USD, models {models})")
         else:

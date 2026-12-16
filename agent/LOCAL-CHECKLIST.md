@@ -7,7 +7,7 @@ Chạy các lệnh từ gốc repo trong Bash hoặc WSL2. Bật `AGENT_LOCAL_DE
 ```bash
 python -m venv .venv
 . .venv/bin/activate
-pip install -r agent/api/requirements.txt
+pip install -r agent/api/requirements.txt ./gateway/auth
 python -m unittest discover -s agent/api -v
 pip install -r agent/sandbox/requirements.txt
 python -m unittest discover -s agent/sandbox -v
@@ -35,7 +35,7 @@ API ở `http://127.0.0.1:28101`. Runner dùng Docker daemon của môi trườn
 
 ## Khi ghép với nhóm
 
-Thay bộ chọn theo mẫu câu bằng model thật qua LiteLLM, dùng prompt đã soạn trong `api/prompts.py`. Nối thư viện JWT/RBAC dùng chung, MCP và A2A vào đường gọi tool, rồi kiểm tra effect trong ERP thật. Chốt DSN với Khoa và kết nối Langfuse với Khánh. Chạy lại bộ nghiệm thu của repo trên hệ thật để chốt CP5.
+Thay bộ chọn theo mẫu câu bằng model thật qua LiteLLM, dùng prompt đã soạn trong `api/prompts.py`. Agent đã dùng JWT/RBAC chung và có thể ghi ERP sau phê duyệt qua LiteLLM khi tắt demo. Chạy `make env` để cấp `APPROVAL_SECRET` và xem [cách kiểm thử luồng ghi](../gateway/README.md#luồng-ghi-erp). Còn cần nối các công cụ đọc và A2A vào luồng hội thoại. Chốt DSN với Khoa và kết nối Langfuse với Khánh. Chạy lại bộ nghiệm thu của repo trên hệ thật để chốt CP5.
 
 ### Kiểm tra kết nối CP1 từ container Agent
 

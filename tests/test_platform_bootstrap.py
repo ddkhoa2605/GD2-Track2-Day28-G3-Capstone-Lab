@@ -38,7 +38,15 @@ class InitEnvTests(unittest.TestCase):
                 self.assertTrue(values["PG_ADMIN_PASSWORD"] and values["LITELLM_MASTER_KEY"])
                 if existing:
                     self.assertEqual(values["PG_ADMIN_PASSWORD"], "existing")
+                # Assert booleans to keep generated values out of failure logs.
+                encryption = values["LANGFUSE_ENCRYPTION_KEY"]
+                self.assertTrue(len(encryption) == 64 and all(c in "0123456789abcdef" for c in encryption))
+                self.assertTrue(values["LANGFUSE_PUBLIC_KEY"].startswith("pk-lf-"))
+                self.assertTrue(values["LANGFUSE_SECRET_KEY"].startswith("sk-lf-"))
+                self.assertTrue(values["LANGFUSE_USER_PASSWORD"])
                 keys = {values[name] for name, *_ in bootstrap.KEYS}
+                self.assertGreaterEqual(len(values["APPROVAL_SECRET"]), 32)
+                self.assertNotEqual(values["APPROVAL_SECRET"], values["JWT_SECRET"])
                 self.assertEqual(len(keys), len(bootstrap.KEYS))
                 self.assertTrue(all(key.startswith("sk-") for key in keys))
                 subprocess.run(cmd, cwd=tmp, check=True, capture_output=True)
@@ -59,6 +67,11 @@ class VirtualKeyTests(unittest.TestCase):
                 self.assertIn(digest, {hashlib.sha256(v.encode()).hexdigest() for v in self.keys.values()})
                 return (200, {}) if digest in registered else (404, {})
             self.assertEqual((method, path), ("POST", "/key/generate"))
+            if body["key_alias"] == "agent-api":
+                self.assertEqual(set(body["object_permission"]["mcp_servers"]),
+                                 {"mcp_data", "mcp_knowledge", "mcp_actions"})
+            else:
+                self.assertNotIn("object_permission", body)
             digest = hashlib.sha256(body["key"].encode()).hexdigest()
             self.assertNotIn(digest, registered)
             registered.add(digest)
@@ -69,6 +82,27 @@ class VirtualKeyTests(unittest.TestCase):
             self.assertEqual(bootstrap.main(), 0)
             self.assertEqual(bootstrap.main(), 0)
         self.assertEqual(len(registered), len(self.keys))
+
+    def test_upgrade_existing_agent_key_only_once(self):
+        agent_key = self.keys["LITELLM_KEY_AGENT"]
+        digest = hashlib.sha256(agent_key.encode()).hexdigest()
+        info = {"key_alias": "agent-api"}
+        updates = []
+
+        def call(method, path, body=None):
+            if method == "GET":
+                return 200, {"info": info if path.endswith(digest) else {"key_alias": "other"}}
+            self.assertEqual((method, path), ("POST", "/key/update"))
+            self.assertEqual(body["key"], agent_key)
+            info["object_permission"] = body["object_permission"]
+            updates.append(info["object_permission"]["mcp_servers"])
+            return 200, {}
+
+        with patch.dict(os.environ, self.env), patch.object(bootstrap, "call", call), \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(bootstrap.main(), 0)
+            self.assertEqual(bootstrap.main(), 0)
+        self.assertEqual(updates, [bootstrap.AGENT_MCP_SERVERS])
 
     def test_errors_do_not_leak_or_create_on_lookup_failure(self):
         for status in (403, 404, 503):

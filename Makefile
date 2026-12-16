@@ -16,8 +16,7 @@ models:                    ## tải mô hình embedding vào ./models (một l�
 up: env                    ## dựng toàn bộ, chờ sẵn sàng; chạy lại an toàn (không xóa volume)
 	docker compose up -d --build
 	$(PY) scripts/wait_ready.py
-	@if docker compose ps --services --status running | grep -qx minio; then bash infra/minio/init-buckets.sh; fi
-	@if docker compose ps --services --status running | grep -qx litellm; then $(PY) infra/litellm/bootstrap.py; fi
+	@PY=$(PY) bash scripts/bootstrap.sh
 	@if docker compose ps --services --status running | grep -qx airflow-scheduler; then $(PY) data/checks/wait_data.py; fi
 
 status:                    ## trạng thái container
