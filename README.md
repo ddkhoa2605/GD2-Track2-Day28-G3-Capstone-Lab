@@ -1,36 +1,80 @@
-# Capstone Day 28 · Trợ lý dữ liệu nội bộ (repo học viên)
+# Day 28 · Trợ lý dữ liệu nội bộ (nhóm G3)
 
-Nhóm 3–6 người dựng lại **toàn bộ** một nền tảng "trợ lý dữ liệu nội bộ" chạy bằng Docker Compose trên laptop, rồi nộp **link repo công khai** lên LMS.
-
-> Repo này **không chứa code chạy được**. Chỉ có đặc tả, pseudo code, hướng dẫn, bộ test chấp nhận (mô tả) và rubric. Compose, Dockerfile, SQL, Python, YAML cấu hình: nhóm tự viết.
-
-## Bài toán
-
-Một nhà phân phối thiết bị văn phòng cần trợ lý trả lời bằng tiếng Việt về khách hàng, đơn hàng, hạn mức tín dụng và chính sách nội bộ; được phép đề xuất **nâng hạn mức** nhưng chỉ ghi vào ERP sau khi người có quyền duyệt. Mọi câu trả lời phải đi qua dữ liệu thật của hệ thống (CRM/ERP -> CDC -> lakehouse Gold), có phân quyền, có vết (trace) và đo được (metrics).
-
-## Hệ thống cần dựng (22 container, ~9 GiB RAM đo thực tế)
-
-```
-Postgres(CRM,ERP) --Debezium--> Kafka --> Bronze -> Silver -> [contract] -> Gold -> publish   (Delta trên MinIO, Airflow điều phối)
-Tài liệu chính sách --> embed (LiteLLM -> vLLM embedding) --> Qdrant (lọc theo vai trò)
-Agent API (FastAPI + LangChain/LangGraph, nhớ hội thoại trong Postgres, duyệt người trước khi ghi)
-   -> LiteLLM gateway (alias `llm` -> nhà cung cấp mô hình của nhóm: OpenRouter, OpenAI, Anthropic...) -> 3 MCP server (data / knowledge / actions) -> Postgres, Gold, Qdrant
-   -> sandbox-runner (chạy Python lạ, không mạng) ; research-agent (A2A)
-Prometheus + Grafana (SLO) ; Langfuse (+ClickHouse, Redis) trace
-```
+Trợ lý trả lời bằng tiếng Việt về khách hàng, đơn hàng, hạn mức tín dụng và chính sách nội bộ. Trợ lý được đề xuất nâng hạn mức, nhưng chỉ ghi vào ERP sau khi người có quyền duyệt. Toàn bộ hệ thống chạy bằng Docker Compose trên một máy. Đề bài gốc ở [DE-BAI.md](DE-BAI.md).
 
 ![Tổng quan kiến trúc](assets/diagrams/overview.png)
 
-## Đọc theo thứ tự
+## Yêu cầu máy
 
-1. [guides/00-SETUP-LAPTOP.md](guides/00-SETUP-LAPTOP.md) : máy, Docker, API key mô hình của nhóm, chia vai
-2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SERVICES.md](docs/SERVICES.md) : kiến trúc, danh sách service, cổng, phiên bản
-3. [docs/DATA-SPEC.md](docs/DATA-SPEC.md), [docs/API-SPEC.md](docs/API-SPEC.md) : dữ liệu và hợp đồng API
-4. [guides/PHASES.md](guides/PHASES.md) : 7 chặng với checkpoint tự kiểm
-5. [pseudocode/](pseudocode/) : thuật toán từng thành phần (không phải code để chép)
-6. [tests/ACCEPTANCE.md](tests/ACCEPTANCE.md) : 10 case chấp nhận + cách giảng viên chấm
-7. [RUBRIC.md](RUBRIC.md), [SUBMISSION.md](SUBMISSION.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
+- RAM 16 GiB, cấp cho Docker ít nhất 12 GiB; 6 nhân CPU; trống 40 GiB đĩa. Không cần GPU.
+- Docker Compose v2.20 trở lên, `git`, `make`, `curl`, Python 3.11 trở lên (kèm `venv`).
+- Chạy lệnh trong Linux, macOS hoặc WSL2.
+- Một khóa API mô hình (mặc định OpenAI).
 
-## Quy trình làm việc
+## Chạy từ máy trống
 
-Một người tạo repo công khai của nhóm từ repo này (Use this template / fork), mời các bạn còn lại. Mỗi vai một nhánh, hợp nhất bằng Pull Request có review chéo (lịch sử commit là bằng chứng đóng góp). Điền [TEAM.md](TEAM.md). Không commit bí mật (`.env`, khóa mô hình): repo công khai, lộ khóa là bị trừ điểm nặng và khóa bị thu hồi.
+```bash
+git clone https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git
+cd GD2-Track2-Day28-G3-Capstone-Lab
+python3 -m venv .venv && . .venv/bin/activate
+pip install "huggingface_hub>=0.24"
+make models                                              # tải mô hình embedding, một lần
+cp .llm.env.example .llm.env && chmod 600 .llm.env
+nano .llm.env                                            # điền LLM_API_KEY
+make up                                                  # sinh .env, dựng và nạp dữ liệu
+make verify                                              # kiểm từng chặng
+make test                                                # 10 ca nghiệm thu
+```
+
+Lần đầu kéo nhiều GiB image nên mất thời gian. `make up` chạy lại được và giữ dữ liệu. `make stop` dừng container, `make status` xem trạng thái.
+
+Muốn bật một phần hệ thống: `COMPOSE_PROFILES=core,models make up`. Các profile: `core`, `models`, `data`, `gateway`, `agents`, `observability`.
+
+## Đổi mô hình
+
+Khóa đặt trong `.llm.env` (`LLM_API_KEY`), chỉ LiteLLM đọc. Tên mô hình đặt trong `.env` (`LLM_MODEL`, định dạng LiteLLM, mặc định `openai/gpt-4o-mini`). Sau khi đổi, chạy lại `make up`. Giá token trong [infra/litellm/config.yaml](infra/litellm/config.yaml) đang là giá của `gpt-4o-mini`; đổi mô hình thì sửa theo để ngân sách tính đúng.
+
+## Cổng
+
+Mọi cổng chỉ mở trên `127.0.0.1`.
+
+| Cổng | Dịch vụ | Đăng nhập (biến trong `.env`) |
+|---|---|---|
+| 28101 | Agent API | `analyst` / `ANALYST_PASSWORD`, `viewer` / `VIEWER_PASSWORD` |
+| 28102 | Airflow | `admin` / `AIRFLOW_ADMIN_PASSWORD` |
+| 28103, 28104 | MinIO (S3, console) | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` |
+| 28105 | Grafana | `admin` / `GRAFANA_ADMIN_PASSWORD` |
+| 28106 | Prometheus | |
+| 28107 | Qdrant | header `api-key`: `QDRANT_API_KEY` |
+| 28108 | LiteLLM (model và `/mcp`) | khóa `LITELLM_*` |
+| 28109 | Langfuse | `LANGFUSE_USER_EMAIL` (mặc định `khanh@example.org`) / `LANGFUSE_USER_PASSWORD` |
+| 28111 | Research Agent (A2A) | `A2A_TOKEN` |
+| 28112, 28113, 28114 | MCP data, knowledge, actions | JWT |
+| 28115 | Debezium Connect | |
+| 28116 | Pipeline | `PIPELINE_TOKEN` |
+
+## Vai trò thành viên
+
+| Thành viên | GitHub | Phần phụ trách | Thư mục chính | Chi tiết |
+|---|---|---|---|---|
+| Khoa | `ddkhoa2605` | Platform, model, khởi động và tích hợp | `compose.yaml`, `infra/`, `scripts/` | |
+| Thắng | `ThangVu2303` | Dữ liệu nguồn, CDC, lakehouse, chỉ mục tài liệu | `data/` | [data/README.md](data/README.md) |
+| Minh | `vminh21` | JWT/RBAC, MCP server, Research Agent | `gateway/` | [gateway/README.md](gateway/README.md) |
+| Thịnh | `huuthinh812` | Agent API, phê duyệt, bộ nhớ, sandbox | `agent/` | [agent/LOCAL-CHECKLIST.md](agent/LOCAL-CHECKLIST.md) |
+| Khánh | `lqkhanhno` | Quan sát, bộ tài liệu, kiểm thử, báo cáo | `observability/`, `tests/` | [tests/README.md](tests/README.md), [observability/README.md](observability/README.md) |
+
+## Trạng thái và giới hạn
+
+- Chưa chạy trọn đủ profile từ máy trống, và chưa có kết quả `make test` trên toàn hệ thống. Kết quả từng phần nằm trong [evidence/](evidence/).
+- Trace LiteLLM đã đối chiếu trên Langfuse thật với mô hình giả; trace này lưu nguyên nội dung chat và kết quả công cụ, cần che khi chụp ảnh. Trace `agent-chat` chưa được đối chiếu.
+- Sandbox chạy bằng `runc` trên Docker Desktop (không có gVisor).
+
+## Khi gặp lỗi
+
+- `.env` tạo từ bản cũ có `LANGFUSE_ENCRYPTION_KEY` 32 ký tự: xem [observability/README.md](observability/README.md) trước khi sinh khóa mới.
+- Đã dựng stack có profile `data` trước khi có PR #8: chạy `docker compose --profile '*' down -v` một lần (xóa toàn bộ dữ liệu trong volume).
+- Các lỗi khác: [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+## Tài liệu
+
+[Kiến trúc](docs/ARCHITECTURE.md) · [Dịch vụ](docs/SERVICES.md) · [API](docs/API-SPEC.md) · [Dữ liệu](docs/DATA-SPEC.md) · [Kế hoạch nhóm](plan.md) · [Báo cáo](submission/REPORT.md)
