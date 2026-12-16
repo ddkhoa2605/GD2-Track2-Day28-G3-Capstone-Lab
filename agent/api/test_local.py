@@ -1,7 +1,7 @@
 import json
 import os
 import unittest
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
@@ -227,6 +227,49 @@ class LocalAgentTest(unittest.TestCase):
         serialized = json.dumps(payload, ensure_ascii=False)
         for private in ("Dữ liệu riêng", "C-42", "test-secret", self.viewer["Authorization"]):
             self.assertNotIn(private, serialized)
+
+    @contextmanager
+    def exported_spans(self):
+        """Gom các span của mọi lần gửi trace: (tên, loại, kết quả)."""
+        spans = []
+
+        def post(url, **kwargs):
+            for item in kwargs["json"]["resourceSpans"][0]["scopeSpans"][0]["spans"]:
+                values = {a["key"]: a["value"]["stringValue"] for a in item["attributes"]}
+                spans.append((item["name"], values["langfuse.observation.type"], values["agent.outcome"]))
+            return httpx.Response(200, request=httpx.Request("POST", url))
+
+        with patch.dict(os.environ, {"LANGFUSE_PUBLIC_KEY": "test-public", "LANGFUSE_SECRET_KEY": "test-secret"}), \
+                patch("telemetry.httpx.post", post):
+            yield spans
+
+    def test_model_call_gets_its_own_span_that_is_not_a_tool(self):
+        app.state.tools.local_demo = False
+        http_client = httpx.Client
+        reply = httpx.Response(200, json={"choices": [{"message": {"content": "xin chào"}}]})
+        with (
+            patch.dict(os.environ, {"AGENT_LITELLM_KEY": "test-virtual-key"}),
+            patch("model_chat.httpx.Client", side_effect=lambda **kwargs: http_client(
+                transport=httpx.MockTransport(lambda request: reply), **kwargs,
+            )),
+            self.exported_spans() as spans,
+        ):
+            self.chat("Xin chào")
+        self.assertIn(("chat", "generation", "ok"), spans)
+        self.assertNotIn("tool", [kind for _, kind, _ in spans])
+
+    def test_failed_turn_is_still_traced(self):
+        with self.exported_spans() as spans, patch.object(app.state.tools, "_call", side_effect=RuntimeError("boom")):
+            with self.assertRaises(RuntimeError):
+                self.client.post("/chat", json={"message": "Hạn mức của C-42?"}, headers=self.analyst)
+        self.assertIn(("agent-chat", "agent", "error"), spans)
+        self.assertIn(("read_crm", "tool", "error"), spans)
+
+    def test_template_path_denial_is_traced(self):
+        with self.exported_spans() as spans:
+            result = self.chat("Tạo yêu cầu nâng hạn mức 1000 VND cho C-42, lý do thử", self.viewer)
+        self.assertEqual(result["denied_tools"], ["create_credit_request"])
+        self.assertIn(("create_credit_request", "tool", "denied"), spans)
 
 
 class CheckpointConfigTest(unittest.TestCase):

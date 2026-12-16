@@ -133,6 +133,8 @@ def invoke(payload, thread, thread_id, background):
         return response
     except Exception:
         Chats.labels("error").inc()
+        # BackgroundTasks không chạy khi request lỗi, nên gửi ngay (tối đa 3 giây).
+        send_trace(thread["configurable"]["thread_id"], trace_start, time_ns(), "error", spans)
         raise
     finally:
         active_spans.reset(token)
