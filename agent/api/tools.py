@@ -14,6 +14,7 @@ from day28_auth.approvals import HEADER
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from prometheus_client import Counter
+from telemetry import tool_span
 
 PERMISSIONS = TOOL_ROLES
 WRITERS = PERMISSIONS["create_credit_request"]
@@ -113,6 +114,10 @@ class Tools:
             raise ToolUnavailable("Sandbox chưa sẵn sàng hoặc yêu cầu bị từ chối") from exc
 
     def call(self, name, args):
+        with tool_span(name):
+            return self._call(name, args)
+
+    def _call(self, name, args):
         if name == "run_python":
             return self.sandbox("/run", args)
         if name == "ask_research_agent" and not self.local_demo:

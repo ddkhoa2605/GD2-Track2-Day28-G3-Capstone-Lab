@@ -42,6 +42,8 @@ Khi tắt demo, chat tra cứu gọi model `llm` qua LiteLLM. Agent chuyển JWT
 - [ ] Khi đã có dữ liệu pipeline và tài liệu, hỏi doanh thu xác nhận, chính sách và nhờ Research Agent tra cứu. Đối chiếu phiên bản Gold, nguồn trích và kết quả A2A.
 - [ ] Kiểm tra luồng chờ duyệt, từ chối và gửi lại trên stack nhóm, sau đó chạy bộ nghiệm thu CP5 và kiểm tra Langfuse với Khánh.
 
+Agent gửi trace `agent-chat` đến Langfuse khi có `LANGFUSE_PUBLIC_KEY` và `LANGFUSE_SECRET_KEY`. Tra theo session `<user>:<thread_id>` để xem thời gian xử lý và các span công cụ. Trace chỉ ghi định danh session, tên công cụ, thời điểm và kết quả xử lý. Khi chạy stack thử, dùng `python tests/run_acceptance.py --case 1 --case 7 --case 8` để xác nhận dữ liệu CRM, phân quyền và sandbox trước khi chạy đủ 10 ca.
+
 ### Kiểm tra kết nối CP1 từ container Agent
 
 Sau khi Khoa dựng Core và LiteLLM, đặt các giá trị sau trong môi trường chạy Compose hoặc file `.env` cục bộ.

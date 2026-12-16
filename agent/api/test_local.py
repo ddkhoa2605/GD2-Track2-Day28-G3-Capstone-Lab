@@ -12,6 +12,7 @@ from psycopg.conninfo import conninfo_to_dict
 from approval import approval_credentials, approved_request
 from config import checkpoint_dsn
 from main import app
+from model_chat import execute_tool
 from tools import ToolUnavailable, Tools, ask_research, gateway_call, request_authorization
 
 
@@ -203,6 +204,30 @@ class LocalAgentTest(unittest.TestCase):
             self.assertEqual(post.call_args.kwargs["json"]["method"], "message/send")
             self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer test-only")
 
+    def test_chat_exports_tool_span_without_content_or_credentials(self):
+        with (
+            patch.dict(os.environ, {
+                "LANGFUSE_PUBLIC_KEY": "test-public",
+                "LANGFUSE_SECRET_KEY": "test-secret",
+                "LANGFUSE_HOST": "http://langfuse.test",
+            }),
+            patch("telemetry.httpx.post", return_value=httpx.Response(
+                200, request=httpx.Request("POST", "http://langfuse.test"),
+            )) as post,
+        ):
+            result = self.chat("Dữ liệu riêng của C-42", self.viewer)
+        self.assertEqual(post.call_args.args[0], "http://langfuse.test/api/public/otel/v1/traces")
+        payload = post.call_args.kwargs["json"]
+        root, tool = payload["resourceSpans"][0]["scopeSpans"][0]["spans"]
+        self.assertEqual((root["name"], tool["name"]), ("agent-chat", "read_crm"))
+        self.assertEqual(tool["parentSpanId"], root["spanId"])
+        session = next(attr["value"]["stringValue"] for attr in tool["attributes"]
+                       if attr["key"] == "langfuse.session.id")
+        self.assertEqual(session, f"viewer:{result['thread_id']}")
+        serialized = json.dumps(payload, ensure_ascii=False)
+        for private in ("Dữ liệu riêng", "C-42", "test-secret", self.viewer["Authorization"]):
+            self.assertNotIn(private, serialized)
+
 
 class CheckpointConfigTest(unittest.TestCase):
     def test_platform_password_keeps_special_characters(self):
@@ -249,6 +274,15 @@ class GatewayReadTest(unittest.IsolatedAsyncioTestCase):
         ):
             await gateway_call("mcp_data", "read_crm", {}, "test-key", "Bearer user-token")
         session.call_tool.assert_awaited_once_with(remote_name, {})
+
+
+class SandboxModelOutputTest(unittest.TestCase):
+    def test_empty_stdout_instructs_model_to_print_results(self):
+        tools = SimpleNamespace(call=lambda name, args: {"exit_code": 0, "stdout": ""})
+        called, denied = [], []
+        result = execute_tool(tools, "viewer", {"name": "run_python", "arguments": '{"code":"1 + 1"}'}, called, denied)
+        self.assertIn("print()", result["error"])
+        self.assertEqual(called, ["run_python"])
 
 
 if __name__ == "__main__":

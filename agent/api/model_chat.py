@@ -7,6 +7,7 @@ import os
 import httpx
 
 from prompts import SYSTEM_PROMPT
+from telemetry import tool_span
 from tools import DENIED, PERMISSIONS, ToolUnavailable
 
 logger = logging.getLogger(__name__)
@@ -32,7 +33,7 @@ TOOLS = {
         "query": TEXT, "top_k": {"type": "integer", "minimum": 1, "maximum": 20}, "category": TEXT,
     }, ("query",)),
     "get_document": ("Đọc tài liệu theo mã DOC.", {"doc_id": TEXT}, ("doc_id",)),
-    "run_python": ("Chạy Python trong sandbox khi người dùng yêu cầu tính toán hoặc kiểm tra sandbox.", {
+    "run_python": ("Chạy Python trong sandbox. Dùng print() để đưa tất cả kết quả cần trả lời ra stdout.", {
         "code": {"type": "string", "minLength": 1, "maxLength": 8000},
     }, ("code",)),
     "create_credit_request": ("Kiểm quyền tạo yêu cầu nâng hạn mức và hướng dẫn mẫu lệnh.", {
@@ -71,8 +72,9 @@ def execute_tool(tools, role, function, called, denied):
     if name not in TOOLS:
         return {"error": "Công cụ không được hỗ trợ trong luồng tra cứu."}
     if role not in PERMISSIONS[name]:
-        denied.append(name)
-        DENIED.labels(name, role).inc()
+        with tool_span(name, "denied"):
+            denied.append(name)
+            DENIED.labels(name, role).inc()
         return {"error": f"Từ chối {name} theo quyền truy cập."}
     if name == "create_credit_request":
         return {"error": "Hãy dùng mẫu: Tạo yêu cầu nâng hạn mức <số> VND cho <mã khách>, lý do <lý do>."}
@@ -81,7 +83,10 @@ def execute_tool(tools, role, function, called, denied):
         if not isinstance(args, dict):
             raise ValueError
         called.append(name)
-        return tools.call(name, args)
+        result = tools.call(name, args)
+        if name == "run_python" and result.get("exit_code") == 0 and not result.get("stdout", "").strip():
+            return {"error": "Python không in kết quả. Hãy gọi lại run_python và dùng print() cho từng kết quả."}
+        return result
     except (KeyError, TypeError, ValueError):
         return {"error": "Tham số công cụ không hợp lệ."}
     except ToolUnavailable as exc:
