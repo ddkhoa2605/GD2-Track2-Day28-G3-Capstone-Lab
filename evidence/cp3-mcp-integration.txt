@@ -1,0 +1,13 @@
+Gọi MCP của nhánh feat/gateway-tools (026d2dd) trên Gold, Qdrant, Postgres thật · 2026-12-15T10:46:24Z
+Mỗi dòng: vai trò, công cụ, kết quả (cắt 330 ký tự). Yêu cầu thang-itest-01 đã tạo ở lượt trước nên lượt này đều là replay.
+viewer read_crm => { "accounts": [ { "id": "C-1002", "display_name": "Công ty TNHH Cơ khí Đại Thành", "region": "Tây Bắc Bộ", "segment": "sme", "status": "active", "credit_vnd": 311000000, "updated_at": "2026-08-13 10:37:58+00" } ] }
+viewer query_gold => { "account_id": "C-1002", "display_name": "Công ty TNHH Cơ khí Đại Thành", "region": "Tây Bắc Bộ", "segment": "sme", "status": "active", "credit_vnd": 311000000, "confirmed_orders": 5, "confirmed_total_vnd": 238000000, "open_credit_requests": 3, "gold_version": 7, "published_at": "2026-12-15T10:45:14.001462+00:00" }
+viewer query_gold => { "gold_version": 7, "published_at": "2026-12-15T10:45:14.001462+00:00", "rows": [ { "region": "Bắc Trung Bộ", "accounts": 17, "credit_vnd": 24579000000, "confirmed_orders": 84, "confirmed_total_vnd": 15634000000, "open_credit_requests": 12 }, { "region": "Duyên hải Nam Trung Bộ", "accounts": 19, "credit_vnd": 17995000000, "conf
+viewer get_lineage => { "gold_version": 7, "events": [ { "eventType": "COMPLETE", "eventTime": "2026-12-15T10:45:14.272083+00:00", "producer": "https://github.com/OpenLineage/OpenLineage/tree/1.40.0/client/python", "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/RunEvent", "run": { "runId": "6354aa63-94ef-45bf-908a-bbf36b86c3a
+viewer read_erp => ERROR Forbidden: vai trò không có quyền dùng công cụ
+analyst read_erp => { "orders": [ { "id": "O-11362", "account_id": "C-1002", "amount_vnd": 63000000, "status": "draft", "updated_at": "2026-12-09 17:01:19+00" } ] }
+viewer search_documents => { "documents": [ { "doc_id": "DOC-CREDIT-03", "title": "Ai được phê duyệt hạn mức tín dụng?", "category": "credit", "content": "Analyst hoặc admin xem mã khách, số tiền và lý do rồi duyệt hoặc từ chối. Viewer chỉ được xem thông tin công khai. Khi duyệt, ERP tiếp nhận hồ sơ ở trạng thái submitted." }, { "doc_id": "DOC-CREDIT-01",
+viewer get_document => ERROR Không tìm thấy tài liệu
+analyst get_document => { "doc_id": "DOC-CREDIT-05", "title": "Đối chiếu dư nợ trước khi duyệt", "category": "credit", "content": "So sánh công nợ đến hạn với biên bản đối soát. Nếu hai số liệu khác nhau, ghi chú chênh lệch và tạm hoãn." }
+analyst create_credit_request => { "request_id": "R-70588691846262538373775769317", "status": "submitted", "created": false, "idempotent_replay": true }
+analyst create_credit_request => { "request_id": "R-70588691846262538373775769317", "status": "submitted", "created": false, "idempotent_replay": true }

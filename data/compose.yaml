@@ -1,2 +1,156 @@
-# Compose con của data (chủ phần tự thêm service). Được include từ compose.yaml gốc.
-services: {}
+# Mặt phẳng dữ liệu (Thắng). Include từ compose.yaml gốc; mạng và postgres/kafka/minio/qdrant thuộc profile core.
+# Vai trò và database Postgres do infra/postgres/init/00-databases.sh tạo trước.
+x-airflow: &airflow
+  profiles: [data]
+  image: apache/airflow:2.11.1-python3.11
+  networks: [core-net, agents-net]
+  mem_limit: 1800m
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags:ro
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__PARALLELISM: "4"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:-}@postgres:5432/airflow
+    AIRFLOW__DATABASE__LOAD_DEFAULT_CONNECTIONS: "false"
+    # Web và scheduler phải chung secret để đọc được log của nhau
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:-${AIRFLOW_DB_PASSWORD:-}}
+    AIRFLOW__WEBSERVER__WORKERS: "2"
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    PIPELINE_URL: http://pipeline:8000
+    PIPELINE_TOKEN: ${PIPELINE_TOKEN:-}
+
+services:
+  # Chạy một lần: schema, publication, quyền, dữ liệu mẫu. Đã có dữ liệu thì giữ nguyên.
+  data-init:
+    profiles: [data]
+    image: vin-day28-pipeline
+    build: &build
+      context: .
+      dockerfile: pipeline/Dockerfile
+    command: ["python", "-m", "generator.load"]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: capstone
+      PGUSER: postgres
+      PGPASSWORD: ${PG_ADMIN_PASSWORD:-}
+      DATA_SEED: ${DATA_SEED:-28}
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [core-net]
+    mem_limit: 256m
+
+  connect:
+    profiles: [data]
+    image: quay.io/debezium/connect:3.2.0.Final
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: day28-connect
+      CONFIG_STORAGE_TOPIC: day28_connect_configs
+      OFFSET_STORAGE_TOPIC: day28_connect_offsets
+      STATUS_STORAGE_TOPIC: day28_connect_status
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx768m
+      # Connector đọc mật khẩu từ biến môi trường, REST API không trả mật khẩu ra
+      CONNECT_CONFIG_PROVIDERS: env
+      CONNECT_CONFIG_PROVIDERS_ENV_CLASS: org.apache.kafka.common.config.provider.EnvVarConfigProvider
+      CONNECT_CONFIG_PROVIDERS_ENV_PARAM_ALLOWLIST_PATTERN: CDC_PASSWORD
+      CDC_PASSWORD: ${CDC_PASSWORD:-}
+    depends_on:
+      kafka: {condition: service_healthy}
+    ports: ["127.0.0.1:28115:8083"]
+    networks: [core-net]
+    mem_limit: 1300m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8083/connectors"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+
+  register-cdc:
+    profiles: [data]
+    image: quay.io/debezium/connect:3.2.0.Final
+    entrypoint: ["bash", "/debezium/register.sh"]
+    volumes:
+      - ./debezium:/debezium:ro
+    depends_on:
+      connect: {condition: service_healthy}
+      data-init: {condition: service_completed_successfully}
+    networks: [core-net]
+    mem_limit: 128m
+
+  pipeline:
+    profiles: [data]
+    image: vin-day28-pipeline
+    build: *build
+    environment:
+      PIPELINE_TOKEN: ${PIPELINE_TOKEN:-}
+      KAFKA_BOOTSTRAP: kafka:9092
+      LAKE_URI: s3://lake
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-minio}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-}
+      PGHOST: postgres
+      PGDATABASE: capstone
+      PGUSER: ingest
+      PGPASSWORD: ${INGEST_DB_PASSWORD:-}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      LITELLM_URL: http://litellm:4000
+      # Virtual key riêng, infra/litellm/bootstrap.py đăng ký sau khi LiteLLM sẵn sàng
+      LITELLM_KEY: ${LITELLM_KEY_PIPELINE:-}
+      DOCUMENTS_PATH: /seed/documents.json
+    volumes:
+      # Mount cả thư mục để thấy file mới khi trình sinh tài liệu thay file
+      - ./generator:/seed:ro
+    depends_on:
+      kafka: {condition: service_healthy}
+      minio: {condition: service_healthy}
+      data-init: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:28116:8000"]
+    networks: [core-net, agents-net, obs-net]
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  airflow:
+    <<: *airflow
+    command:
+      - bash
+      - -c
+      - |
+        set -e
+        airflow db migrate
+        airflow users create --role Admin --username admin --password "$$ADMIN_PASSWORD" \
+          --firstname Day28 --lastname Admin --email admin@example.com
+        exec airflow webserver
+    environment:
+      <<: *airflow-env
+      ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-${AIRFLOW_DB_PASSWORD:-}}
+    depends_on:
+      postgres: {condition: service_healthy}
+    ports: ["127.0.0.1:28102:8080"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+  airflow-scheduler:
+    <<: *airflow
+    command: ["airflow", "scheduler"]
+    depends_on:
+      airflow: {condition: service_healthy}
+      pipeline: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8974/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 30s

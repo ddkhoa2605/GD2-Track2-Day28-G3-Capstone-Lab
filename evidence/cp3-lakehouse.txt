@@ -1,0 +1,52 @@
+Môi trường: máy Thắng, project riêng day28-thang dựng từ volume trống, profile core,models,data (Postgres init, LiteLLM, vLLM của nhánh main).
+documents.json lấy từ nhánh khanh. Cần chạy lại trên máy tích hợp cho CP7.
+CP3 · 2026-12-15 10:35:53Z · commit 0550157-dirty
+[PASS] Gold đã công bố lần đầu · 0 giây
+[PASS] Gold bắt kịp Kafka · 25 giây
+== Trạng thái ban đầu
+{"gold_version": 0, "region_summary_version": 0, "published_at": "2026-12-15T10:33:51.666508+00:00", "cdc_delay_seconds": 95.003, "accounts": 200, "silver_versions": {"accounts": 1, "orders": 0, "credit_requests": 0}, "offsets": {"vin.crm.accounts": 201, "vin.erp.orders": 2399, "vin.erp.credit_requests": 319}}
+{"tables": {"bronze/cdc": {"version": 1, "rows": 2922}, "bronze/documents": {"version": 0, "rows": 45}, "silver/accounts": {"version": 1, "rows": 200}, "silver/orders": {"version": 0, "rows": 2400}, "silver/credit_requests": {"version": 0, "rows": 320}, "silver/documents": {"version": 0, "rows": 45}, "gold/account_facts": {"version": 0, "rows": 200}, "gold/region_summary": {"version": 0, "rows": 8}}}
+[PASS] serving khớp SQL tính trực tiếp trên nguồn · 0 dòng lệch
+== 1. Sửa nguồn
+10:36:19Z C-1001: tăng đơn O-10001 thêm 3.000.000, gold_version 0, confirmed_total_vnd 12000000
+[PASS] gold_version tăng · 53 giây
+[PASS] confirmed_total_vnd tăng đúng 3.000.000 · 15000000 ở version 1
+[PASS] Gold bắt kịp Kafka · 67 giây
+== 2. Vượt trần phân khúc
+10:38:19Z C-1001: hạn mức 41000000 -> 401000000
+[PASS] contract_check đỏ · 50 giây
+bronze_to_silver|success|1
+cdc_to_bronze|success|1
+contract_check|failed|1
+publish|upstream_failed|0
+silver_to_gold|upstream_failed|0
+[PASS] contract_check không retry
+[PASS] silver_to_gold upstream_failed
+[PASS] Gold giữ nguyên · version 2
+[PASS] lineage có FAIL của bước contract
+[PASS] bước contract trả 422 kèm quarantine · {"message": "dữ liệu vi phạm contract, giữ nguyên bản đã công bố", "failed": [{"dataset": "accounts", "check": "accounts_credit_within_segment_cap", "violations": 1}], "quarantine": "quarantine/silver/20261215T103916467408.json"}
+10:39:16Z C-1001: sửa lại 39000000
+[PASS] Gold công bố lại sau khi sửa nguồn · 54 giây
+[PASS] giá trị mới đã vào Gold
+[PASS] Gold bắt kịp Kafka · 63 giây
+== 3. Thêm rồi xóa khách
+[PASS] C-1201 xuất hiện trong Gold · 57 giây
+[PASS] C-1201 biến mất khỏi Gold · 60 giây
+[PASS] serving cũng đã xóa
+[PASS] Gold bắt kịp Kafka · 7 giây
+== 4. Replay
+[PASS] chạy lại silver · 200
+[PASS] chạy lại contract · 200
+[PASS] chạy lại gold · 200
+[PASS] chạy lại publish · 200
+[PASS] bronze hai lần không thêm dòng · 2930 dòng
+[PASS] Gold không đổi version · version 6
+[PASS] sau mọi thay đổi serving vẫn khớp nguồn · 0 dòng lệch
+== 5. Tài liệu và tìm kiếm
+[PASS] Qdrant đủ tài liệu · 45 điểm
+('DOC-CREDIT-03', 'credit', 'Ai được phê duyệt hạn mức tín dụng?', 'viewer', 0.8)
+('DOC-CREDIT-01', 'credit', 'Điều kiện nâng hạn mức tín dụng', 'viewer', 0.651)
+('DOC-CREDIT-04', 'credit', 'Phân biệt đề xuất và cấp tín dụng', 'viewer', 0.638)
+[PASS] kết quả đầu là tài liệu tín dụng · DOC-CREDIT-03
+[PASS] lọc viewer không trả tài liệu hạn chế
+KẾT LUẬN: ĐẠT

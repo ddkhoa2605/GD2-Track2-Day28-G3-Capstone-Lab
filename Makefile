@@ -17,6 +17,7 @@ up: env                    ## dựng toàn bộ, chờ sẵn sàng; chạy lại
 	docker compose up -d --build
 	$(PY) scripts/wait_ready.py
 	@PY=$(PY) bash scripts/bootstrap.sh
+	@if docker compose ps --services --status running | grep -qx airflow-scheduler; then $(PY) data/checks/wait_data.py; fi
 
 status:                    ## trạng thái container
 	docker compose ps -a

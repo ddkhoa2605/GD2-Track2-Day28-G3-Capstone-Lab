@@ -1,0 +1,15 @@
+# Data contract cho tài liệu chính sách trước khi embed vào Qdrant.
+apiVersion: v3.0.2
+kind: DataContract
+id: vin-day28-documents
+version: 1.0.0
+status: active
+schema:
+  - name: documents
+    quality:
+      - {name: documents_not_empty, type: sql, mustBe: 0, query: "SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM documents"}
+      - {name: documents_id_format, type: sql, mustBe: 0, query: "SELECT count(*) FROM documents WHERE NOT regexp_full_match(coalesce(doc_id, ''), 'DOC-[A-Z0-9]+-[0-9]+')"}
+      - {name: documents_title_present, type: sql, mustBe: 0, query: "SELECT count(*) FROM documents WHERE trim(coalesce(title, '')) = ''"}
+      - {name: documents_content_present, type: sql, mustBe: 0, query: "SELECT count(*) FROM documents WHERE trim(coalesce(content, '')) = ''"}
+      - {name: documents_min_role_valid, type: sql, mustBe: 0, query: "SELECT count(*) FROM documents WHERE coalesce(min_role, '') NOT IN ('viewer', 'analyst', 'admin')"}
+      - {name: documents_category_valid, type: sql, mustBe: 0, query: "SELECT count(*) FROM documents WHERE coalesce(category, '') NOT IN ('credit', 'order', 'data', 'ops', 'privacy', 'agent', 'vendor')"}
