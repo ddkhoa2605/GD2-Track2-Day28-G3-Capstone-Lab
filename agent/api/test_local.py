@@ -1,14 +1,18 @@
+import json
 import os
 import unittest
-from unittest.mock import patch
+from contextlib import asynccontextmanager
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
+import httpx
 from fastapi.testclient import TestClient
 from psycopg.conninfo import conninfo_to_dict
 
 from approval import approval_credentials, approved_request
 from config import checkpoint_dsn
 from main import app
-from tools import ToolUnavailable, Tools
+from tools import ToolUnavailable, Tools, ask_research, gateway_call, request_authorization
 
 
 class LocalAgentTest(unittest.TestCase):
@@ -95,6 +99,110 @@ class LocalAgentTest(unittest.TestCase):
                     raise RuntimeError("interrupted")
         self.assertIsNone(approval_credentials.get())
 
+    def test_model_chat_routes_reads_with_user_identity_and_checks_roles(self):
+        app.state.tools.local_demo = False
+        account = {"id": "C-42", "display_name": "Công ty mẫu"}
+        cases = (
+            ("Tra cứu C-42", self.viewer, ["read_crm"], {"accounts": [account]}, ["read_crm"], []),
+            ("Cho xem đơn ERP và tạo yêu cầu hạn mức", self.viewer,
+             ["read_erp", "create_credit_request"], None, [], ["read_erp", "create_credit_request"]),
+            ("Nhờ research agent tra cứu", self.viewer, ["ask_research_agent"], None, [], ["ask_research_agent"]),
+            ("Tra cứu rồi tạo yêu cầu hạn mức", self.analyst, ["create_credit_request"], None, [], []),
+            ("Dùng Python để tính tổng từ 1 đến 10", self.viewer, ["run_python"], {"stdout": "55"}, ["run_python"], []),
+        )
+        for question, headers, names, response_data, called, denied in cases:
+            with self.subTest(question=question):
+                payloads = []
+
+                def lite_llm(request):
+                    self.assertEqual(request.url.path, "/v1/chat/completions")
+                    self.assertEqual(request.headers["Authorization"], "Bearer test-virtual-key")
+                    body = json.loads(request.content)
+                    payloads.append(body)
+                    specs = {tool["function"]["name"] for tool in body["tools"]}
+                    self.assertTrue(set(names).issubset(specs))
+                    if len(payloads) == 1:
+                        message = {"tool_calls": [{
+                            "id": name, "type": "function", "function": {
+                                "name": name, "arguments": json.dumps(
+                                    {"code": "print(sum(range(1, 11)))"} if name == "run_python" else {"account_id": "C-42"}
+                                ),
+                            },
+                        } for name in names]}
+                    else:
+                        results = [json.loads(message["content"]) for message in body["messages"] if message["role"] == "tool"]
+                        if response_data:
+                            self.assertEqual(results, [response_data])
+                        else:
+                            self.assertEqual(len(results), len(names))
+                            self.assertTrue(all("error" in result for result in results))
+                            if headers is self.analyst:
+                                self.assertIn("Hãy dùng mẫu", results[0]["error"])
+                        message = {"content": account["display_name"] if response_data else "Không có quyền hoặc không hỗ trợ."}
+                    return httpx.Response(200, json={"choices": [{"message": message}]})
+
+                http_client = httpx.Client
+                with (
+                    patch.dict(os.environ, {"AGENT_LITELLM_KEY": "test-virtual-key"}),
+                    patch("model_chat.httpx.Client", side_effect=lambda **kwargs: http_client(
+                        transport=httpx.MockTransport(lite_llm), **kwargs,
+                    )),
+                    patch("tools.gateway_call", new_callable=AsyncMock, return_value=response_data) as gateway,
+                    patch("tools.ask_research") as research,
+                    patch.object(app.state.tools, "sandbox", return_value=response_data) as sandbox,
+                ):
+                    result = self.chat(question, headers)
+                    self.assertEqual(len(payloads), 2)
+                    self.assertEqual(result["tool_calls"], called)
+                    self.assertEqual(result["denied_tools"], denied)
+                    if names == ["read_crm"]:
+                        gateway.assert_awaited_once_with(
+                            "mcp_data", "read_crm", {"account_id": "C-42"},
+                            "test-virtual-key", self.viewer["Authorization"],
+                        )
+                        self.assertIn(account["display_name"], result["answer"])
+                    else:
+                        gateway.assert_not_awaited()
+                    if names == ["run_python"]:
+                        sandbox.assert_called_once_with("/run", {"code": "print(sum(range(1, 11)))"})
+                    else:
+                        sandbox.assert_not_called()
+                    research.assert_not_called()
+                    self.assertEqual(request_authorization.get(), "")
+
+    def test_model_http_error_logs_status_without_credentials(self):
+        app.state.tools.local_demo = False
+        http_client = httpx.Client
+        with (
+            patch.dict(os.environ, {"AGENT_LITELLM_KEY": "test-virtual-key"}),
+            patch("model_chat.httpx.Client", side_effect=lambda **kwargs: http_client(
+                transport=httpx.MockTransport(lambda request: httpx.Response(429, text="private upstream detail")),
+                **kwargs,
+            )),
+            self.assertLogs("model_chat", "WARNING") as logs,
+        ):
+            result = self.chat("Hạn mức của C-42?")
+        self.assertIn("LiteLLM", result["answer"])
+        self.assertIn("HTTP 429", logs.output[0])
+        self.assertNotIn("private upstream detail", logs.output[0])
+        self.assertNotIn("test-virtual-key", logs.output[0])
+
+    def test_a2a_client_reads_completed_artifacts(self):
+        artifacts = [
+            {"name": "answer", "parts": [{"text": "Theo [DOC-CREDIT-02]"}]},
+            {"name": "sources", "parts": [{"data": {"doc_ids": ["DOC-CREDIT-02"]}}]},
+        ]
+        with (
+            patch.dict(os.environ, {"A2A_TOKEN": "test-only"}),
+            patch("tools.httpx.post", return_value=httpx.Response(
+                200, json={"result": {"status": {"state": "completed"}, "artifacts": artifacts}},
+                request=httpx.Request("POST", "http://research-agent:28111/"),
+            )) as post,
+        ):
+            self.assertEqual(ask_research("Tra cứu chính sách")["sources"], ["DOC-CREDIT-02"])
+            self.assertEqual(post.call_args.kwargs["json"]["method"], "message/send")
+            self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer test-only")
+
 
 class CheckpointConfigTest(unittest.TestCase):
     def test_platform_password_keeps_special_characters(self):
@@ -110,6 +218,37 @@ class CheckpointConfigTest(unittest.TestCase):
         }):
             with self.assertRaisesRegex(RuntimeError, "AGENT_DB_PASSWORD"), TestClient(app):
                 self.fail("Agent started without PostgreSQL configuration")
+
+
+class GatewayReadTest(unittest.IsolatedAsyncioTestCase):
+    async def test_http_success_with_mcp_error_does_not_return_data(self):
+        remote_name = "mcp_data-read_crm"
+        session = SimpleNamespace(
+            initialize=AsyncMock(),
+            list_tools=AsyncMock(return_value=SimpleNamespace(
+                tools=[SimpleNamespace(name=remote_name)],
+            )),
+            call_tool=AsyncMock(return_value=SimpleNamespace(isError=True)),
+        )
+
+        @asynccontextmanager
+        async def transport(url, http_client):
+            self.assertTrue(url.endswith("/mcp"))
+            self.assertEqual(http_client.headers["x-mcp-mcp_data-authorization"], "Bearer user-token")
+            self.assertEqual(http_client.headers["x-mcp-servers"], "mcp_data")
+            yield None, None, None
+
+        @asynccontextmanager
+        async def connected(*_):
+            yield session
+
+        with (
+            patch("tools.streamable_http_client", transport),
+            patch("tools.ClientSession", connected),
+            self.assertRaises(ToolUnavailable),
+        ):
+            await gateway_call("mcp_data", "read_crm", {}, "test-key", "Bearer user-token")
+        session.call_tool.assert_awaited_once_with(remote_name, {})
 
 
 if __name__ == "__main__":

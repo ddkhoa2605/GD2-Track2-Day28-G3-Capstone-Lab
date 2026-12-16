@@ -14,6 +14,7 @@ services:
       AGENT_LITELLM_KEY: ${LITELLM_KEY_AGENT:-}
       JWT_SECRET: ${JWT_SECRET:-}
       APPROVAL_SECRET: ${APPROVAL_SECRET:-}
+      A2A_TOKEN: ${A2A_TOKEN:-}
       ANALYST_PASSWORD: ${ANALYST_PASSWORD:-}
       VIEWER_PASSWORD: ${VIEWER_PASSWORD:-}
       SANDBOX_URL: http://sandbox-runner:8000
@@ -21,6 +22,10 @@ services:
     ports:
       - "127.0.0.1:28101:8000"
     networks: [core-net, agents-net, obs-net]
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
     mem_limit: 512m
     healthcheck: &http-health
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2)"]

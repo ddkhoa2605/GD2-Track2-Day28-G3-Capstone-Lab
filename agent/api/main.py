@@ -16,7 +16,7 @@ from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.types import Command
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel, Field, StringConstraints
-from tools import DENIED, PERMISSIONS, WRITERS, Tools, ToolUnavailable
+from tools import DENIED, PERMISSIONS, WRITERS, Tools, ToolUnavailable, request_authorization
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8000)]
 ThreadId = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9_-]{1,100}$")]
@@ -144,16 +144,20 @@ def login(body: Login):
 
 
 @app.post("/chat", response_model=ChatResult, response_model_exclude_none=True)
-def chat(body: Chat, identity: Identity):
+def chat(body: Chat, identity: Identity, request: Request):
     thread_id = body.thread_id or uuid4().hex
     thread = config(identity, thread_id)
     with thread_lock(thread):
         if pending_approval(app.state.graph.get_state(thread)):
             raise HTTPException(409, "Thread đang chờ duyệt")
-        return invoke({
-            "messages": [("human", body.message)], "role": identity["role"],
-            "thread_key": thread["configurable"]["thread_id"],
-        }, thread, thread_id)
+        token = request_authorization.set(request.headers["authorization"])
+        try:
+            return invoke({
+                "messages": [("human", body.message)], "role": identity["role"],
+                "thread_key": thread["configurable"]["thread_id"],
+            }, thread, thread_id)
+        finally:
+            request_authorization.reset(token)
 
 
 @app.post("/chat/resume", response_model=ChatResult, response_model_exclude_none=True)
@@ -194,17 +198,20 @@ def get_thread(thread_id: ThreadId, identity: Identity):
 
 
 @app.post("/tools/call", response_model=ToolResult)
-def call_tool(body: ToolCall, identity: Identity):
+def call_tool(body: ToolCall, identity: Identity, request: Request):
     roles = PERMISSIONS.get(body.tool)
     if roles is None:
         raise HTTPException(404, "Không tìm thấy công cụ")
     if identity["role"] not in roles or body.tool == "create_credit_request":
         DENIED.labels(body.tool, identity["role"]).inc()
         raise HTTPException(403, "Vai trò hoặc đường gọi không được phép dùng công cụ này")
+    token = request_authorization.set(request.headers["authorization"])
     try:
         return {"tool": body.tool, "result": app.state.tools.call(body.tool, body.args)}
     except ToolUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc
+    finally:
+        request_authorization.reset(token)
 
 
 @app.get("/sandbox/probe")

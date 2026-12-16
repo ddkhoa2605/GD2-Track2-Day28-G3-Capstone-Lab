@@ -5,6 +5,7 @@ from approval import CreditIntent, credit_arguments
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.types import interrupt
+from model_chat import read_chat
 from pydantic import ValidationError
 from tools import DENIED, PERMISSIONS, ToolUnavailable
 
@@ -49,16 +50,17 @@ def build_graph(checkpointer, tools):
     def turn(state):
         result = {"intent": None, "approved": False, "answer": "", "tool_calls": [], "denied_tools": []}
         name, args, account = local_decision(state["messages"][-1].content, state.get("account_id"))
-        if not tools.local_demo and name != "create_credit_request":
-            return result | finish("Model thật chưa được cấu hình.")
+        if not tools.local_demo and name not in {"create_credit_request", "run_python"}:
+            answer, called, denied = read_chat(state, tools)
+            return result | {"tool_calls": called, "denied_tools": denied} | finish(answer)
         if account:
             result["account_id"] = account
         if not name:
             return result | finish("Hãy cung cấp mã khách C-<số> để tra cứu.")
-        result["tool_calls"] = [name]
         if state["role"] not in PERMISSIONS[name]:
             DENIED.labels(name, state["role"]).inc()
             return result | {"denied_tools": [name]} | finish(f"Từ chối công cụ {name} theo quyền truy cập.")
+        result["tool_calls"] = [name]
         if name == "create_credit_request":
             try:
                 return result | {"intent": CreditIntent.model_validate(args).model_dump()}

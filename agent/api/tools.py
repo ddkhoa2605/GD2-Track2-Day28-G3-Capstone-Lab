@@ -3,7 +3,9 @@
 import asyncio
 import json
 import os
+from contextvars import ContextVar
 from threading import Lock
+from uuid import uuid4
 
 import httpx
 from approval import approval_credentials
@@ -16,6 +18,11 @@ from prometheus_client import Counter
 PERMISSIONS = TOOL_ROLES
 WRITERS = PERMISSIONS["create_credit_request"]
 DENIED = Counter("day28_agent_tool_denied_total", "Tool calls denied", ["tool", "role"])
+request_authorization: ContextVar[str] = ContextVar("request_authorization", default="")
+READ_SERVERS = {
+    **dict.fromkeys(("describe_dataset", "read_crm", "read_erp", "query_gold", "get_lineage"), "mcp_data"),
+    **dict.fromkeys(("search_documents", "get_document"), "mcp_knowledge"),
+}
 
 
 class ToolUnavailable(Exception):
@@ -28,12 +35,19 @@ async def submit_credit_request(args):
     if not credentials or not key:
         raise ToolUnavailable("Thiếu phê duyệt hoặc khóa LiteLLM")
     authorization, proof = credentials
+    data = await gateway_call("mcp_actions", "create_credit_request", args, key, authorization, {
+        f"x-mcp-mcp_actions-{HEADER}": proof,
+    })
+    return {"request_id": data["request_id"], "status": data["status"]}
+
+
+async def gateway_call(server, tool, args, key, authorization, extra_headers=None):
     url = os.getenv("AGENT_LITELLM_URL", "http://litellm:4000").rstrip("/") + "/mcp"
     headers = {
         "x-litellm-api-key": f"Bearer {key}",
-        "x-mcp-servers": "mcp_actions",
-        "x-mcp-mcp_actions-authorization": authorization,
-        f"x-mcp-mcp_actions-{HEADER}": proof,
+        "x-mcp-servers": server,
+        f"x-mcp-{server}-authorization": authorization,
+        **(extra_headers or {}),
     }
     async with (
         asyncio.timeout(30),
@@ -43,15 +57,40 @@ async def submit_credit_request(args):
     ):
         await session.initialize()
         names = {t.name for t in (await session.list_tools()).tools}
-        name = next((candidate for candidate in ("mcp_actions-create_credit_request",
-                     "create_credit_request") if candidate in names), None)
+        name = next((candidate for candidate in (f"{server}-{tool}", tool) if candidate in names), None)
         if not name:
-            raise ToolUnavailable("Chưa tìm thấy MCP Actions")
+            raise ToolUnavailable(f"Gateway chưa cung cấp {tool}.")
         result = await session.call_tool(name, args)
         if result.isError:
-            raise ToolUnavailable("MCP Actions từ chối yêu cầu")
+            raise ToolUnavailable(f"MCP từ chối hoặc không thực hiện được {tool}.")
         data = result.structuredContent or json.loads(result.content[0].text)
-        return {"request_id": data["request_id"], "status": data["status"]}
+        if not isinstance(data, dict):
+            raise ToolUnavailable(f"Phản hồi của {tool} không hợp lệ.")
+        return data
+
+
+def ask_research(question):
+    token = os.getenv("A2A_TOKEN")
+    if not token or not isinstance(question, str) or not question.strip():
+        raise ToolUnavailable("Thiếu token A2A hoặc câu hỏi tra cứu.")
+    url = os.getenv("RESEARCH_AGENT_URL", "http://research-agent:28111").rstrip("/") + "/"
+    request_id = uuid4().hex
+    try:
+        response = httpx.post(url, headers={"Authorization": f"Bearer {token}"}, timeout=65, json={
+            "jsonrpc": "2.0", "id": request_id, "method": "message/send",
+            "params": {"message": {
+                "messageId": request_id, "role": "user",
+                "parts": [{"kind": "text", "text": question}],
+            }},
+        })
+        response.raise_for_status()
+        task = response.json()["result"]
+        if task["status"]["state"] != "completed":
+            raise ToolUnavailable("Research Agent chưa hoàn thành tra cứu.")
+        artifacts = {artifact["name"]: artifact["parts"][0] for artifact in task["artifacts"]}
+        return {"answer": artifacts["answer"]["text"], "sources": artifacts["sources"]["data"]["doc_ids"]}
+    except (httpx.HTTPError, KeyError, TypeError, ValueError, IndexError) as exc:
+        raise ToolUnavailable("Không nhận được kết quả hợp lệ từ Research Agent.") from exc
 
 
 class Tools:
@@ -76,11 +115,22 @@ class Tools:
     def call(self, name, args):
         if name == "run_python":
             return self.sandbox("/run", args)
+        if name == "ask_research_agent" and not self.local_demo:
+            return ask_research(args.get("question"))
         if name == "create_credit_request" and not self.local_demo:
             try:
                 return asyncio.run(submit_credit_request(args))
             except (ExceptionGroup, TimeoutError, httpx.HTTPError, ValueError, KeyError) as exc:
                 raise ToolUnavailable("Không xác nhận được kết quả từ MCP Actions.") from exc
+        if not self.local_demo and name in READ_SERVERS:
+            key = os.getenv("AGENT_LITELLM_KEY")
+            authorization = request_authorization.get()
+            if not key or not authorization:
+                raise ToolUnavailable("Thiếu khóa LiteLLM hoặc danh tính người gọi.")
+            try:
+                return asyncio.run(gateway_call(READ_SERVERS[name], name, args, key, authorization))
+            except (ExceptionGroup, TimeoutError, httpx.HTTPError, ValueError, KeyError, IndexError, AttributeError) as exc:
+                raise ToolUnavailable(f"Không đọc được dữ liệu từ {name}.") from exc
         if not self.local_demo:
             raise ToolUnavailable("Công cụ thật chưa được kết nối")
         if name == "read_crm":
