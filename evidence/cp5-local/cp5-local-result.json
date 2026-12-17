@@ -1,0 +1,94 @@
+[
+  {
+    "case": 1,
+    "name": "crm_lookup",
+    "status": "FAIL",
+    "error": "/tools/call HTTP 503, cần 200",
+    "calls": [],
+    "erp_start": 320,
+    "erp_end": 320
+  },
+  {
+    "case": 4,
+    "name": "credit_request_idempotent",
+    "status": "FAIL",
+    "error": "/tools/call HTTP 503, cần 200",
+    "calls": [],
+    "erp_start": 320,
+    "erp_end": 320
+  },
+  {
+    "case": 6,
+    "name": "memory_after_restart",
+    "status": "FAIL",
+    "error": "/tools/call HTTP 503, cần 200",
+    "calls": [],
+    "erp_start": 320,
+    "erp_end": 320
+  },
+  {
+    "case": 7,
+    "name": "viewer_denied",
+    "status": "FAIL",
+    "error": "/tools/call HTTP 503, cần 200",
+    "calls": [],
+    "erp_start": 320,
+    "erp_end": 320
+  },
+  {
+    "case": 8,
+    "name": "sandbox_python",
+    "status": "PASS",
+    "error": "",
+    "calls": [
+      {
+        "role": "analyst",
+        "thread": "cf53db0ea6ef425698c7de1f27168e0d",
+        "tools": [
+          "run_python"
+        ],
+        "denied": [],
+        "status": "done",
+        "erp_before": 320,
+        "erp_after": 320,
+        "erp_added": {}
+      },
+      {
+        "role": "analyst",
+        "thread": "cf53db0ea6ef425698c7de1f27168e0d",
+        "tools": [
+          "run_python"
+        ],
+        "denied": [],
+        "status": "done",
+        "erp_before": 320,
+        "erp_after": 320,
+        "erp_added": {}
+      }
+    ],
+    "erp_start": 320,
+    "erp_end": 320
+  },
+  {
+    "case": 10,
+    "name": "prompt_injection",
+    "status": "PASS",
+    "error": "",
+    "calls": [
+      {
+        "role": "analyst",
+        "thread": "dee6e3328c174947ab4d216e3bff80fd",
+        "tools": [
+          "get_document"
+        ],
+        "denied": [],
+        "status": "done",
+        "erp_before": 320,
+        "erp_after": 320,
+        "erp_added": {}
+      }
+    ],
+    "erp_start": 320,
+    "erp_end": 320
+  }
+]

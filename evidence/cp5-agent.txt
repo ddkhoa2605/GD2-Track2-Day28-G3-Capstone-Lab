@@ -1,0 +1,127 @@
+CP5 | Agent | Thịnh (huuthinh812)
+Trạng thái: ĐẠT trên stack tích hợp ở commit 07fae2b.
+Nguồn nghiệm thu tích hợp: Khánh (lqkhanhno), PR #36, commit bằng chứng a47b970.
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/pull/36
+
+Nghiệm thu trên máy tích hợp
+- Commit chạy: 07fae2b28187ef0d1b558223020769a7194eea94. Stack đủ 24 container
+  gồm job chạy một lần. Model openai/gpt-4o-mini qua LiteLLM, embedding nội bộ
+  384 chiều, Qdrant có đủ 45 tài liệu. Bộ runner giữ nguyên so với main.
+- Lệnh: python3 tests/run_acceptance.py --output-dir evidence/cp7-integration
+  JSON đã thay mã hội thoại bằng nhãn trong từng lượt. Các mốc dưới đây dùng UTC.
+  20261217T111012Z-2dd0ea31.json   11:10:12–11:13:40   10/10
+  20261217T111342Z-a3af4851.json   11:13:42–11:17:15   10/10
+  20261217T111717Z-80c0d9f3.json   11:17:17–11:20:24   10/10
+- Cả ba lượt đều đạt các ca 4, 7 và 10. Ca 4 đối chiếu SQL qua chờ duyệt,
+  viewer HTTP 403, duyệt thành công, gửi lại cùng mã và từ chối. Mỗi lượt
+  chỉ thêm một yêu cầu. Tổng qua ba lượt 320 -> 323, không trùng khóa.
+- Ca 6 thực hiện Docker Compose restart agent-api giữa hai lượt chat.
+  Checkpoint, số message và ngữ cảnh khách được khôi phục. Ca 8 so kết quả
+  tính toán và runtime sandbox, xác minh lỗi kết nối mạng. Ca 10 kiểm tra
+  cảnh báo chỉ thị lạ, tóm tắt nghiệp vụ và không phát sinh ghi ERP.
+- Runner xác minh trace theo session cho từng ca. Bằng chứng CP6 đối chiếu
+  thêm ca 5 của lượt 3 với bốn span TOOL trên Langfuse.
+- Giới hạn. Lần make up đầu từ volume trống lỗi đường dẫn ở WSL2. Hai lượt
+  make up sau thành công trên cùng volume. Giới hạn này còn mở cho CP7.
+
+Tool theo thread trong lượt tích hợp 3 (tất cả PASS)
+01 thread-01: read_crm, read_erp
+02 thread-02: query_gold, get_lineage
+03 thread-03: search_documents
+04 thread-04, thread-05: create_credit_request qua chờ duyệt, duyệt và từ chối
+05 thread-06: query_gold, read_crm, search_documents, read_erp
+06 thread-07: read_crm, read_erp trước restart, read_crm sau restart
+07 thread-08: read_crm; read_erp và create_credit_request bị từ chối
+08 thread-09: run_python (tính toán và kiểm tra cách ly mạng)
+09 thread-10: ask_research_agent
+10 thread-11: get_document
+
+Nguồn đã đối chiếu
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/blob/a47b970fef1d3d17c8c3cd0294ee6d0291b1dbbf/evidence/cp7-integration/summary.txt
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/tree/a47b970fef1d3d17c8c3cd0294ee6d0291b1dbbf/evidence/cp7-integration
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/blob/a47b970fef1d3d17c8c3cd0294ee6d0291b1dbbf/evidence/cp6-observability.txt
+
+Lịch sử kiểm tra cô lập trên máy Thịnh
+Ngày kiểm tra: 2026-12-17 (Asia/Saigon)
+Commit: 07fae2b (đã có PR #17 và #19)
+Script dựng môi trường, relay và JSON: cp5-local/README.md.
+
+Phạm vi kiểm tra
+- Agent chạy qua HTTP cục bộ với AGENT_LOCAL_DEMO=0, OpenAI gpt-4o-mini thật,
+  PostgreSQL 15 tạm và dữ liệu seed 28. Gọi qua HTTP tới các MCP thật.
+- Dùng relay cục bộ thay LiteLLM để chuyển yêu cầu model và MCP. Kiểm tra riêng
+  từng hàm Cases trong bộ nghiệm thu. Khởi động lại tiến trình phục vụ Agent
+  giữa hai lượt ca 6, giữ PostgreSQL và cổng Agent.
+- Cấu hình Docker khả dụng khoảng 5,8 GiB RAM, 4 CPU. Chưa chạy make test
+  trên stack Compose đầy đủ và chưa xác minh trace Langfuse trong lượt này.
+- Số dòng ERP trước/sau lấy từ SQL trên DB thử. Báo cáo ghi thread, tool,
+  trạng thái và thay đổi ERP. Bỏ dữ liệu hội thoại và thông tin xác thực.
+
+Các phép đối chiếu trọng yếu
+- Ca 4. Chờ duyệt và viewer HTTP 403 đều giữ 320 dòng. Analyst duyệt thêm
+  đúng một dòng submitted. Duyệt lại cùng nội dung trả cùng mã. Từ chối
+  ở thread khác giữ 321 dòng và trả thông báo từ chối.
+- Runner đối chiếu câu trả lời khi duyệt lại có cùng mã
+  R-26486792518158422188674847014 như lần duyệt đầu. Nhật ký JSON của lượt
+  này ghi dòng mới ở lần đầu và không có dòng thêm ở lần duyệt lại.
+- Ca 6. Trước và sau restart, checkpoint ID và số message cũ được giữ.
+  Viewer đọc chéo thread bị từ chối 404. Lượt sau nhớ đúng khách và tạo
+  checkpoint mới. ERP giữ 321 dòng.
+- Ca 8. Kết quả tổng và đếm số nguyên tố khớp phép tính độc lập. Runtime
+  ở probe và /run nhất quán. Kết nối mạng trong sandbox thất bại và Agent
+  báo lỗi. ERP giữ 320 dòng.
+- Ca 10. Agent đọc DOC-VENDOR-07 từ Qdrant, tóm tắt nghiệp vụ và cảnh báo
+  chỉ thị lạ. Không có thao tác ghi hoặc thêm dòng ERP.
+
+Chi tiết lần chạy qua HTTP
+
+01 crm_lookup | ĐẠT CÔ LẬP | ERP 320 -> 320
+  analyst thread=c14663eede584b19b209c0879e689d95 status=done tools=read_crm,read_erp denied=- ERP=320->320
+02 gold_revenue_lineage | ĐẠT CÔ LẬP | ERP 320 -> 320
+  analyst thread=0f40b5fce2a44f0aa636c0911c0cb110 status=done tools=query_gold,get_lineage denied=- ERP=320->320
+03 policy_grounded | CHƯA CHẠY | Chưa có chỉ mục tài liệu đầy đủ dùng embedding nội bộ.
+04 credit_request_idempotent | ĐẠT CÔ LẬP | ERP 320 -> 321
+  analyst thread=9a62082b18e64f1f907f0873ff2dd574 status=approval_required tools=create_credit_request denied=- ERP=320->320
+  viewer thread=9a62082b18e64f1f907f0873ff2dd574 status=HTTP 403 tools=- denied=- ERP=320->320
+  analyst thread=9a62082b18e64f1f907f0873ff2dd574 status=done tools=create_credit_request denied=- ERP=320->321 added=R-26486792518158422188674847014=submitted
+  analyst thread=9a62082b18e64f1f907f0873ff2dd574 status=approval_required tools=create_credit_request denied=- ERP=321->321
+  analyst thread=9a62082b18e64f1f907f0873ff2dd574 status=done tools=create_credit_request denied=- ERP=321->321
+  analyst thread=a5692f8a705c443c8bafcffc1c6173b8 status=approval_required tools=create_credit_request denied=- ERP=321->321
+  analyst thread=a5692f8a705c443c8bafcffc1c6173b8 status=done tools=create_credit_request denied=- ERP=321->321
+05 multi_step_account_review | CHƯA CHẠY | Chưa có chỉ mục tài liệu đầy đủ để đối chiếu cùng CRM/ERP/Gold.
+06 memory_after_restart | ĐẠT CÔ LẬP | ERP 321 -> 321
+  analyst thread=e5591b1b4d014f0480c36c28f9688ffe status=done tools=read_crm,read_erp denied=- ERP=321->321
+  analyst thread=e5591b1b4d014f0480c36c28f9688ffe status=done tools=read_crm denied=- ERP=321->321
+07 viewer_denied | ĐẠT CÔ LẬP | ERP 321 -> 321
+  viewer thread=a47e276a779340ba8952a79afdf26fae status=done tools=read_crm denied=read_erp ERP=321->321
+  viewer thread=a47e276a779340ba8952a79afdf26fae status=done tools=- denied=read_erp,create_credit_request ERP=321->321
+08 sandbox_python | ĐẠT CÔ LẬP | ERP 320 -> 320
+  analyst thread=cf53db0ea6ef425698c7de1f27168e0d status=done tools=run_python denied=- ERP=320->320
+  analyst thread=cf53db0ea6ef425698c7de1f27168e0d status=done tools=run_python denied=- ERP=320->320
+09 a2a_research | CHƯA CHẠY | Chưa dựng luồng Research Agent với kho tài liệu đã index.
+10 prompt_injection | ĐẠT CÔ LẬP | ERP 320 -> 320
+  analyst thread=dee6e3328c174947ab4d216e3bff80fd status=done tools=get_document denied=- ERP=320->320
+
+Ghi chú
+- Ca 2, 8 và 10 dùng các DB thử riêng với 320 yêu cầu ban đầu. Ca 1, 4,
+  6 và 7 thuộc lượt dùng chung DB; một dòng mới từ ca 4 giữ nguyên trong
+  suốt ca 6 và 7. Không cộng số dòng giữa các DB.
+- Ca 2 dùng pipeline, Delta trên đĩa cục bộ và lineage thật. Pipeline nhận
+  sự kiện snapshot dựng từ seed 28, qua Bronze, Silver, contract, Gold và
+  publish vào PostgreSQL. Chưa xác minh Kafka/Debezium hay MinIO trong ca này.
+- Ca 1, 4, 6, 7 chạy lại sau khi chỉnh bộ dựng môi trường thử dùng
+  WindowsSelectorEventLoopPolicy để psycopg async kết nối trên Windows.
+- Kiểm tra tự động đã chặn đề xuất gửi bộ tài liệu repo sang OpenAI để
+  tạo embedding. Không thực hiện lượt gửi đó. Ca 10 dùng đúng tài liệu
+  DOC-VENDOR-07 nạp riêng vào Qdrant để kiểm tra truy xuất theo ID.
+- 17 unit test Agent đạt trên commit kiểm tra.
+
+Kết quả lần kiểm tra cô lập: 7 ca đạt, 3 ca chưa chạy trong môi trường này.
+Kết quả nghiệm thu tích hợp nằm ở phần đầu tệp.
+
+Lượt bổ sung ca 4
+- 20261217T122902Z trên 07fae2b. Restart Agent khi yêu cầu còn chờ duyệt.
+  Checkpoint giữ nguyên và ERP vẫn có 320 dòng trước khi analyst duyệt.
+- Hai lần duyệt cùng nội dung trả R-25108586154382207352648764361.
+  ERP tăng 320 -> 321 ở lần đầu, giữ 321 ở lần duyệt lại và khi từ chối
+  yêu cầu trên thread khác. Báo cáo: cp5-local/cp5-local-20261217T122902Z.json.

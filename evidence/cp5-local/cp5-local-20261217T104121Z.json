@@ -1,0 +1,25 @@
+[
+  {
+    "case": 2,
+    "name": "gold_revenue_lineage",
+    "status": "PASS",
+    "error": "",
+    "calls": [
+      {
+        "role": "analyst",
+        "thread": "0f40b5fce2a44f0aa636c0911c0cb110",
+        "tools": [
+          "query_gold",
+          "get_lineage"
+        ],
+        "denied": [],
+        "status": "done",
+        "erp_before": 320,
+        "erp_after": 320,
+        "erp_added": {}
+      }
+    ],
+    "erp_start": 320,
+    "erp_end": 320
+  }
+]

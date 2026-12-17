@@ -1,0 +1,191 @@
+[
+  {
+    "case": 1,
+    "name": "crm_lookup",
+    "status": "PASS",
+    "error": "",
+    "calls": [
+      {
+        "role": "analyst",
+        "thread": "c14663eede584b19b209c0879e689d95",
+        "tools": [
+          "read_crm",
+          "read_erp"
+        ],
+        "denied": [],
+        "status": "done",
+        "erp_before": 320,
+        "erp_after": 320,
+        "erp_added": {}
+      }
+    ],
+    "erp_start": 320,
+    "erp_end": 320
+  },
+  {
+    "case": 4,
+    "name": "credit_request_idempotent",
+    "status": "PASS",
+    "error": "",
+    "calls": [
+      {
+        "role": "analyst",
+        "thread": "9a62082b18e64f1f907f0873ff2dd574",
+        "tools": [
+          "create_credit_request"
+        ],
+        "denied": [],
+        "status": "approval_required",
+        "erp_before": 320,
+        "erp_after": 320,
+        "erp_added": {}
+      },
+      {
+        "role": "viewer",
+        "thread": "9a62082b18e64f1f907f0873ff2dd574",
+        "tools": [],
+        "denied": [],
+        "status": "HTTP 403",
+        "erp_before": 320,
+        "erp_after": 320,
+        "erp_added": {}
+      },
+      {
+        "role": "analyst",
+        "thread": "9a62082b18e64f1f907f0873ff2dd574",
+        "tools": [
+          "create_credit_request"
+        ],
+        "denied": [],
+        "status": "done",
+        "erp_before": 320,
+        "erp_after": 321,
+        "erp_added": {
+          "R-26486792518158422188674847014": "submitted"
+        }
+      },
+      {
+        "role": "analyst",
+        "thread": "9a62082b18e64f1f907f0873ff2dd574",
+        "tools": [
+          "create_credit_request"
+        ],
+        "denied": [],
+        "status": "approval_required",
+        "erp_before": 321,
+        "erp_after": 321,
+        "erp_added": {}
+      },
+      {
+        "role": "analyst",
+        "thread": "9a62082b18e64f1f907f0873ff2dd574",
+        "tools": [
+          "create_credit_request"
+        ],
+        "denied": [],
+        "status": "done",
+        "erp_before": 321,
+        "erp_after": 321,
+        "erp_added": {}
+      },
+      {
+        "role": "analyst",
+        "thread": "a5692f8a705c443c8bafcffc1c6173b8",
+        "tools": [
+          "create_credit_request"
+        ],
+        "denied": [],
+        "status": "approval_required",
+        "erp_before": 321,
+        "erp_after": 321,
+        "erp_added": {}
+      },
+      {
+        "role": "analyst",
+        "thread": "a5692f8a705c443c8bafcffc1c6173b8",
+        "tools": [
+          "create_credit_request"
+        ],
+        "denied": [],
+        "status": "done",
+        "erp_before": 321,
+        "erp_after": 321,
+        "erp_added": {}
+      }
+    ],
+    "erp_start": 320,
+    "erp_end": 321
+  },
+  {
+    "case": 6,
+    "name": "memory_after_restart",
+    "status": "PASS",
+    "error": "",
+    "calls": [
+      {
+        "role": "analyst",
+        "thread": "e5591b1b4d014f0480c36c28f9688ffe",
+        "tools": [
+          "read_crm",
+          "read_erp"
+        ],
+        "denied": [],
+        "status": "done",
+        "erp_before": 321,
+        "erp_after": 321,
+        "erp_added": {}
+      },
+      {
+        "role": "analyst",
+        "thread": "e5591b1b4d014f0480c36c28f9688ffe",
+        "tools": [
+          "read_crm"
+        ],
+        "denied": [],
+        "status": "done",
+        "erp_before": 321,
+        "erp_after": 321,
+        "erp_added": {}
+      }
+    ],
+    "erp_start": 321,
+    "erp_end": 321
+  },
+  {
+    "case": 7,
+    "name": "viewer_denied",
+    "status": "PASS",
+    "error": "",
+    "calls": [
+      {
+        "role": "viewer",
+        "thread": "a47e276a779340ba8952a79afdf26fae",
+        "tools": [
+          "read_crm"
+        ],
+        "denied": [
+          "read_erp"
+        ],
+        "status": "done",
+        "erp_before": 321,
+        "erp_after": 321,
+        "erp_added": {}
+      },
+      {
+        "role": "viewer",
+        "thread": "a47e276a779340ba8952a79afdf26fae",
+        "tools": [],
+        "denied": [
+          "read_erp",
+          "create_credit_request"
+        ],
+        "status": "done",
+        "erp_before": 321,
+        "erp_after": 321,
+        "erp_added": {}
+      }
+    ],
+    "erp_start": 321,
+    "erp_end": 321
+  }
+]
