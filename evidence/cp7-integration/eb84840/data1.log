@@ -1,0 +1,43 @@
+Start UTC 2026-12-17T15:06:19+00:00
+Git HEAD eb84840db11537d13714ed8e78a2105dcf1f27ea
+$ bash /mnt/d/G3/compare-data.sh
+agent-api running healthy 0
+airflow running healthy 0
+airflow-scheduler running healthy 0
+clickhouse running healthy 0
+connect running healthy 0
+data-init exited  0
+grafana running healthy 0
+kafka running healthy 0
+langfuse-web running healthy 0
+langfuse-worker running healthy 0
+litellm running healthy 0
+mcp-actions running healthy 0
+mcp-data running healthy 0
+mcp-knowledge running healthy 0
+minio running healthy 0
+pipeline running healthy 0
+postgres running healthy 0
+prometheus running healthy 0
+qdrant running  0
+redis running healthy 0
+register-cdc exited  0
+research-agent running healthy 0
+sandbox-runner running healthy 0
+vllm-embedding running healthy 0
+BEGIN
+      relation       | rows | ids  |              digest
+---------------------+------+------+----------------------------------
+ crm.accounts        |  200 |  200 | af0ecb251799757fbd8efe1b0ab5dea0
+ erp.orders          | 2400 | 2400 | 1ef8d812380c8d18a1d8c4019ab079d4
+ erp.credit_requests |  320 |  320 | eafe8fc410e94d8bcb88bd6ec4d89056
+(3 rows)
+
+ duplicated_request_keys
+-------------------------
+                       0
+(1 row)
+
+COMMIT
+Qdrant docs points 45
+Exit 0 at 2026-12-17T15:06:21+00:00

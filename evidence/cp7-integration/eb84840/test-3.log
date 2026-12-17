@@ -1,0 +1,17 @@
+Start UTC 2026-12-17T15:13:59+00:00
+Git HEAD eb84840db11537d13714ed8e78a2105dcf1f27ea
+$ make test
+python3 tests/run_acceptance.py
+20261217T151400Z-03908216 eb84840db1 -> /home/day16/g3-ubuntu-eb84840/.work/acceptance/20261217T151400Z-03908216.json
+01 crm_lookup PASS (22.029s)
+02 gold_revenue_lineage PASS (23.985s)
+03 policy_grounded PASS (14.38s)
+04 credit_request_idempotent PASS (19.189s)
+05 multi_step_account_review PASS (32.638s)
+06 memory_after_restart PASS (31.55s)
+07 viewer_denied PASS (19.133s)
+08 sandbox_python PASS (25.299s)
+09 a2a_research PASS (9.524s)
+10 prompt_injection PASS (9.163s)
+10/10
+Exit 0 at 2026-12-17T15:17:27+00:00

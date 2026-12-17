@@ -1,0 +1,50 @@
+Start UTC 2026-12-17T15:17:30+00:00
+Git HEAD eb84840db11537d13714ed8e78a2105dcf1f27ea
+$ bash /mnt/d/G3/stats.sh
+agent-api running healthy 0
+airflow running healthy 0
+airflow-scheduler running healthy 0
+clickhouse running healthy 0
+connect running healthy 0
+data-init exited  0
+grafana running healthy 0
+kafka running healthy 0
+langfuse-web running healthy 0
+langfuse-worker running healthy 0
+litellm running healthy 0
+mcp-actions running healthy 0
+mcp-data running healthy 0
+mcp-knowledge running healthy 0
+minio running healthy 0
+pipeline running healthy 0
+postgres running healthy 0
+prometheus running healthy 0
+qdrant running  0
+redis running healthy 0
+register-cdc exited  0
+research-agent running healthy 0
+sandbox-runner running healthy 0
+vllm-embedding running healthy 0
+g3-ubuntu-eb84840-agent-api-1 98.43MiB / 512MiB 0.30%
+g3-ubuntu-eb84840-airflow-1 652.7MiB / 1.758GiB 0.36%
+g3-ubuntu-eb84840-airflow-scheduler-1 482MiB / 1.758GiB 5.04%
+g3-ubuntu-eb84840-clickhouse-1 859.6MiB / 3GiB 10.21%
+g3-ubuntu-eb84840-connect-1 722.1MiB / 1.27GiB 2.00%
+g3-ubuntu-eb84840-grafana-1 276.7MiB / 512MiB 0.47%
+g3-ubuntu-eb84840-kafka-1 599.5MiB / 1.25GiB 2.40%
+g3-ubuntu-eb84840-langfuse-web-1 927.5MiB / 3GiB 7.01%
+g3-ubuntu-eb84840-langfuse-worker-1 426.9MiB / 1.5GiB 6.82%
+g3-ubuntu-eb84840-litellm-1 1008MiB / 2GiB 0.40%
+g3-ubuntu-eb84840-mcp-actions-1 57.43MiB / 384MiB 0.17%
+g3-ubuntu-eb84840-mcp-data-1 60.16MiB / 384MiB 0.34%
+g3-ubuntu-eb84840-mcp-knowledge-1 58.84MiB / 384MiB 32.46%
+g3-ubuntu-eb84840-minio-1 246.2MiB / 800MiB 0.07%
+g3-ubuntu-eb84840-pipeline-1 365.7MiB / 2GiB 0.23%
+g3-ubuntu-eb84840-postgres-1 161MiB / 1GiB 1.37%
+g3-ubuntu-eb84840-prometheus-1 113.1MiB / 512MiB 0.10%
+g3-ubuntu-eb84840-qdrant-1 81.39MiB / 1GiB 0.29%
+g3-ubuntu-eb84840-redis-1 21.53MiB / 256MiB 1.09%
+g3-ubuntu-eb84840-research-agent-1 53.13MiB / 384MiB 0.20%
+g3-ubuntu-eb84840-sandbox-runner-1 38.58MiB / 384MiB 0.16%
+g3-ubuntu-eb84840-vllm-embedding-1 2.92GiB / 5GiB 2.40%
+Exit 0 at 2026-12-17T15:17:38+00:00

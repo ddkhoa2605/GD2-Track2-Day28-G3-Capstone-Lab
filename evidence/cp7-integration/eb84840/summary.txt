@@ -1,0 +1,35 @@
+CP7 · Kiểm tra trên máy tích hợp G3 của Khánh · 17/12/2026 · UTC
+Commit eb84840db11537d13714ed8e78a2105dcf1f27ea từ main, gồm cả #33 và #37.
+Windows 11 Pro, Intel Core i5-1035G1, 16 GiB RAM. Ubuntu 26.04.1 LTS trong WSL2.
+Docker 29.9.3 nhận 8 CPU và 13 073 281 024 byte RAM (12,18 GiB). Compose 5.7.1.
+Chat qua LiteLLM với openai/gpt-4o-mini. Embedding paraphrase-multilingual-MiniLM-L12-v2 trên CPU, 384 chiều.
+Project g3-ubuntu-eb84840, COMPOSE_PARALLEL_LIMIT=1. Thư mục /home/day16/g3-ubuntu-eb84840 trên ext4.
+
+Cách chạy
+git clone https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git g3-ubuntu-eb84840
+cd g3-ubuntu-eb84840
+source "$HOME/.venvs/g3-integration/bin/activate"
+export COMPOSE_PROJECT_NAME=g3-ubuntu-eb84840
+export COMPOSE_PARALLEL_LIMIT=1
+Dùng .llm.env cục bộ, quyền 600, ngoài Git. Đã kiểm tra Git bỏ qua cả hai tệp môi trường.
+make models · 1 giây · exit 0
+Trọng số đã tải ở clone đầu tiên được chép vào models/ trước khi gọi make models. Xem initial-models.log, cache.log và models.log.
+Lần thử trước trên project g3-final-eb84840 dừng ở bước tạo network vì Docker hết dải địa chỉ. Chưa có container. Giải phóng 7 mạng Docker trống thuộc các project thử G3 rồi clone mới với tên g3-ubuntu-eb84840. Không xóa volume. Xem initial-up.log và initial-network.log.
+before.log ghi nhận 0 container, 0 volume, chưa có .env, cây làm việc sạch. Giữ cache image và bộ nhớ đệm build của Docker.
+make up · 14:58:21–15:06:19 UTC · 478 giây · exit 0 ngay lần đầu
+make verify · 15:06:21–15:06:51 UTC · 30 giây · 58 PASS, 0 FAIL · exit 0
+make test liên tiếp ba lần, cùng commit, mỗi lệnh kèm log và bản JSON
+Lượt 1 · 20261217T150651Z-de0d8374 · 15:06:51–15:09:55 UTC · 184 giây · 10/10 · ca 4, 7, 10 PASS · exit 0
+Lượt 2 · 20261217T150956Z-6d25d058 · 15:09:55–15:13:59 UTC · 244 giây · 10/10 · ca 4, 7, 10 PASS · exit 0
+Lượt 3 · 20261217T151400Z-03908216 · 15:13:59–15:17:27 UTC · 208 giây · 10/10 · ca 4, 7, 10 PASS · exit 0
+
+Kết quả bổ sung
+- Đủ 24 container, gồm 2 tác vụ khởi tạo thoát mã 0. Có 200 khách, 2.400 đơn, 45 điểm Qdrant. Yêu cầu tín dụng tăng từ 320 lên 323 sau ba lượt. Không trùng khóa, 0 dòng chênh giữa nguồn và serving tại thời điểm đối chiếu.
+- Prometheus 10/10 UP, 8/8 quy tắc hoạt động. Grafana 16/16 panel có dữ liệu. Trace ca 5 của 20261217T151400Z-03908216 có đúng session và công cụ ['query_gold', 'search_documents', 'read_crm', 'read_erp'].
+- #33 trả 200 cho analyst. Viewer nhận cùng lỗi 403 khi tài liệu bị hạn chế hoặc không tồn tại.
+- #37 lọc 24 mẫu chưa có mốc công bố và tính đúng tuổi Gold ở 92 mẫu đã có mốc.
+- LiteLLM ghi 0.0141174000 USD cho nhóm llm của project tại lúc đo. Chưa đối soát với hóa đơn.
+- Đối chiếu cây tests/ trước và sau. Log đã ẩn thông tin xác thực và số liệu khách. Mỗi JSON thay mã hội thoại bằng nhãn riêng trong tệp.
+
+Giới hạn
+Dùng lại cache Docker và môi trường Python. Chưa thử máy không có image, biến thể ẩn hay tải dài hạn. Không lặp lại thử nghiệm dừng pipeline trong lượt này.

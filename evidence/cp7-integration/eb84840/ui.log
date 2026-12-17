@@ -1,0 +1,12 @@
+Start UTC 2026-12-17T15:18:52+00:00
+Git HEAD eb84840db11537d13714ed8e78a2105dcf1f27ea
+$ bash /mnt/d/G3/ef-shot.sh langfuse grafana
+2026-12-17T15:18:53+00:00 langfuse
+Verified matching session 20261217T151400Z-03908216 case 5 TOOL ['query_gold', 'search_documents', 'read_crm', 'read_erp'] no recorded input/output
+Local Langfuse test login status 200
+Langfuse trace and tool visible
+Captured langfuse 156060 bytes
+2026-12-17T15:19:19+00:00 grafana
+Grafana canvas count 16
+Captured grafana 184896 bytes
+Exit 0 at 2026-12-17T15:19:30+00:00
