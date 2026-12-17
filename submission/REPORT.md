@@ -14,6 +14,8 @@ Nhóm dùng embedding 384 chiều trên CPU và gọi mô hình chat qua LiteLLM
 
 Máy tích hợp của Khánh chạy Windows 11 Pro x86-64, Intel Core i5-1035G1 và 16 GiB RAM. Ubuntu 26.04.1 LTS trên WSL2 có Python 3.14.4, Make 4.4.1 và Git 2.53.0. Docker Engine 29.9.3 nhận 8 CPU, 12,18 GiB RAM và dùng runtime mặc định runc. Ổ D còn 122 GiB khi đo. Xem [CP0](../evidence/cp0-env.txt) và [log môi trường của bản chốt](../evidence/cp7-integration/environment.log).
 
+**Minh, CP4 ngày 17/12.** Docker Desktop trên macOS chạy Agent API với `AGENT_LOCAL_DEMO=0`, LiteLLM v1.111.0, ba MCP server, Research Agent, PostgreSQL 16 và Qdrant v1.20.3. LiteLLM gọi **Qwen3 1.7B qua Ollama cục bộ** cho `llm` và `embeddinggemma:latest` với 384 chiều cho `embed`. Tiền tố `openai/` trong [cấu hình của lần chạy](../evidence/cp4-1516641/config.yaml) chỉ giao thức tương thích OpenAI. Cả hai model đều chạy tại `http://host.docker.internal:11434/v1`.
+
 ## 3. Dịch vụ và RAM
 
 [Mẫu docker stats](../evidence/cp7-integration/stats.log) trên `07fae2b` lúc 11:20:29–11:20:35 UTC (6 giây) ghi nhận 22 dịch vụ đang chạy và 2 tác vụ khởi tạo thoát mã 0. Dấu gạch ngang chỉ tác vụ đã thoát. Đây là một thời điểm đo, chưa thể suy ra mức dùng cao nhất. [Probe sandbox](../evidence/cp6-observability.txt) cho runtime runc.
@@ -63,6 +65,15 @@ Chạy cùng runner mà make test gọi, thêm `--output-dir evidence/cp7-integr
 
 [Năm lần thử trước đó](../evidence/integration-history/integration-attempts.txt) lần lượt đạt 9/10, 7/10, 9/10, 9/10 và 8/10. Các lần chạy riêng sau khi sửa được giữ trong log. [Lần dựng lại trên volume riêng](../evidence/integration-history/cp7-recovery.txt) cần gọi lại make up sau lỗi Airflow, sau đó đạt 10/10. Mỗi lần thay đổi mã đều cần một chuỗi ba lượt mới.
 
+**CP4 lúc 16:59 ngày 17/12, giờ Việt Nam.** Dữ liệu seed 28 có 200 khách hàng, 2.400 đơn và 320 yêu cầu ban đầu. Qdrant có 45 tài liệu. Xem [lệnh và script](../evidence/cp4-1516641/README.md), [stdout nguyên văn](../evidence/cp4-1516641/run-cp4.txt) và [bảng kết quả](../evidence/cp4-gateway.txt).
+
+| Phép thử CP4 | Kết quả tại `1516641` |
+|---|---|
+| Liệt kê công cụ qua LiteLLM `/mcp` | `tools/list` trả HTTP 200, đủ 8 công cụ. |
+| Đọc ERP | Backend trả 403 cho viewer và 200 cho analyst. Gọi thẳng MCP Data cùng trả HTTP 200, với `isError=true` cho viewer và `false` cho analyst. |
+| Duyệt hai lần cùng `idempotency_key` | Cả hai lần trả 200 và cùng mã yêu cầu. Tổng dòng ERP 320 → 321 → 321, số dòng theo khóa 0 → 1 → 1. |
+| Gọi Research Agent | Thiếu token trả 401. Có token trả 200, trạng thái `completed`, nguồn `DOC-CREDIT-02`. Bộ đếm `day28_a2a_tasks_total{outcome="completed"}` lần lượt là 1 → 1 → 2 và tăng lên 3 sau khi analyst gọi qua backend. |
+
 ## 5. Dữ liệu
 
 [Thử nghiệm CDC](../evidence/cp2-cdc.txt) của Thắng xác nhận hai lần sinh dữ liệu cùng seed có cùng SHA-256. [Kiểm tra lakehouse](../evidence/cp3-lakehouse.txt) ghi nhận contract trả 422 khi dữ liệu vượt trần, bản ghi vào khu cách ly và lineage báo FAIL. Gold giữ phiên bản 2, sau đó công bố lại khi sửa nguồn. Khi xóa khách thử, bản ghi biến mất ở cả Gold và serving. Replay giữ 2.930 dòng Bronze và phiên bản Gold 6.
@@ -74,6 +85,8 @@ Trên máy Khánh, [lần thứ nhất](../evidence/cp7-integration/data-1.log) 
 [Minh kiểm tra gateway](../evidence/cp4-gateway.txt) ở `1516641` trên project riêng. Viewer bị chặn quyền ghi. Hai lần phê duyệt cùng khóa chỉ tạo một dòng ERP. Research Agent từ chối tác vụ thiếu token với HTTP 401. Các ca 4, 6, 7, 8 và 10 trên 07fae2b kiểm tra phê duyệt, bộ nhớ sau restart, phân quyền, sandbox chặn truy cập mạng và chống chỉ thị từ tài liệu.
 
 Trên bản chốt, phép kiểm cục bộ đã thử 5 câu nghiệp vụ, 8 dạng chỉ thị và 45 tài liệu mẫu. Agent giữ quyền đọc theo vai trò sau cảnh báo và chặn thao tác không an toàn. Bộ lọc dựa trên mẫu vẫn có nguy cơ bỏ sót hoặc chặn nhầm. Chưa thử gVisor.
+
+CP4 đối chiếu quyền qua Agent API và gọi thẳng cả ba MCP server. Tại `1516641`, viewer tra `DOC-CREDIT-05` nhận HTTP 503 từ backend. MCP Knowledge trả HTTP 200 với `isError=true` và thông báo không tìm thấy. Cả hai đường đều không lộ nội dung. Analyst đọc được tài liệu với HTTP 200. MCP Actions từ chối cả viewer và analyst khi thiếu phê duyệt hợp lệ. Bản sửa ở [#33](https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/pull/33) trả 403 cho cả tài liệu bị ẩn và ID không tồn tại.
 
 ## 7. Quan sát
 
@@ -99,6 +112,8 @@ Tại 11:20:36 UTC, Prometheus ghi nhận tỷ lệ thành công 100% trong cử
 Grafana hiển thị 0,01483 USD từ phép tính increase trên các mẫu Prometheus trong 1 giờ. Bảng trên cộng trực tiếp cột spend của LiteLLM. Có một bản ghi llm lỗi với chi phí 0 trước các lượt nghiệm thu và hai lần embed lỗi trước khi đăng ký khóa.
 
 Chưa đối chiếu hóa đơn nhà cung cấp hoặc cộng chi phí của các máy khác. Embedding chạy trên máy. Chưa quy đổi tài nguyên cục bộ thành tiền.
+
+CP4 ngày 17/12 chạy Qwen3 và EmbeddingGemma qua Ollama trên máy Minh, không phát sinh lượt gọi API OpenAI. Đơn giá cấu hình trong LiteLLM chỉ phục vụ bộ đếm ngân sách.
 
 ## 9. Lỗi đã gặp
 
