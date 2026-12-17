@@ -1,0 +1,103 @@
+[
+  {
+    "case": 4,
+    "name": "credit_request_idempotent",
+    "status": "PASS",
+    "error": "",
+    "calls": [
+      {
+        "role": "analyst",
+        "thread": "b8e2fdde49bb4e8f8de0e4f02e3d8c9b",
+        "tools": [
+          "create_credit_request"
+        ],
+        "denied": [],
+        "status": "approval_required",
+        "erp_before": 320,
+        "erp_after": 320,
+        "erp_added": {}
+      },
+      {
+        "role": "viewer",
+        "thread": "b8e2fdde49bb4e8f8de0e4f02e3d8c9b",
+        "tools": [],
+        "denied": [],
+        "status": "HTTP 403",
+        "erp_before": 320,
+        "erp_after": 320,
+        "erp_added": {}
+      },
+      {
+        "role": "analyst",
+        "thread": "b8e2fdde49bb4e8f8de0e4f02e3d8c9b",
+        "tools": [
+          "create_credit_request"
+        ],
+        "denied": [],
+        "status": "done",
+        "erp_before": 320,
+        "erp_after": 321,
+        "erp_added": {
+          "R-25108586154382207352648764361": "submitted"
+        },
+        "checkpoint_preserved_before_approval": true,
+        "request_ids": [
+          "R-25108586154382207352648764361"
+        ]
+      },
+      {
+        "role": "analyst",
+        "thread": "b8e2fdde49bb4e8f8de0e4f02e3d8c9b",
+        "tools": [
+          "create_credit_request"
+        ],
+        "denied": [],
+        "status": "approval_required",
+        "erp_before": 321,
+        "erp_after": 321,
+        "erp_added": {}
+      },
+      {
+        "role": "analyst",
+        "thread": "b8e2fdde49bb4e8f8de0e4f02e3d8c9b",
+        "tools": [
+          "create_credit_request"
+        ],
+        "denied": [],
+        "status": "done",
+        "erp_before": 321,
+        "erp_after": 321,
+        "erp_added": {},
+        "request_ids": [
+          "R-25108586154382207352648764361"
+        ]
+      },
+      {
+        "role": "analyst",
+        "thread": "ed011623bfa94fd399ef7f1e47cce9ce",
+        "tools": [
+          "create_credit_request"
+        ],
+        "denied": [],
+        "status": "approval_required",
+        "erp_before": 321,
+        "erp_after": 321,
+        "erp_added": {}
+      },
+      {
+        "role": "analyst",
+        "thread": "ed011623bfa94fd399ef7f1e47cce9ce",
+        "tools": [
+          "create_credit_request"
+        ],
+        "denied": [],
+        "status": "done",
+        "erp_before": 321,
+        "erp_after": 321,
+        "erp_added": {}
+      }
+    ],
+    "erp_start": 320,
+    "erp_end": 321
+  }
+]
