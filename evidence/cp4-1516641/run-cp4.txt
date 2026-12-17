@@ -1,0 +1,105 @@
+CP4 | Gateway, phân quyền và Research Agent | Minh (vminh21)
+Bắt đầu 2026-12-17T16:59:02+07:00
+Commit 15166417afa5d4a3ed503431614e75018bb36697
+Docker Compose riêng, AGENT_LOCAL_DEMO=0. Agent API, LiteLLM v1.111.0, ba MCP, Research Agent, PostgreSQL 16 và Qdrant v1.20.3.
+Ollama cục bộ qua LiteLLM: llm = qwen3:1.7b, embed = embeddinggemma:latest (384 chiều).
+Dữ liệu của nhóm: generator.load --seed 28, data/sql, documents.json qua Bronze, Silver, contract và embed.
+Phạm vi CP4. Không chạy CDC, Gold, Airflow hay Langfuse. Không dùng phản hồi mô phỏng.
+HTTP qua 127.0.0.1. Log không chứa mật khẩu, JWT, chữ ký duyệt hoặc khóa truy cập.
+
+SQL | crm.accounts, erp.orders, erp.credit_requests = 200|2400|320
+GET :28107/collections/docs  HTTP 200  points=45  dim=384
+POST :28101/auth/login  viewer   HTTP 200
+POST :28101/auth/login  analyst  HTTP 200
+
+1. Công cụ qua LiteLLM
+POST :28108/mcp  |  virtual key agent-api và JWT analyst
+  initialize                   HTTP 200
+  notifications/initialized    HTTP 202
+  tools/list                   HTTP 200
+tools/list: 8 công cụ
+  mcp_actions-create_credit_request
+  mcp_data-describe_dataset
+  mcp_data-get_lineage
+  mcp_data-query_gold
+  mcp_data-read_crm
+  mcp_data-read_erp
+  mcp_knowledge-get_document
+  mcp_knowledge-search_documents
+
+  SQL | Trước thử quyền                total=320  by_key=0
+
+2. Kiểm tra quyền tại Agent API và trực tiếp tại từng MCP
+POST :28101/tools/call (backend) | POST /mcp tools/call (trực tiếp)
+MCP Data :28112  |  Knowledge :28113  |  Actions :28114
+HTTP 200 với isError=true là lỗi ở mức công cụ. POST /tools/call không cho phép ghi trực tiếp.
+Đầu vào: account_id=C-1001, limit=1. search_documents: category=credit, top_k=20.
+DOC-CREDIT-05 yêu cầu min_role=analyst. Kiểm tra quyền bằng kết quả search và get_document.
+Tool                     Vai trò   Backend   MCP    isError   Kết quả
+read_crm                 viewer    200       200    false     C-1001
+read_crm                 analyst   200       200    false     C-1001
+read_erp                 viewer    403       200    true      Forbidden: vai trò không có quyền dùng công cụ
+read_erp                 analyst   200       200    false     O-11638
+search_documents         viewer    200       200    false     5 tài liệu, không có DOC-CREDIT-05
+search_documents         analyst   200       200    false     8 tài liệu, có DOC-CREDIT-05
+get_document             viewer    503       200    true      Không tìm thấy tài liệu
+get_document             analyst   200       200    false     DOC-CREDIT-05
+create_credit_request    viewer    403       200    true      Forbidden: vai trò không có quyền dùng công cụ
+create_credit_request    analyst   403       200    true      Forbidden: thiếu phê duyệt hợp lệ cho yêu cầu này
+Cột Backend và MCP là mã HTTP. Hai đường đọc được phép đã trả dữ liệu khớp nhau.
+Backend chuyển lỗi không tìm thấy tài liệu từ MCP thành lỗi dịch vụ khi viewer tra ID bị giới hạn.
+
+3. Tạo yêu cầu hai lần với cùng idempotency_key
+Agent API → LiteLLM /mcp → MCP Actions → PostgreSQL, kiểm tra SQL sau từng bước.
+thread_id = cp4-0e141dd11cda460bbea7897ab57ff0c9
+idempotency_key = 8d6736788c7adac1eae0761edab0f3581dd80ce3ada26f29e95912b4993a4609
+SELECT count(*) AS total, count(*) FILTER (WHERE idempotency_key = :key) AS by_key FROM erp.credit_requests;
+Hai lượt dùng cùng thread, nội dung và người duyệt. Khóa tính bằng agent/api/approval.py và đối chiếu với ERP.
+Nội dung: Tạo yêu cầu nâng hạn mức 2000000 VND cho C-1001, lý do Bổ sung thiết bị văn phòng CP4
+  SQL | Sau các lệnh bị từ chối        total=320  by_key=0
+  GET :28114/metrics  HTTP 200  Chưa có mẫu create_credit_request cho analyst với outcome=ok
+Lượt 1
+  POST /chat (analyst)  HTTP 200  approval_required
+  SQL | Đang chờ duyệt                 total=320  by_key=0
+  POST /chat/resume (viewer)    HTTP 403
+  SQL | Viewer duyệt bị từ chối        total=320  by_key=0
+  POST /chat/resume (analyst)   HTTP 200  done  Yêu cầu R-49186665665544467464382411895 · submitted.
+  SQL | Sau khi analyst duyệt          total=321  by_key=1  R-49186665665544467464382411895  submitted
+  updated_at = 2026-12-17T09:59:05.78833+00:00
+  GET :28114/metrics  HTTP 200  day28_mcp_calls_total{outcome="ok",role="analyst",tool="create_credit_request"} 1.0
+  POST :28108/mcp, mã HTTP theo thứ tự từ access log LiteLLM: 200, 202, 200, 200
+Lượt 2
+  POST /chat (analyst)  HTTP 200  approval_required
+  SQL | Đang chờ duyệt                 total=321  by_key=1  R-49186665665544467464382411895  submitted
+  POST /chat/resume (analyst)   HTTP 200  done  Yêu cầu R-49186665665544467464382411895 · submitted.
+  SQL | Sau khi analyst duyệt          total=321  by_key=1  R-49186665665544467464382411895  submitted
+  updated_at = 2026-12-17T09:59:05.78833+00:00
+  GET :28114/metrics  HTTP 200  day28_mcp_calls_total{outcome="ok",role="analyst",tool="create_credit_request"} 2.0
+  POST :28108/mcp, mã HTTP theo thứ tự từ access log LiteLLM: 200, 202, 200, 200
+Hai lần create_credit_request thành công. Một dòng mới, cùng request_id, trạng thái và updated_at.
+
+4. A2A | Research Agent | 127.0.0.1:28111
+GET /.well-known/agent-card.json (công khai) HTTP 200 Research Agent policy-research
+Trước         GET /metrics HTTP 200
+  day28_a2a_tasks_total{outcome="completed"} 1.0
+Câu hỏi: Trần hạn mức tín dụng theo phân khúc SME, mid và enterprise là bao nhiêu? Trả lời một câu và trích mã tài liệu nguồn dạng [DOC-...].
+POST / message/send (thiếu token) HTTP 401 Unauthorized
+Thiếu token   GET /metrics HTTP 200
+  day28_a2a_tasks_total{outcome="completed"} 1.0
+POST / message/send (có token) HTTP 200 state=completed task_id=2f642218-5431-4429-87e7-f027fc1b25ae
+Có token      GET /metrics HTTP 200
+  day28_a2a_tasks_total{outcome="completed"} 2.0
+answer: Trần hạn mức tín dụng theo phân khúc SME là 400 triệu VND, mid là 2 tỷ VND và enterprise là 10 tỷ VND. [DOC-CREDIT-02]
+sources: DOC-CREDIT-02
+  SQL | Sau A2A                        total=321  by_key=1  R-49186665665544467464382411895  submitted
+
+Đối chiếu qua backend POST /tools/call với ask_research_agent
+  viewer   HTTP 403 Vai trò hoặc đường gọi không được phép dùng công cụ này
+  analyst  HTTP 200 ['DOC-CREDIT-02']
+  GET :28111/metrics  HTTP 200
+  day28_a2a_tasks_total{outcome="completed"} 3.0
+  SQL | Sau gọi qua backend            total=321  by_key=1  R-49186665665544467464382411895  submitted
+
+Kết thúc 2026-12-17T16:59:08+07:00
+Kết quả: 8/8 công cụ qua gateway. Viewer bị từ chối đọc ERP ở cả hai lớp.
+Hai lần duyệt cùng khóa chỉ thêm 1 dòng submitted. A2A yêu cầu token, trả nguồn đã kiểm và không thay đổi ERP.
