@@ -1,0 +1,48 @@
+# LiteLLM gateway. Khóa và tên model lấy từ biến môi trường, KHÔNG ghi vào YAML.
+#  - LLM_API_KEY  : trong .llm.env (chỉ LiteLLM đọc)
+#  - LLM_MODEL    : định dạng LiteLLM, mặc định openai/gpt-4o-mini (đổi nhà cung cấp chỉ cần sửa dòng này và khóa trong .llm.env)
+model_list:
+  - model_name: llm
+    litellm_params:
+      model: openai/qwen3:1.7b
+      api_base: http://host.docker.internal:11434/v1
+      reasoning_effort: none
+      max_tokens: 350
+      api_key: os.environ/LLM_API_KEY
+    # Bắt buộc có chi phí khi model chưa nằm trong bảng giá nội bộ (xem TROUBLESHOOTING).
+    # Giá USD/token của gpt-4o-mini (0,15 và 0,60 USD/1M token); đổi theo model nếu nhóm đổi.
+    model_info:
+      input_cost_per_token: 0.00000015
+      output_cost_per_token: 0.0000006
+  - model_name: embed
+    litellm_params:
+      model: openai/embeddinggemma:latest
+      extra_body: {dimensions: 384}
+      api_base: http://host.docker.internal:11434/v1
+      api_key: none
+    model_info:
+      mode: embedding
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+
+litellm_settings:
+  # prometheus: metrics tại /metrics/ (có dấu / cuối, nếu không trả 307)
+  # langfuse_otel: gửi trace mỗi lời gọi model sang Langfuse qua OTLP (SDK trong image là 4.x, callback "langfuse" cũ không chạy)
+  callbacks: ["prometheus"]
+  drop_params: true
+  require_auth_for_metrics_endpoint: false   # Prometheus (mạng nội bộ, cổng bind 127.0.0.1) scrape không cần khóa
+
+mcp_servers:
+  mcp_data:
+    url: http://mcp-data:28112/mcp
+    transport: http
+  mcp_knowledge:
+    url: http://mcp-knowledge:28113/mcp
+    transport: http
+  mcp_actions:
+    url: http://mcp-actions:28114/mcp
+    transport: http
