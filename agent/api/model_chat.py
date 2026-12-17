@@ -102,6 +102,32 @@ def execute_tool(tools, role, function, called, denied):
         return {"error": str(exc)}
 
 
+def with_gold_version(answer, messages):
+    """Hiển thị phiên bản lấy cùng lần đọc Gold, không dùng số từ lịch sử hay lineage."""
+    if not answer:
+        return answer
+    gold_calls = {
+        call["id"] for message in messages if message["role"] == "assistant"
+        for call in message.get("tool_calls", [])
+        if call["function"]["name"] == "query_gold"
+    }
+    versions = set()
+    for message in messages:
+        if message["role"] != "tool" or message["tool_call_id"] not in gold_calls:
+            continue
+        result = json.loads(message["content"])
+        if isinstance(result, dict) and "error" not in result:
+            version = result.get("gold_version")
+            if type(version) is int and version >= 0:
+                versions.add(version)
+    if len(versions) != 1:
+        return answer
+    label = f"gold_version={versions.pop()}"
+    if label in answer.split():
+        return answer
+    return f"{answer.rstrip()}\n\nNguồn Gold · {label}"
+
+
 def read_chat(state, tools):
     called, denied = [], []
     key = os.getenv("AGENT_LITELLM_KEY")
@@ -122,7 +148,8 @@ def read_chat(state, tools):
                 reply = completion(client, messages, specs)
                 calls = reply.get("tool_calls") or []
                 if not calls:
-                    return reply.get("content") or "LiteLLM chưa trả lời.", called, denied
+                    answer = with_gold_version(reply.get("content"), messages)
+                    return answer or "LiteLLM chưa trả lời.", called, denied
                 if len(calls) > 4:
                     return "Lượt tra cứu vượt giới hạn số công cụ.", called, denied
                 messages.append({"role": "assistant", "content": reply.get("content"), "tool_calls": calls})
@@ -133,7 +160,8 @@ def read_chat(state, tools):
                         "content": json.dumps(result, ensure_ascii=False),
                     })
             final = completion(client, messages, None)
-            return final.get("content") or "LiteLLM chưa tổng hợp được kết quả.", called, denied
+            answer = with_gold_version(final.get("content"), messages)
+            return answer or "LiteLLM chưa tổng hợp được kết quả.", called, denied
     except httpx.HTTPStatusError as exc:
         logger.warning("LiteLLM request failed (%s, HTTP %s)", type(exc).__name__, exc.response.status_code)
         return "Không nhận được phản hồi hợp lệ từ LiteLLM.", called, denied
