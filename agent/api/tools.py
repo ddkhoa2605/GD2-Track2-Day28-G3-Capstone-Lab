@@ -19,6 +19,9 @@ from telemetry import tool_span
 PERMISSIONS = TOOL_ROLES
 WRITERS = PERMISSIONS["create_credit_request"]
 DENIED = Counter("day28_agent_tool_denied_total", "Tool calls denied", ["tool", "role"])
+CALLS = Counter("day28_agent_tool_calls_total", "Tool calls attempted after authorization", ["tool"])
+for tool_name in PERMISSIONS:
+    CALLS.labels(tool_name)
 request_authorization: ContextVar[str] = ContextVar("request_authorization", default="")
 READ_SERVERS = {
     **dict.fromkeys(("describe_dataset", "read_crm", "read_erp", "query_gold", "get_lineage"), "mcp_data"),
@@ -114,6 +117,9 @@ class Tools:
             raise ToolUnavailable("Sandbox chưa sẵn sàng hoặc yêu cầu bị từ chối") from exc
 
     def call(self, name, args):
+        # Giới hạn nhãn theo danh sách RBAC. Lượt bị từ chối đã có bộ đếm riêng.
+        if name in PERMISSIONS:
+            CALLS.labels(name).inc()
         with tool_span(name):
             return self._call(name, args)
 
