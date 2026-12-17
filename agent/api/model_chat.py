@@ -6,7 +6,7 @@ import os
 
 import httpx
 
-from prompts import SYSTEM_PROMPT
+from prompts import SYSTEM_PROMPT, requested_research
 from telemetry import tool_span
 from tools import DENIED, PERMISSIONS, ToolUnavailable
 
@@ -109,6 +109,8 @@ def read_chat(state, tools):
     try:
         with httpx.Client(base_url=base_url, headers={"Authorization": f"Bearer {key}"}, timeout=30) as client:
             specs = tool_specs()
+            if not requested_research(history[-1]["content"]):
+                specs = [spec for spec in specs if spec["function"]["name"] != "ask_research_agent"]
             for _ in range(4):
                 reply = completion(client, messages, specs)
                 calls = reply.get("tool_calls") or []
