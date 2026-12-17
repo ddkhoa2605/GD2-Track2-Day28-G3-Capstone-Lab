@@ -25,7 +25,8 @@ TOOLS = {
         "account_id": ACCOUNT, "kind": {"type": "string", "enum": ["orders", "credit_requests"]},
         "status": TEXT, "limit": LIMIT,
     }, ()),
-    "query_gold": ("Lấy số liệu Gold và gold_version. account_facts cần account_id.", {
+    "query_gold": ("Lấy số liệu Gold và gold_version. account_facts cần account_id và trả "
+                   "confirmed_total_vnd là doanh thu xác nhận của khách theo VND.", {
         "view": {"type": "string", "enum": ["account_facts", "region_summary"]}, "account_id": ACCOUNT,
     }, ("view",)),
     "get_lineage": ("Đọc sự kiện lineage của bản công bố Gold.", {"limit": LIMIT}, ()),
