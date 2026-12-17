@@ -2,12 +2,8 @@
 
 | Họ tên | MSSV | GitHub | Vai chính | Vai phụ |
 |---|---|---|---|---|
-| _(điền)_ | | | | |
-
-Vai gợi ý (nhóm 3 người gộp bớt, nhóm 6 người tách riêng):
-- **Platform**: compose, mạng, volume, healthcheck, `make up`, secret/env.
-- **Data**: Postgres, dữ liệu mẫu, Debezium, Kafka, Airflow, Delta, contract, lineage, Qdrant.
-- **Gateway/Tools**: LiteLLM, JWT/RBAC, 3 MCP server, A2A research agent.
-- **Agent**: Agent API, bộ nhớ, duyệt người, idempotency, prompt, sandbox-runner.
-- **Observability**: Prometheus, SLO, Grafana, Langfuse, bộ test chấp nhận.
-- **Tích hợp/Báo cáo** (nhóm lớn): `make up`/`make test`, báo cáo, demo.
+| Đoàn Đăng Khoa | 2A202603766 | `ddkhoa2605` | Platform: compose, mạng, model, khởi động, secret/env | Tích hợp; review phần Agent |
+| Vũ Đình Thắng | 2A202603753 | `ThangVu2303` | Data: CDC, Airflow, Delta, contract, lineage, Qdrant | Review phần quan sát |
+| Nguyễn Văn Minh | 2A202603771 | `vminh21` | Gateway/Tools: JWT/RBAC, MCP server, Research Agent | Review phần dữ liệu |
+| Nguyễn Hữu Thịnh | 2A202603726 | `huuthinh812` | Agent: API, bộ nhớ, duyệt người, sandbox | Review phần gateway |
+| Lê Quốc Khánh | 2A202603742 | `lqkhanhno` | Observability: Prometheus, Grafana, Langfuse, bộ test chấp nhận | Báo cáo; review phần platform |
