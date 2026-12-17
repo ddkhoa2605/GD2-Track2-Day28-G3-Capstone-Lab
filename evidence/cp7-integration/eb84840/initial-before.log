@@ -1,0 +1,31 @@
+Start UTC 2026-12-17T14:53:20+00:00
+Git HEAD eb84840db11537d13714ed8e78a2105dcf1f27ea
+$ bash /mnt/d/G3/ef-before.sh
+/home/day16/g3-final-eb84840
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git
+eb84840db11537d13714ed8e78a2105dcf1f27ea
+## main...origin/main
+52481894d038d07b07119c2aef2d4154ada746d8
+52481894d038d07b07119c2aef2d4154ada746d8
+.llm.env
+.env
+No .env yet. make up will create one.
+/dev/sdf ext4 /
+Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdf       1007G  3.9G  952G   1% /
+D:\             276G  155G  121G  57% /mnt/d
+Docker server 29.9.3/amd64
+Docker RAM 13073281024 bytes; CPU 8; default runtime runc
+Docker Compose version v5.7.1
+git version 2.53.0
+GNU Make 4.4.1
+Python 3.14.4
+jq-1.8.1
+curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.10
+Project g3-final-eb84840
+Containers before first make up: 0
+Volumes before first make up: 0
+Fresh checkout verified. Docker image/build cache retained.
+Exit 0 at 2026-12-17T14:53:22+00:00

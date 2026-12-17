@@ -1,0 +1,654 @@
+Start UTC 2026-12-17T14:58:21+00:00
+Git HEAD eb84840db11537d13714ed8e78a2105dcf1f27ea
+$ make up
+OK: .env đã sẵn sàng (39 biến có giá trị).
+docker compose up -d --build
+ Image g3-ubuntu-eb84840-research-agent Building
+ Image vin-day28-pipeline Building
+ Image g3-ubuntu-eb84840-sandbox-runner Building
+ Image vin-day28-pipeline Building
+ Image g3-ubuntu-eb84840-mcp-knowledge Building
+ Image g3-ubuntu-eb84840-agent-api Building
+ Image g3-ubuntu-eb84840-mcp-data Building
+ Image g3-ubuntu-eb84840-mcp-actions Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 4.01kB done
+#1 DONE 0.0s
+
+#2 [agent-api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 457B done
+#2 DONE 0.0s
+
+#3 [agent-api context gateway_auth] load .dockerignore
+#3 transferring gateway_auth: 2B done
+#3 DONE 0.0s
+
+#4 [agent-api internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.1s
+
+#5 [agent-api internal] load .dockerignore
+#5 transferring context:
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [agent-api internal] load build context
+#6 transferring context: 49.06kB done
+#6 DONE 0.0s
+
+#7 [agent-api stage-0 1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#7 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#7 DONE 0.1s
+
+#8 [agent-api context gateway_auth] load from client
+#8 transferring gateway_auth: 6.01kB done
+#8 DONE 0.0s
+
+#9 [agent-api stage-0 2/7] WORKDIR /app
+#9 CACHED
+
+#10 [agent-api stage-0 3/7] COPY requirements.txt .
+#10 CACHED
+
+#11 [agent-api stage-0 4/7] RUN pip install --no-cache-dir -r requirements.txt
+#11 CACHED
+
+#12 [agent-api stage-0 5/7] COPY --from=gateway_auth pyproject.toml *.py /tmp/day28-auth/
+#12 CACHED
+
+#13 [agent-api stage-0 6/7] RUN pip install --no-cache-dir /tmp/day28-auth
+#13 CACHED
+
+#14 [agent-api stage-0 7/7] COPY approval.py auth.py check_cp1.py config.py graph.py main.py model_chat.py prompts.py telemetry.py tools.py ./
+#14 CACHED
+
+#15 [agent-api] exporting to image
+#15 exporting layers done
+#15 exporting manifest sha256:9d787e16a50e0ada6c496cc59081bc596f1effc7b55b7d8808390a8812f622f2 0.0s done
+#15 exporting config sha256:fb9f253a55173d585474745eceae02cdfb8b16bdc8ebff62c9dafdf04e43d57d 0.0s done
+#15 exporting attestation manifest sha256:b55b0762af1e0925f50a69002fab50c45057de0d94340c76a9f29c7334ead4c8 0.0s done
+#15 exporting manifest list sha256:ac67acf7cf32ae23933c9c68b82075871148031e73ac9ceb2439fa5ee4b7984f 0.0s done
+#15 naming to docker.io/library/g3-ubuntu-eb84840-agent-api:latest
+#15 naming to docker.io/library/g3-ubuntu-eb84840-agent-api:latest done
+#15 unpacking to docker.io/library/g3-ubuntu-eb84840-agent-api:latest 0.0s done
+#15 DONE 0.3s
+
+#16 [agent-api] resolving provenance for metadata file
+#16 DONE 0.0s
+
+#17 [data-init internal] load build definition from Dockerfile
+#17 transferring dockerfile: 507B 0.0s done
+#17 DONE 0.1s
+
+#18 [data-init internal] load metadata for docker.io/library/python:3.12.8-slim
+#18 DONE 0.1s
+
+#19 [data-init internal] load .dockerignore
+#19 transferring context: 76B done
+#19 DONE 0.0s
+
+#20 [data-init internal] load build context
+#20 transferring context: 81.76kB 0.0s done
+#20 DONE 0.1s
+
+#21 [data-init 1/8] FROM docker.io/library/python:3.12.8-slim@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0
+#21 resolve docker.io/library/python:3.12.8-slim@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0
+#21 resolve docker.io/library/python:3.12.8-slim@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0 0.1s done
+#21 DONE 0.1s
+
+#22 [data-init 3/8] COPY pipeline/requirements.txt .
+#22 CACHED
+
+#23 [data-init 2/8] WORKDIR /app
+#23 CACHED
+
+#24 [data-init 4/8] RUN pip install --no-cache-dir -r requirements.txt
+#24 CACHED
+
+#25 [data-init 5/8] COPY sql sql
+#25 DONE 0.1s
+
+#26 [data-init 6/8] COPY contracts contracts
+#26 DONE 0.3s
+
+#27 [data-init 7/8] COPY generator generator
+#27 DONE 0.1s
+
+#28 [data-init 8/8] COPY pipeline pipeline
+#28 DONE 0.2s
+
+#29 [data-init] exporting to image
+#29 exporting layers 1.2s done
+#29 exporting manifest sha256:eb781e4c5b07cf36d61a1b118d285148a44f22c64980b294f2b966337eac1663 0.0s done
+#29 exporting config sha256:8d68286da8b3b346e5c96dd70b55cf81e5addccdb22ce07bb89db36069d63dd6 0.1s done
+#29 exporting attestation manifest sha256:382a2caacaef36fb3e46fabcac54ee63ccf0251fdf657075554ba8b7f7ea8882 0.0s done
+#29 exporting manifest list sha256:57798ec46f3bdf7752cdff6940043760389120294fa86715906cbc6f9188593c
+#29 exporting manifest list sha256:57798ec46f3bdf7752cdff6940043760389120294fa86715906cbc6f9188593c 0.1s done
+#29 naming to docker.io/library/vin-day28-pipeline:latest done
+#29 unpacking to docker.io/library/vin-day28-pipeline:latest
+#29 unpacking to docker.io/library/vin-day28-pipeline:latest 0.2s done
+#29 DONE 1.8s
+
+#30 [data-init] resolving provenance for metadata file
+#30 DONE 0.0s
+
+#31 [mcp-actions internal] load build definition from Dockerfile
+#31 transferring dockerfile: 484B done
+#31 DONE 0.1s
+
+#4 [mcp-actions internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.1s
+
+#32 [mcp-actions internal] load .dockerignore
+#32 transferring context: 186B done
+#32 DONE 0.0s
+
+#33 [mcp-actions internal] load build context
+#33 transferring context: 32.04kB 0.0s done
+#33 DONE 0.1s
+
+#7 [mcp-actions  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#7 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#7 DONE 0.2s
+
+#34 [mcp-actions  9/10] COPY mcp-knowledge/ mcp-knowledge/
+#34 CACHED
+
+#35 [mcp-actions  5/10] RUN pip install --no-cache-dir -r requirements.txt ./auth
+#35 CACHED
+
+#36 [mcp-actions  6/10] COPY shared/ shared/
+#36 CACHED
+
+#37 [mcp-actions  7/10] COPY mcp-data/ mcp-data/
+#37 CACHED
+
+#9 [mcp-actions  2/10] WORKDIR /app
+#9 CACHED
+
+#38 [mcp-actions  3/10] COPY requirements.txt ./
+#38 CACHED
+
+#39 [mcp-actions  4/10] COPY auth/ auth/
+#39 CACHED
+
+#40 [mcp-actions  8/10] COPY mcp-actions/ mcp-actions/
+#40 CACHED
+
+#41 [mcp-actions 10/10] COPY research-agent/ research-agent/
+#41 CACHED
+
+#42 [mcp-actions] exporting to image
+#42 exporting layers 0.0s done
+#42 exporting manifest sha256:9db5304e62be4e80bd44da3093298dacc344eac3f7dc41237d78211574303570 0.1s done
+#42 exporting config sha256:0ceaf7b70126f47d3580aa2239f834889c91c997cfedb7178acde613a88ecf33
+#42 exporting config sha256:0ceaf7b70126f47d3580aa2239f834889c91c997cfedb7178acde613a88ecf33 0.1s done
+#42 exporting attestation manifest sha256:4c39e853ee2be33a1033af2550e712ec39067ef3410d1870d5d96eb915c5e898
+#42 exporting attestation manifest sha256:4c39e853ee2be33a1033af2550e712ec39067ef3410d1870d5d96eb915c5e898 0.1s done
+#42 exporting manifest list sha256:4d58c132923c1cc0bb17c9e593f7dc04195bcc33046d8e07e079afa559c58399 0.1s done
+#42 naming to docker.io/library/g3-ubuntu-eb84840-mcp-actions:latest
+#42 naming to docker.io/library/g3-ubuntu-eb84840-mcp-actions:latest 0.0s done
+#42 unpacking to docker.io/library/g3-ubuntu-eb84840-mcp-actions:latest 0.0s done
+#42 DONE 0.4s
+
+#43 [mcp-actions] resolving provenance for metadata file
+#43 DONE 0.0s
+
+#31 [mcp-data internal] load build definition from Dockerfile
+#31 CACHED
+
+#4 [mcp-data internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.2s
+
+#32 [mcp-data internal] load .dockerignore
+#32 CACHED
+
+#33 [mcp-data internal] load build context
+#33 DONE 0.1s
+
+#7 [mcp-data  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#7 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#7 DONE 0.3s
+
+#9 [mcp-data  2/10] WORKDIR /app
+#9 CACHED
+
+#35 [mcp-data  5/10] RUN pip install --no-cache-dir -r requirements.txt ./auth
+#35 CACHED
+
+#40 [mcp-data  8/10] COPY mcp-actions/ mcp-actions/
+#40 CACHED
+
+#38 [mcp-data  3/10] COPY requirements.txt ./
+#38 CACHED
+
+#39 [mcp-data  4/10] COPY auth/ auth/
+#39 CACHED
+
+#37 [mcp-data  7/10] COPY mcp-data/ mcp-data/
+#37 CACHED
+
+#34 [mcp-data  9/10] COPY mcp-knowledge/ mcp-knowledge/
+#34 CACHED
+
+#36 [mcp-data  6/10] COPY shared/ shared/
+#36 CACHED
+
+#41 [mcp-data 10/10] COPY research-agent/ research-agent/
+#41 CACHED
+
+#44 [mcp-data] exporting to image
+#44 exporting layers done
+#44 exporting manifest sha256:386234573b17ed76d030fa12704c333f3cfe3a1cc6352433cc60a4d558c550ac 0.0s done
+#44 exporting config sha256:2ce3b0d02dd10c0e1953199492b086b4a5cead0d348f09253fb0772a8fb37dcd 0.1s done
+#44 exporting attestation manifest sha256:95ca30ab90adf8d022088a8f9efa4db0dbf4589354e31a1e6c9807b1f0080eee 0.1s done
+#44 exporting manifest list sha256:b7a57386acd7e0ebfaad5aae737e36b657fbd695a1708c108564b533c54a582f
+#44 exporting manifest list sha256:b7a57386acd7e0ebfaad5aae737e36b657fbd695a1708c108564b533c54a582f 0.1s done
+#44 naming to docker.io/library/g3-ubuntu-eb84840-mcp-data:latest done
+#44 unpacking to docker.io/library/g3-ubuntu-eb84840-mcp-data:latest 0.0s done
+#44 DONE 0.5s
+
+#45 [mcp-data] resolving provenance for metadata file
+#45 DONE 0.0s
+
+#31 [mcp-knowledge internal] load build definition from Dockerfile
+#31 CACHED
+
+#4 [mcp-knowledge internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.3s
+
+#32 [mcp-knowledge internal] load .dockerignore
+#32 CACHED
+
+#33 [mcp-knowledge internal] load build context
+#33 DONE 0.1s
+
+#7 [mcp-knowledge  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#7 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#7 DONE 0.4s
+
+#37 [mcp-knowledge  7/10] COPY mcp-data/ mcp-data/
+#37 CACHED
+
+#40 [mcp-knowledge  8/10] COPY mcp-actions/ mcp-actions/
+#40 CACHED
+
+#9 [mcp-knowledge  2/10] WORKDIR /app
+#9 CACHED
+
+#38 [mcp-knowledge  3/10] COPY requirements.txt ./
+#38 CACHED
+
+#36 [mcp-knowledge  6/10] COPY shared/ shared/
+#36 CACHED
+
+#34 [mcp-knowledge  9/10] COPY mcp-knowledge/ mcp-knowledge/
+#34 CACHED
+
+#39 [mcp-knowledge  4/10] COPY auth/ auth/
+#39 CACHED
+
+#35 [mcp-knowledge  5/10] RUN pip install --no-cache-dir -r requirements.txt ./auth
+#35 CACHED
+
+#41 [mcp-knowledge 10/10] COPY research-agent/ research-agent/
+#41 CACHED
+
+#46 [mcp-knowledge] exporting to image
+#46 exporting layers done
+#46 exporting manifest sha256:9ac9fb9b080bbc2603a256f5703c5a1c4b4159ceea61d961048cbe20570c4edf 0.1s done
+#46 exporting config sha256:593a49217da49a6821e68a88c7f3bab36ba88663d1e7108bfe37aac63d499604
+#46 exporting config sha256:593a49217da49a6821e68a88c7f3bab36ba88663d1e7108bfe37aac63d499604 0.1s done
+#46 exporting attestation manifest sha256:f8d527abcb250bd65f5a92b90d08a71928f1ca0e86a3f6e470e5dfbfde3559cc
+#46 exporting attestation manifest sha256:f8d527abcb250bd65f5a92b90d08a71928f1ca0e86a3f6e470e5dfbfde3559cc 0.1s done
+#46 exporting manifest list sha256:62fedb4a2175f0784937b7536c23d86000bd1a5eee6e1ceffca7d0356e5e72a4 0.1s done
+#46 naming to docker.io/library/g3-ubuntu-eb84840-mcp-knowledge:latest
+#46 naming to docker.io/library/g3-ubuntu-eb84840-mcp-knowledge:latest 0.0s done
+#46 unpacking to docker.io/library/g3-ubuntu-eb84840-mcp-knowledge:latest 0.0s done
+#46 DONE 0.5s
+
+#47 [mcp-knowledge] resolving provenance for metadata file
+#47 DONE 0.0s
+
+#17 [pipeline internal] load build definition from Dockerfile
+#17 CACHED
+
+#18 [pipeline internal] load metadata for docker.io/library/python:3.12.8-slim
+#18 DONE 0.2s
+
+#19 [pipeline internal] load .dockerignore
+#19 CACHED
+
+#20 [pipeline internal] load build context
+#20 DONE 0.1s
+
+#21 [pipeline 1/8] FROM docker.io/library/python:3.12.8-slim@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0
+#21 resolve docker.io/library/python:3.12.8-slim@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0 0.1s done
+#21 DONE 0.2s
+
+#23 [pipeline 2/8] WORKDIR /app
+#23 CACHED
+
+#22 [pipeline 3/8] COPY pipeline/requirements.txt .
+#22 CACHED
+
+#24 [pipeline 4/8] RUN pip install --no-cache-dir -r requirements.txt
+#24 CACHED
+
+#25 [pipeline 5/8] COPY sql sql
+#25 CACHED
+
+#26 [pipeline 6/8] COPY contracts contracts
+#26 CACHED
+
+#27 [pipeline 7/8] COPY generator generator
+#27 CACHED
+
+#28 [pipeline 8/8] COPY pipeline pipeline
+#28 CACHED
+
+#48 [pipeline] exporting to image
+#48 exporting layers done
+#48 exporting manifest sha256:f385022bb2b15757ebcc003beb6b97b230f4a4807f5380865174cc7ae13f1c8f 0.0s done
+#48 exporting config sha256:dfa957d08a6ecbc016c5021d28e8d1fcb1ef44d94f59d3c377331bf01f307dff
+#48 exporting config sha256:dfa957d08a6ecbc016c5021d28e8d1fcb1ef44d94f59d3c377331bf01f307dff 0.1s done
+#48 exporting attestation manifest sha256:9238df5d31cd984de483cbdfefc53f3967ce1cb9deceed712992d5edc1a60d3a
+#48 exporting attestation manifest sha256:9238df5d31cd984de483cbdfefc53f3967ce1cb9deceed712992d5edc1a60d3a 0.1s done
+#48 exporting manifest list sha256:90858d2651cb7d0cee2e1549fbb411b5ba15d36054c542d89cf34e8d17c84527 0.1s done
+#48 naming to docker.io/library/vin-day28-pipeline:latest 0.1s done
+#48 unpacking to docker.io/library/vin-day28-pipeline:latest 0.0s done
+#48 DONE 0.6s
+
+#49 [pipeline] resolving provenance for metadata file
+#49 DONE 0.0s
+
+#31 [research-agent internal] load build definition from Dockerfile
+#31 CACHED
+
+#4 [research-agent internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.4s
+
+#32 [research-agent internal] load .dockerignore
+#32 CACHED
+
+#33 [research-agent internal] load build context
+#33 DONE 0.1s
+
+#7 [research-agent  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#7 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#7 DONE 0.5s
+
+#9 [research-agent  2/10] WORKDIR /app
+#9 CACHED
+
+#39 [research-agent  4/10] COPY auth/ auth/
+#39 CACHED
+
+#34 [research-agent  9/10] COPY mcp-knowledge/ mcp-knowledge/
+#34 CACHED
+
+#40 [research-agent  8/10] COPY mcp-actions/ mcp-actions/
+#40 CACHED
+
+#35 [research-agent  5/10] RUN pip install --no-cache-dir -r requirements.txt ./auth
+#35 CACHED
+
+#36 [research-agent  6/10] COPY shared/ shared/
+#36 CACHED
+
+#38 [research-agent  3/10] COPY requirements.txt ./
+#38 CACHED
+
+#37 [research-agent  7/10] COPY mcp-data/ mcp-data/
+#37 CACHED
+
+#41 [research-agent 10/10] COPY research-agent/ research-agent/
+#41 CACHED
+
+#50 [research-agent] exporting to image
+#50 exporting layers done
+#50 exporting manifest sha256:402a7448e77b946cccf8a71aa0624da6fd95a1e7fba35c96762b259766489300 0.0s done
+#50 exporting config sha256:e0accdb90691fd26a6287003016b6c61723c34a564ebbd49621b48e8c5665d66
+#50 exporting config sha256:e0accdb90691fd26a6287003016b6c61723c34a564ebbd49621b48e8c5665d66 0.0s done
+#50 exporting attestation manifest sha256:9b16789aba210b793c6e8b163c2660d46da6ba12cbac223d562e221bbdfb75a9 0.0s done
+#50 exporting manifest list sha256:381a8021d245d68ab638bcdbd1e3d058bbae06d30d9062e5e05af8f2dbadda34
+#50 exporting manifest list sha256:381a8021d245d68ab638bcdbd1e3d058bbae06d30d9062e5e05af8f2dbadda34 0.0s done
+#50 naming to docker.io/library/g3-ubuntu-eb84840-research-agent:latest done
+#50 unpacking to docker.io/library/g3-ubuntu-eb84840-research-agent:latest 0.0s done
+#50 DONE 0.3s
+
+#51 [research-agent] resolving provenance for metadata file
+#51 DONE 0.0s
+
+#52 [sandbox-runner internal] load build definition from Dockerfile
+#52 transferring dockerfile: 242B done
+#52 DONE 0.1s
+
+#4 [sandbox-runner internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.5s
+
+#53 [sandbox-runner internal] load .dockerignore
+#53 transferring context:
+#53 transferring context: 2B done
+#53 DONE 0.0s
+
+#54 [sandbox-runner internal] load build context
+#54 transferring context: 4.62kB done
+#54 DONE 0.0s
+
+#7 [sandbox-runner 1/5] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#7 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#7 DONE 0.6s
+
+#9 [sandbox-runner 2/5] WORKDIR /app
+#9 CACHED
+
+#55 [sandbox-runner 3/5] COPY requirements.txt .
+#55 CACHED
+
+#56 [sandbox-runner 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#56 CACHED
+
+#57 [sandbox-runner 5/5] COPY main.py runner.py ./
+#57 CACHED
+
+#58 [sandbox-runner] exporting to image
+#58 exporting layers 0.0s done
+#58 exporting manifest sha256:91fbb57f6c9c213231073aa7fc0fa63fd37603097258ef3b7b36a33a4e1886e4 0.1s done
+#58 exporting config sha256:baba6f0afb9cab026f1a4191322b2ee196656610f2499efe8c96e0eb7ce057dc 0.1s done
+#58 exporting attestation manifest sha256:518ca40769897085b5f0be96bf8592c32ec14f1d9b9b66ae012e01111b028e06 0.1s done
+#58 exporting manifest list sha256:7c10e2a19ab5414e1a769d277b2cad9723e74e044d17f54fd2136a24c70310cd
+#58 exporting manifest list sha256:7c10e2a19ab5414e1a769d277b2cad9723e74e044d17f54fd2136a24c70310cd 0.0s done
+#58 naming to docker.io/library/g3-ubuntu-eb84840-sandbox-runner:latest 0.0s done
+#58 unpacking to docker.io/library/g3-ubuntu-eb84840-sandbox-runner:latest 0.0s done
+#58 DONE 0.5s
+
+#59 [sandbox-runner] resolving provenance for metadata file
+#59 DONE 0.1s
+ Image vin-day28-pipeline Built
+ Image vin-day28-pipeline Built
+ Image g3-ubuntu-eb84840-mcp-knowledge Built
+ Image g3-ubuntu-eb84840-mcp-actions Built
+ Image g3-ubuntu-eb84840-agent-api Built
+ Image g3-ubuntu-eb84840-mcp-data Built
+ Image g3-ubuntu-eb84840-sandbox-runner Built
+ Image g3-ubuntu-eb84840-research-agent Built
+ Network g3-ubuntu-eb84840_agents-net Creating
+ Network g3-ubuntu-eb84840_agents-net Created
+ Volume g3-ubuntu-eb84840_obs-clickhouse Creating
+ Volume g3-ubuntu-eb84840_obs-clickhouse Created
+ Volume g3-ubuntu-eb84840_obs-grafana Creating
+ Volume g3-ubuntu-eb84840_obs-grafana Created
+ Network g3-ubuntu-eb84840_obs-net Creating
+ Network g3-ubuntu-eb84840_obs-net Created
+ Network g3-ubuntu-eb84840_core-net Creating
+ Network g3-ubuntu-eb84840_core-net Created
+ Network g3-ubuntu-eb84840_models Creating
+ Network g3-ubuntu-eb84840_models Created
+ Network g3-ubuntu-eb84840_sandbox-net Creating
+ Network g3-ubuntu-eb84840_sandbox-net Created
+ Volume g3-ubuntu-eb84840_kafka_data Creating
+ Volume g3-ubuntu-eb84840_kafka_data Created
+ Volume g3-ubuntu-eb84840_minio_data Creating
+ Volume g3-ubuntu-eb84840_minio_data Created
+ Volume g3-ubuntu-eb84840_obs-redis Creating
+ Volume g3-ubuntu-eb84840_obs-redis Created
+ Volume g3-ubuntu-eb84840_pg_data Creating
+ Volume g3-ubuntu-eb84840_pg_data Created
+ Volume g3-ubuntu-eb84840_obs-prometheus Creating
+ Volume g3-ubuntu-eb84840_obs-prometheus Created
+ Volume g3-ubuntu-eb84840_qdrant_data Creating
+ Volume g3-ubuntu-eb84840_qdrant_data Created
+ Container g3-ubuntu-eb84840-clickhouse-1 Creating
+ Container g3-ubuntu-eb84840-clickhouse-1 Created
+ Container g3-ubuntu-eb84840-research-agent-1 Creating
+ Container g3-ubuntu-eb84840-research-agent-1 Created
+ Container g3-ubuntu-eb84840-mcp-actions-1 Creating
+ Container g3-ubuntu-eb84840-mcp-actions-1 Created
+ Container g3-ubuntu-eb84840-mcp-data-1 Creating
+ Container g3-ubuntu-eb84840-mcp-data-1 Created
+ Container g3-ubuntu-eb84840-mcp-knowledge-1 Creating
+ Container g3-ubuntu-eb84840-mcp-knowledge-1 Created
+ Container g3-ubuntu-eb84840-vllm-embedding-1 Creating
+ Container g3-ubuntu-eb84840-vllm-embedding-1 Created
+ Container g3-ubuntu-eb84840-sandbox-runner-1 Creating
+ Container g3-ubuntu-eb84840-sandbox-runner-1 Created
+ Container g3-ubuntu-eb84840-kafka-1 Creating
+ Container g3-ubuntu-eb84840-kafka-1 Created
+ Container g3-ubuntu-eb84840-minio-1 Creating
+ Container g3-ubuntu-eb84840-minio-1 Created
+ Container g3-ubuntu-eb84840-redis-1 Creating
+ Container g3-ubuntu-eb84840-redis-1 Created
+ Container g3-ubuntu-eb84840-postgres-1 Creating
+ Container g3-ubuntu-eb84840-postgres-1 Created
+ Container g3-ubuntu-eb84840-prometheus-1 Creating
+ Container g3-ubuntu-eb84840-prometheus-1 Created
+ Container g3-ubuntu-eb84840-qdrant-1 Creating
+ Container g3-ubuntu-eb84840-qdrant-1 Created
+ Container g3-ubuntu-eb84840-connect-1 Creating
+ Container g3-ubuntu-eb84840-connect-1 Created
+ Container g3-ubuntu-eb84840-langfuse-web-1 Creating
+ Container g3-ubuntu-eb84840-langfuse-web-1 Created
+ Container g3-ubuntu-eb84840-agent-api-1 Creating
+ Container g3-ubuntu-eb84840-agent-api-1 Created
+ Container g3-ubuntu-eb84840-data-init-1 Creating
+ Container g3-ubuntu-eb84840-data-init-1 Created
+ Container g3-ubuntu-eb84840-litellm-1 Creating
+ Container g3-ubuntu-eb84840-litellm-1 Created
+ Container g3-ubuntu-eb84840-airflow-1 Creating
+ Container g3-ubuntu-eb84840-airflow-1 Created
+ Container g3-ubuntu-eb84840-grafana-1 Creating
+ Container g3-ubuntu-eb84840-grafana-1 Created
+ Container g3-ubuntu-eb84840-langfuse-worker-1 Creating
+ Container g3-ubuntu-eb84840-langfuse-worker-1 Created
+ Container g3-ubuntu-eb84840-pipeline-1 Creating
+ Container g3-ubuntu-eb84840-pipeline-1 Created
+ Container g3-ubuntu-eb84840-register-cdc-1 Creating
+ Container g3-ubuntu-eb84840-register-cdc-1 Created
+ Container g3-ubuntu-eb84840-airflow-scheduler-1 Creating
+ Container g3-ubuntu-eb84840-airflow-scheduler-1 Created
+ Container g3-ubuntu-eb84840-clickhouse-1 Starting
+ Container g3-ubuntu-eb84840-clickhouse-1 Started
+ Container g3-ubuntu-eb84840-clickhouse-1 Waiting
+ Container g3-ubuntu-eb84840-mcp-actions-1 Starting
+ Container g3-ubuntu-eb84840-mcp-actions-1 Started
+ Container g3-ubuntu-eb84840-mcp-data-1 Starting
+ Container g3-ubuntu-eb84840-mcp-data-1 Started
+ Container g3-ubuntu-eb84840-mcp-knowledge-1 Starting
+ Container g3-ubuntu-eb84840-mcp-knowledge-1 Started
+ Container g3-ubuntu-eb84840-minio-1 Starting
+ Container g3-ubuntu-eb84840-minio-1 Started
+ Container g3-ubuntu-eb84840-postgres-1 Starting
+ Container g3-ubuntu-eb84840-minio-1 Waiting
+ Container g3-ubuntu-eb84840-postgres-1 Started
+ Container g3-ubuntu-eb84840-postgres-1 Waiting
+ Container g3-ubuntu-eb84840-prometheus-1 Starting
+ Container g3-ubuntu-eb84840-prometheus-1 Started
+ Container g3-ubuntu-eb84840-prometheus-1 Waiting
+ Container g3-ubuntu-eb84840-qdrant-1 Starting
+ Container g3-ubuntu-eb84840-qdrant-1 Started
+ Container g3-ubuntu-eb84840-redis-1 Starting
+ Container g3-ubuntu-eb84840-redis-1 Started
+ Container g3-ubuntu-eb84840-redis-1 Waiting
+ Container g3-ubuntu-eb84840-research-agent-1 Starting
+ Container g3-ubuntu-eb84840-research-agent-1 Started
+ Container g3-ubuntu-eb84840-sandbox-runner-1 Starting
+ Container g3-ubuntu-eb84840-sandbox-runner-1 Started
+ Container g3-ubuntu-eb84840-vllm-embedding-1 Starting
+ Container g3-ubuntu-eb84840-prometheus-1 Healthy
+ Container g3-ubuntu-eb84840-vllm-embedding-1 Started
+ Container g3-ubuntu-eb84840-vllm-embedding-1 Waiting
+ Container g3-ubuntu-eb84840-kafka-1 Starting
+ Container g3-ubuntu-eb84840-kafka-1 Started
+ Container g3-ubuntu-eb84840-kafka-1 Waiting
+ Container g3-ubuntu-eb84840-grafana-1 Starting
+ Container g3-ubuntu-eb84840-grafana-1 Started
+ Container g3-ubuntu-eb84840-redis-1 Healthy
+ Container g3-ubuntu-eb84840-minio-1 Healthy
+ Container g3-ubuntu-eb84840-postgres-1 Healthy
+ Container g3-ubuntu-eb84840-data-init-1 Starting
+ Container g3-ubuntu-eb84840-data-init-1 Started
+ Container g3-ubuntu-eb84840-data-init-1 Waiting
+ Container g3-ubuntu-eb84840-airflow-1 Starting
+ Container g3-ubuntu-eb84840-clickhouse-1 Healthy
+ Container g3-ubuntu-eb84840-airflow-1 Started
+ Container g3-ubuntu-eb84840-airflow-1 Waiting
+ Container g3-ubuntu-eb84840-agent-api-1 Starting
+ Container g3-ubuntu-eb84840-agent-api-1 Started
+ Container g3-ubuntu-eb84840-langfuse-web-1 Starting
+ Container g3-ubuntu-eb84840-langfuse-web-1 Started
+ Container g3-ubuntu-eb84840-langfuse-web-1 Waiting
+ Container g3-ubuntu-eb84840-data-init-1 Exited
+ Container g3-ubuntu-eb84840-kafka-1 Healthy
+ Container g3-ubuntu-eb84840-connect-1 Starting
+ Container g3-ubuntu-eb84840-connect-1 Started
+ Container g3-ubuntu-eb84840-connect-1 Waiting
+ Container g3-ubuntu-eb84840-pipeline-1 Starting
+ Container g3-ubuntu-eb84840-pipeline-1 Started
+ Container g3-ubuntu-eb84840-pipeline-1 Waiting
+ Container g3-ubuntu-eb84840-pipeline-1 Healthy
+ Container g3-ubuntu-eb84840-connect-1 Healthy
+ Container g3-ubuntu-eb84840-register-cdc-1 Starting
+ Container g3-ubuntu-eb84840-register-cdc-1 Started
+ Container g3-ubuntu-eb84840-langfuse-web-1 Healthy
+ Container g3-ubuntu-eb84840-langfuse-worker-1 Starting
+ Container g3-ubuntu-eb84840-langfuse-worker-1 Started
+ Container g3-ubuntu-eb84840-airflow-1 Healthy
+ Container g3-ubuntu-eb84840-airflow-scheduler-1 Starting
+ Container g3-ubuntu-eb84840-airflow-scheduler-1 Started
+ Container g3-ubuntu-eb84840-vllm-embedding-1 Healthy
+ Container g3-ubuntu-eb84840-litellm-1 Starting
+ Container g3-ubuntu-eb84840-litellm-1 Started
+python3 scripts/wait_ready.py
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Sẵn sàng: 24 container.
+[xong] quyền Postgres (grants.sql)
+[xong] connector Debezium RUNNING
+Bucket created successfully `local/lake`.
+Bucket created successfully `local/artifacts`.
+Bucket created successfully `local/langfuse`.
+[2026-12-17 15:06:00 UTC]     0B artifacts/
+[2026-12-17 14:59:29 UTC]     0B lake/
+[2026-12-17 15:06:00 UTC]     0B langfuse/
+[xong] bucket MinIO
+[đã tạo] agent-api (ngân sách 1.0 USD, models ['llm', 'embed'])
+[đã tạo] research-agent (ngân sách 0.5 USD, models ['llm', 'embed'])
+[đã tạo] pipeline (ngân sách 1.0 USD, models ['embed'])
+[đã tạo] mcp-knowledge (ngân sách 1.0 USD, models ['embed'])
+[xong] virtual key LiteLLM
+[xong] image python cho sandbox
+Gold: sẵn sàng sau 0 giây
+tài liệu Qdrant: sẵn sàng sau 12 giây
+Exit 0 at 2026-12-17T15:06:19+00:00

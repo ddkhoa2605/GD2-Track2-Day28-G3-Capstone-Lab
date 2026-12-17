@@ -1,0 +1,16 @@
+Start UTC 2026-12-17T15:17:40+00:00
+Git HEAD eb84840db11537d13714ed8e78a2105dcf1f27ea
+$ bash /mnt/d/G3/source-reconcile.sh
+BEGIN
+ serving_rows | min_version | max_version
+--------------+-------------+-------------
+          200 |           3 |           3
+(1 row)
+
+ differences
+-------------
+           0
+(1 row)
+
+COMMIT
+Exit 0 at 2026-12-17T15:17:41+00:00

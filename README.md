@@ -8,7 +8,7 @@ Trợ lý trả lời bằng tiếng Việt về khách hàng, đơn hàng, hạ
 
 - RAM 16 GiB, cấp cho Docker ít nhất 12 GiB; 6 nhân CPU; trống 40 GiB đĩa. Không cần GPU.
 - Docker Compose v2.20 trở lên, `git`, `make`, `curl`, Python 3.11 trở lên (kèm `venv`).
-- Chạy lệnh trong Linux, macOS hoặc WSL2.
+- Chạy lệnh trong Linux, macOS hoặc WSL2. Với WSL2, nên clone vào thư mục home của Ubuntu (`cd ~`).
 - Một khóa API mô hình (mặc định OpenAI).
 
 ## Chạy từ máy trống
@@ -65,9 +65,9 @@ Mọi cổng chỉ mở trên `127.0.0.1`.
 
 ## Trạng thái và giới hạn
 
-- `make test` đạt 10/10 ba lượt liên tiếp và `make verify` đạt 58/58 ngày 17/12/2026, đủ 24 container, tại commit `07fae2b`. Xem [tóm tắt](evidence/cp7-integration/summary.txt) và [báo cáo](submission/REPORT.md).
-- Sau `07fae2b`, [#33](https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/pull/33) đổi mã trả về khi đọc tài liệu ngoài quyền (503 thành 403) và [#37](https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/pull/37) sửa một panel Grafana. Chưa chạy lại ba lượt `make test` sau hai thay đổi này.
-- Lần `make up` đầu từ volume trống trên máy tích hợp dừng ở `wait_ready.py` do lỗi đường dẫn trong WSL2. Chạy lại `make up` thì thành công.
+- Trên [`eb84840`](evidence/cp7-integration/eb84840/summary.txt) ngày 17/12/2026, `make up` thành công ngay lần đầu từ volume trống trên project mới trong WSL2 sau khi giải phóng dải mạng Docker. Đủ 24 container, gồm 2 tác vụ khởi tạo. `make verify` đạt 58/58 và `make test` đạt 10/10 ba lượt liên tiếp sau #33 và #37. Xem [báo cáo](submission/REPORT.md).
+- Bản clone nằm trong thư mục home của Ubuntu trên ext4. Máy có sẵn cache Docker. [Lần chạy trước trên ổ Windows](evidence/cp7-integration/summary.txt) cần mở lại phiên WSL và chạy lại `make up`.
+
 - Trace `agent-chat` và trace LiteLLM đã đối chiếu trên Langfuse thật. Trace LiteLLM lưu nguyên nội dung chat và kết quả công cụ, cần che khi chụp ảnh.
 - Sandbox chạy bằng `runc` trên Docker Desktop (không có gVisor).
 

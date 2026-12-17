@@ -1,0 +1,159 @@
+Các phép kiểm bổ sung ở ngoài cây mã, chạy từ thư mục gốc của clone. Chỉ xuất tổng hợp, trạng thái và tên công cụ. Các tệp .env và .llm.env nằm ngoài Git.
+
+== /mnt/d/G3/ef-before.sh
+set -euo pipefail
+pwd -P
+git remote get-url origin
+git rev-parse HEAD
+git status --short --branch
+git rev-parse HEAD:tests origin/main:tests
+git check-ignore .llm.env .env
+test ! -f .env && echo "No .env yet. make up will create one."
+findmnt -T . -n -o SOURCE,FSTYPE,TARGET
+uname -srm
+grep PRETTY_NAME /etc/os-release
+df -h . /mnt/d
+docker version --format 'Docker server {{.Server.Version}}/{{.Server.Arch}}'
+docker info --format 'Docker RAM {{.MemTotal}} bytes; CPU {{.NCPU}}; default runtime {{.DefaultRuntime}}'
+docker compose version
+git --version
+make --version |head -n 1
+python3 --version
+jq --version
+curl --version|head -n 1
+test "$(docker info --format '{{.MemTotal}}')" -ge 12884901888
+test "$(docker info --format '{{.NCPU}}')" -ge 6
+test "$(df -PB1 /mnt/d|awk 'NR==2 {print $4}')" -ge 42949672960
+echo "Project $COMPOSE_PROJECT_NAME"
+nc=$(docker ps -aq --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME"|wc -l)
+nv=$(docker volume ls -q --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME"|wc -l)
+echo "Containers before first make up: $nc"
+echo "Volumes before first make up: $nv"
+test "$nc" = 0 && test "$nv" = 0 || exit 1
+test -z "$(docker volume ls -q | grep "^$COMPOSE_PROJECT_NAME[_-]" || true)"
+test -z "$(docker ps -q --filter label=com.docker.compose.project=g3-cp7-07fae2b)"
+test -z "$(git status --porcelain)"
+test ! -e .env
+echo "Fresh checkout verified. Docker image/build cache retained."
+
+== /mnt/d/G3/compare-data.sh
+set -euo pipefail
+docker compose --profile '*' ps -a --format '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}' | sort
+docker compose exec -T postgres psql -X -U postgres -d capstone -v ON_ERROR_STOP=1 <<'SQL'
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SELECT 'crm.accounts' AS relation, count(*) AS rows, count(DISTINCT id) AS ids, md5(string_agg(md5(to_jsonb(t)::text),'' ORDER BY id)) AS digest FROM crm.accounts t
+UNION ALL SELECT 'erp.orders',count(*),count(DISTINCT id),md5(string_agg(md5(to_jsonb(t)::text),'' ORDER BY id)) FROM erp.orders t
+UNION ALL SELECT 'erp.credit_requests',count(*),count(DISTINCT id),md5(string_agg(md5(to_jsonb(t)::text),'' ORDER BY id)) FROM erp.credit_requests t;
+SELECT count(*) AS duplicated_request_keys FROM
+(SELECT idempotency_key FROM erp.credit_requests GROUP BY idempotency_key HAVING count(*) > 1) d;
+COMMIT;
+SQL
+python3 - <<'PY'
+import json,urllib.request
+env = dict(l.split("=",1) for l in open(".env").read().splitlines() if "=" in l)
+req=urllib.request.Request("http://127.0.0.1:28107/collections/docs",headers={"api-key":env["QDRANT_API_KEY"]})
+with urllib.request.urlopen(req,timeout=15) as r:
+    print("Qdrant docs points",json.load(r)["result"]["points_count"])
+PY
+
+== /mnt/d/G3/source-reconcile.sh
+set -eu -o pipefail
+docker compose --profile '*' exec -T postgres psql -X -U postgres -d capstone -v ON_ERROR_STOP=1 <<'SQL'
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SELECT count(*) AS serving_rows, min(gold_version) AS min_version, max(gold_version) AS max_version
+FROM serving.account_features;
+WITH expected AS (
+  SELECT a.id, a.display_name, a.region, a.segment, a.status, a.credit_vnd,
+    (SELECT count(*) FROM erp.orders o WHERE o.account_id=a.id AND o.status='confirmed'),
+    (SELECT coalesce(sum(amount_vnd),0) FROM erp.orders o WHERE o.account_id=a.id AND o.status='confirmed'),
+    (SELECT count(*) FROM erp.credit_requests r WHERE r.account_id=a.id AND r.status='submitted')
+  FROM crm.accounts a
+), published AS (
+  SELECT account_id, display_name, region, segment, status, credit_vnd,
+    confirmed_orders, confirmed_total_vnd, open_credit_requests
+  FROM serving.account_features
+)
+SELECT count(*) AS differences
+FROM ((TABLE expected EXCEPT ALL TABLE published) UNION ALL (TABLE published EXCEPT ALL TABLE expected)) d;
+COMMIT;
+SQL
+
+== /mnt/d/G3/stats.sh
+set -euo pipefail
+docker compose --profile '*' ps -a --format '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}' | sort
+docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.CPUPerc}}' $(docker compose --profile '*' ps -q --status running) | sort
+
+== /mnt/d/G3/cost.sh
+set -euo pipefail
+docker compose --profile '*' exec -T postgres psql -X -U postgres -d litellm -v ON_ERROR_STOP=1 <<'SQL'
+SET TIME ZONE 'UTC';
+SELECT model_group, model, status, count(*) AS requests,
+       sum(prompt_tokens) AS input, sum(completion_tokens) AS output,
+       round(sum(spend)::numeric,10) AS spend_usd,
+       min("startTime") AS first_utc, max("endTime") AS last_utc
+FROM public."LiteLLM_SpendLogs"
+GROUP BY 1,2,3 ORDER BY 1,2,3;
+SELECT count(*) AS total_requests, round(sum(spend)::numeric,10) AS total_usd
+FROM public."LiteLLM_SpendLogs";
+SQL
+
+== /mnt/d/G3/eu-targets.py
+"""Read-only checks for changes after the previous CP7. Never export tokens, prompts or documents."""
+from pathlib import Path
+import sys,json,math,time,subprocess
+from urllib.parse import urlencode
+from urllib.request import Request,ProxyHandler,build_opener
+from urllib.error import HTTPError
+sys.path.insert(0,str(Path.cwd()/"tests"))
+from acceptance.client import Client,AGENT,settings,LocalOnly,http
+from check_observability import prom,basic,GRAFANA,JOBS
+assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()=='eb84840db11537d13714ed8e78a2105dcf1f27ea'
+env=settings()
+c=Client(env)
+def call(role,docid):
+    body=json.dumps({"tool":"get_document","args":{"doc_id":docid}}).encode()
+    req=Request(AGENT+"/tools/call",data=body,headers={"Authorization":c.auth(role),"Content-Type":"application/json"})
+    try:
+        with build_opener(ProxyHandler({}),LocalOnly()).open(req,timeout=45) as response:
+            return response.status,json.load(response)
+    except HTTPError as e:
+        return e.code,json.load(e)
+docs=json.loads(Path('data/generator/documents.json').read_text())
+ids={d["id"]:d["min_role"] for d in docs}
+allowed_id=next(k for k in ids if ids[k]=="viewer" and k.startswith("DOC-CREDIT-"))
+private_id=next(k for k in ids if ids[k]=="analyst" and k.startswith("DOC-CREDIT-"))
+assert ids["DOC-CREDIT-02"]=="viewer" and "DOC-CREDIT-99" not in ids
+print("Seed roles: DOC-CREDIT-02",ids["DOC-CREDIT-02"],private_id,ids[private_id])
+allowed=call("viewer",allowed_id)
+recheck=call("viewer","DOC-CREDIT-02")
+a=call("analyst",private_id)
+hidden=call("viewer",private_id)
+missing=call("viewer","DOC-CREDIT-99")
+print("get_document via Agent /tools/call: viewer allowed",allowed[0],"viewer DOC-CREDIT-02",recheck[0],"analyst allowed",a[0],"viewer restricted",hidden[0],"viewer missing",missing[0])
+assert allowed[0]==recheck[0]==a[0]==200 and a[1]["result"]["doc_id"]==private_id
+assert hidden[0]==403 and hidden==missing and hidden[1]=={"detail":"Không thể truy cập tài liệu này."}
+print("PASS #33. Identical error responses for absent and restricted documents.")
+runtime=http(AGENT,"/sandbox/probe",auth=c.auth("analyst"))['runtime']
+assert runtime in ('runc','runsc')
+print("Sandbox runtime",runtime)
+auth=basic("admin",env["GRAFANA_ADMIN_PASSWORD"])
+dash=http(GRAFANA,"/dashboards/uid/day28-g3",auth=auth,timeout=20)["dashboard"]
+def expr(obj):
+    return next(p for p in obj['panels'] if p['id']==12)['targets'][0]['expr']
+actual=expr(dash)
+assert actual==expr(json.loads(Path('observability/grafana/dashboards/day28.json').read_text()))
+print("Panel 12 live expression",actual)
+now=int(time.time())
+def range_values(q):
+    result=prom("/query_range?"+urlencode(dict(query=q,start=now-3600,end=now,step=10)))["result"]
+    return {int(t):float(v) for s in result for t,v in s["values"]}
+s=range_values("max(day28_pipeline_published_seconds)")
+live=range_values(actual)
+valid={k for k,v in s.items() if v>0}
+zeros={k for k,v in s.items() if v==0}
+assert valid and set(live)==valid and all(math.isclose(live[k],k-s[k],abs_tol=0.01) for k in valid)
+print("PASS #37. Zero timestamps filtered",len(zeros),"; ages match publication time for",len(valid),"samples.")
+for key in ('day28:availability_1h','day28:latency_p95_5m'):
+    res=prom('/query?'+urlencode(dict(query=key,time=now)))['result']
+    print(key,res[0]['value'][1] if res else 'absent')
+print("Active alerts",[(a['labels']['alertname'],a['state']) for a in prom('/alerts')['alerts']])

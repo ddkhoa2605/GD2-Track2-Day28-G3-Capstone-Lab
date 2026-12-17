@@ -1,0 +1,11 @@
+Start UTC 2026-12-17T15:17:27+00:00
+Git HEAD eb84840db11537d13714ed8e78a2105dcf1f27ea
+$ python3 tests/check_observability.py
+2026-12-17T15:17:27.776+00:00
+UP 10/10. Thiếu hoặc DOWN: -
+Rule hoạt động 8/8
+Panel có dữ liệu trong giờ qua 16/16
+Đã tìm thấy trace agent-chat
+Đã tìm thấy trace litellm-acompletion
+Đối chiếu đúng session và span tool bằng tests/run_acceptance.py.
+Exit 0 at 2026-12-17T15:17:29+00:00

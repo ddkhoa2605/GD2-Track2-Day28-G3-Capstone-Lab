@@ -1,0 +1,26 @@
+Đối chiếu bổ sung #33 trên dữ liệu seed. Lần đầu chọn nhầm DOC-CREDIT-02 làm tài liệu hạn chế vì bộ mô phỏng dùng phân quyền khác. Dữ liệu thật cho phép viewer đọc DOC-CREDIT-02. Đối chiếu lại min_role trong data/generator/documents.json và giữ nguyên cả hai log. Các phép thử này chạy sau ba lượt make test, không thay đổi mã hay dữ liệu.
+
+Start UTC 2026-12-17T15:17:41+00:00
+Git HEAD eb84840db11537d13714ed8e78a2105dcf1f27ea
+$ python3 /mnt/d/G3/ef-targets.py
+get_document via Agent /tools/call: analyst allowed 200 viewer restricted 200 viewer missing 403
+Traceback (most recent call last):
+  File "/mnt/d/G3/ef-targets.py", line 26, in <module>
+    assert hidden[0]==403 and hidden==missing and hidden[1]=={"detail":"Không thể truy cập tài liệu này."}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Exit 1 at 2026-12-17T15:17:50+00:00
+
+Start UTC 2026-12-17T15:18:36+00:00
+Git HEAD eb84840db11537d13714ed8e78a2105dcf1f27ea
+$ python3 /mnt/d/G3/eu-targets.py
+Seed roles: DOC-CREDIT-02 viewer DOC-CREDIT-05 analyst
+get_document via Agent /tools/call: viewer allowed 200 viewer DOC-CREDIT-02 200 analyst allowed 200 viewer restricted 403 viewer missing 403
+PASS #33. Identical error responses for absent and restricted documents.
+Sandbox runtime runc
+Panel 12 live expression time() - (max(day28_pipeline_published_seconds) > 0)
+PASS #37. Zero timestamps filtered 24 ; ages match publication time for 92 samples.
+day28:availability_1h 1
+day28:latency_p95_5m 10
+Active alerts []
+Exit 0 at 2026-12-17T15:18:52+00:00
