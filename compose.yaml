@@ -143,7 +143,9 @@ services:
       interval: 15s
       timeout: 5s
       retries: 20
-      start_period: 60s
+      # Lần đầu biên dịch mô hình trên CPU có thể mất hơn 8 phút.
+      # Docker vẫn báo healthy ngay khi /health trả 200.
+      start_period: 10m
 
   # Gateway LLM: alias `llm` (nhà cung cấp của nhóm) và `embed` (-> vllm-embedding). Chỉ LiteLLM đọc .llm.env.
   litellm:
