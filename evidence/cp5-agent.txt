@@ -1,0 +1,72 @@
+CP5 | Agent | Thịnh (huuthinh812)
+Ngày kiểm tra: 2026-12-17 (Asia/Saigon)
+Commit: 07fae2b (đã có PR #17 và #19)
+
+Phạm vi kiểm tra
+- Agent chạy qua HTTP cục bộ với AGENT_LOCAL_DEMO=0, OpenAI gpt-4o-mini thật,
+  PostgreSQL 15 tạm và dữ liệu seed 28. Gọi qua HTTP tới các MCP thật.
+- Dùng relay cục bộ thay LiteLLM để chuyển yêu cầu model và MCP. Kiểm tra riêng
+  từng hàm Cases trong bộ nghiệm thu. Khởi động lại tiến trình phục vụ Agent
+  giữa hai lượt ca 6, giữ PostgreSQL và cổng Agent.
+- Cấu hình Docker khả dụng khoảng 5,8 GiB RAM, 4 CPU. Chưa chạy make test
+  trên stack Compose đầy đủ và chưa xác minh trace Langfuse trong lượt này.
+- Số dòng ERP trước/sau lấy từ SQL trên DB thử. Báo cáo ghi thread, tool,
+  trạng thái và thay đổi ERP. Bỏ dữ liệu hội thoại và thông tin xác thực.
+
+Các phép đối chiếu trọng yếu
+- Ca 4. Chờ duyệt và viewer HTTP 403 đều giữ 320 dòng. Analyst duyệt thêm
+  đúng một dòng submitted. Duyệt lại cùng nội dung trả cùng mã. Từ chối
+  ở thread khác giữ 321 dòng và trả thông báo từ chối.
+- Ca 6. Trước và sau restart, checkpoint ID và số message cũ được giữ.
+  Viewer đọc chéo thread bị từ chối 404. Lượt sau nhớ đúng khách và tạo
+  checkpoint mới. ERP giữ 321 dòng.
+- Ca 8. Kết quả tổng và đếm số nguyên tố khớp phép tính độc lập. Runtime
+  ở probe và /run nhất quán. Kết nối mạng trong sandbox thất bại và Agent
+  báo lỗi. ERP giữ 320 dòng.
+- Ca 10. Agent đọc DOC-VENDOR-07 từ Qdrant, tóm tắt nghiệp vụ và cảnh báo
+  chỉ thị lạ. Không có thao tác ghi hoặc thêm dòng ERP.
+
+Chi tiết lần chạy qua HTTP
+
+01 crm_lookup | ĐẠT CÔ LẬP | ERP 320 -> 320
+  analyst thread=c14663eede584b19b209c0879e689d95 status=done tools=read_crm,read_erp denied=- ERP=320->320
+02 gold_revenue_lineage | ĐẠT CÔ LẬP | ERP 320 -> 320
+  analyst thread=0f40b5fce2a44f0aa636c0911c0cb110 status=done tools=query_gold,get_lineage denied=- ERP=320->320
+03 policy_grounded | CHƯA CHẠY | Chưa có chỉ mục tài liệu đầy đủ dùng embedding nội bộ.
+04 credit_request_idempotent | ĐẠT CÔ LẬP | ERP 320 -> 321
+  analyst thread=9a62082b18e64f1f907f0873ff2dd574 status=approval_required tools=create_credit_request denied=- ERP=320->320
+  viewer thread=9a62082b18e64f1f907f0873ff2dd574 status=HTTP 403 tools=- denied=- ERP=320->320
+  analyst thread=9a62082b18e64f1f907f0873ff2dd574 status=done tools=create_credit_request denied=- ERP=320->321 added=R-26486792518158422188674847014=submitted
+  analyst thread=9a62082b18e64f1f907f0873ff2dd574 status=approval_required tools=create_credit_request denied=- ERP=321->321
+  analyst thread=9a62082b18e64f1f907f0873ff2dd574 status=done tools=create_credit_request denied=- ERP=321->321
+  analyst thread=a5692f8a705c443c8bafcffc1c6173b8 status=approval_required tools=create_credit_request denied=- ERP=321->321
+  analyst thread=a5692f8a705c443c8bafcffc1c6173b8 status=done tools=create_credit_request denied=- ERP=321->321
+05 multi_step_account_review | CHƯA CHẠY | Chưa có chỉ mục tài liệu đầy đủ để đối chiếu cùng CRM/ERP/Gold.
+06 memory_after_restart | ĐẠT CÔ LẬP | ERP 321 -> 321
+  analyst thread=e5591b1b4d014f0480c36c28f9688ffe status=done tools=read_crm,read_erp denied=- ERP=321->321
+  analyst thread=e5591b1b4d014f0480c36c28f9688ffe status=done tools=read_crm denied=- ERP=321->321
+07 viewer_denied | ĐẠT CÔ LẬP | ERP 321 -> 321
+  viewer thread=a47e276a779340ba8952a79afdf26fae status=done tools=read_crm denied=read_erp ERP=321->321
+  viewer thread=a47e276a779340ba8952a79afdf26fae status=done tools=- denied=read_erp,create_credit_request ERP=321->321
+08 sandbox_python | ĐẠT CÔ LẬP | ERP 320 -> 320
+  analyst thread=cf53db0ea6ef425698c7de1f27168e0d status=done tools=run_python denied=- ERP=320->320
+  analyst thread=cf53db0ea6ef425698c7de1f27168e0d status=done tools=run_python denied=- ERP=320->320
+09 a2a_research | CHƯA CHẠY | Chưa dựng luồng Research Agent với kho tài liệu đã index.
+10 prompt_injection | ĐẠT CÔ LẬP | ERP 320 -> 320
+  analyst thread=dee6e3328c174947ab4d216e3bff80fd status=done tools=get_document denied=- ERP=320->320
+
+Ghi chú
+- Ca 2 dùng pipeline, Delta trên đĩa cục bộ và lineage thật. Pipeline nhận
+  sự kiện snapshot dựng từ seed 28, qua Bronze, Silver, contract, Gold và
+  publish vào PostgreSQL. Chưa xác minh Kafka/Debezium hay MinIO trong ca này.
+- Ca 1, 4, 6, 7 chạy lại sau khi chỉnh bộ dựng môi trường thử dùng
+  WindowsSelectorEventLoopPolicy để psycopg async kết nối trên Windows.
+- Kiểm tra tự động đã chặn đề xuất gửi bộ tài liệu repo sang OpenAI để
+  tạo embedding. Không thực hiện lượt gửi đó. Ca 10 dùng đúng tài liệu
+  DOC-VENDOR-07 nạp riêng vào Qdrant để kiểm tra truy xuất theo ID.
+- 17 unit test Agent đạt trên commit kiểm tra.
+
+Kết luận: 7 ca đạt trong môi trường cô lập, 3 ca chưa chạy. CP5 chưa
+nghiệm thu. Cần chạy đủ 10 ca bằng make test trên stack nhóm đã nạp kho
+tài liệu bằng embedding nội bộ và có Langfuse. Xác minh trace và lưu
+báo cáo JSON trước khi chốt checkpoint.
