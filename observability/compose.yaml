@@ -105,7 +105,10 @@ services:
     image: langfuse/langfuse-worker:3.227.1
     mem_limit: 1536m
     networks: [obs-net, core-net]
-    environment: *langfuse
+    environment:
+      <<: *langfuse
+      # Worker dùng HOSTNAME để bind HTTP. Chỉ healthcheck nội bộ cần cổng 3030.
+      HOSTNAME: "127.0.0.1"
     depends_on:
       langfuse-web: {condition: service_healthy}
     healthcheck:
