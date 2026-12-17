@@ -101,9 +101,16 @@ async def summarize(question: str, documents: list[dict]) -> tuple[str, list[str
         )
         response.raise_for_status()
     answer = response.json()["choices"][0]["message"]["content"].strip()
-    sources = list(dict.fromkeys(re.findall(r"\[(DOC-[^\[\]\s]+)\]", answer)))
-    if not sources or not set(sources).issubset({doc["doc_id"] for doc in documents}):
+    # Kiểm chứng cả mã trần trước khi chuẩn hóa. Không tự gắn nguồn khi
+    # mô hình không trích tài liệu hoặc khi mã nằm ngoài tập truy xuất.
+    known = {doc["doc_id"] for doc in documents}
+    pattern = re.compile(r"(?<![\w-])(?:\[\s*)?(DOC-[A-Za-z0-9_-]+-\d+)(?![\w-])(?:\s*\])?")
+    sources = list(dict.fromkeys(pattern.findall(answer)))
+    if not sources or not set(sources).issubset(known):
         raise ValueError("Missing or unknown citation")
+    answer = pattern.sub(r"[\1]", answer)
+    if set(re.findall(r"\[(DOC-[^\[\]\s]+)\]", answer)) != set(sources):
+        raise ValueError("Unknown citation")
     return answer, sources
 
 
