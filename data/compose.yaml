@@ -132,6 +132,9 @@ services:
     environment:
       <<: *airflow-env
       ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-${AIRFLOW_DB_PASSWORD:-}}
+      # Lần đầu Gunicorn khởi tạo các worker cùng lúc với vLLM trên CPU.
+      # Không kéo dài timeout xử lý yêu cầu của từng worker.
+      AIRFLOW__WEBSERVER__WEB_SERVER_MASTER_TIMEOUT: "300"
     depends_on:
       postgres: {condition: service_healthy}
     ports: ["127.0.0.1:28102:8080"]
@@ -140,7 +143,7 @@ services:
       interval: 15s
       timeout: 10s
       retries: 20
-      start_period: 60s
+      start_period: 5m
 
   airflow-scheduler:
     <<: *airflow
