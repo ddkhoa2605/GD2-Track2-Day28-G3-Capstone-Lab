@@ -97,7 +97,10 @@ services:
       LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_USER_PASSWORD}
     healthcheck:
       <<: *health
-      start_period: 90s
+      # Lần kiểm tra đầu có thể đợi khởi tạo kết nối DB khi CPU đang bận.
+      # Chỉ nới thời gian cho web, giữ nguyên kiểm tra DB và số lần thử.
+      start_period: 7m
+      timeout: 35s
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/public/health?failIfDatabaseUnavailable=true"]
 
   langfuse-worker:
