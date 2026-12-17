@@ -66,7 +66,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 18
-      start_period: 30s
+      # Khi khởi động lạnh, worker có thể cần hơn 4 phút mới phục vụ REST.
+      start_period: 5m
 
   register-cdc:
     profiles: [data]
