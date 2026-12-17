@@ -1,0 +1,474 @@
+Project vin-day28 · Ba lượt 10/10 trước khi phát hiện lỗi cold start Airflow. Commit bbd6030. Đếm lại sau thay đổi cấu hình.
+
+Start UTC 2026-12-17T08:07:54+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make up
+OK: .env đã sẵn sàng (39 biến có giá trị).
+docker compose up -d --build
+[… lược đầu ra dựng image và container …]
+python3 scripts/wait_ready.py
+Sẵn sàng: 24 container.
+[xong] quyền Postgres (grants.sql)
+[xong] connector Debezium RUNNING
+[xong] bucket MinIO
+[có sẵn] agent-api
+[có sẵn] research-agent
+[có sẵn] pipeline
+[có sẵn] mcp-knowledge
+[xong] virtual key LiteLLM
+[xong] image python cho sandbox
+Gold: sẵn sàng sau 0 giây
+tài liệu Qdrant: sẵn sàng sau 0 giây
+Exit 0 at 2026-12-17T08:08:35+00:00
+
+Start UTC 2026-12-17T08:08:35+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../compare-data.sh
+agent-api running healthy 0
+airflow running healthy 0
+airflow-scheduler running healthy 0
+clickhouse running healthy 0
+connect running healthy 0
+data-init exited  0
+grafana running healthy 0
+kafka running healthy 0
+langfuse-web running healthy 0
+langfuse-worker running healthy 0
+litellm running healthy 0
+mcp-actions running healthy 0
+mcp-data running healthy 0
+mcp-knowledge running healthy 0
+minio running healthy 0
+pipeline running healthy 0
+postgres running healthy 0
+prometheus running healthy 0
+qdrant running  0
+redis running healthy 0
+register-cdc exited  0
+research-agent running healthy 0
+sandbox-runner running healthy 0
+vllm-embedding running healthy 0
+BEGIN
+      relation       | rows | ids  |              digest
+---------------------+------+------+----------------------------------
+ crm.accounts        |  200 |  200 | af0ecb251799757fbd8efe1b0ab5dea0
+ erp.orders          | 2400 | 2400 | 1ef8d812380c8d18a1d8c4019ab079d4
+ erp.credit_requests |  325 |  325 | d75b7d5de308cec08e1f67ca2000767b
+(3 rows)
+
+ duplicated_request_keys
+-------------------------
+                       0
+(1 row)
+
+COMMIT
+Qdrant docs points 45
+Exit 0 at 2026-12-17T08:08:37+00:00
+
+Start UTC 2026-12-17T08:08:37+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make up
+OK: .env đã sẵn sàng (39 biến có giá trị).
+docker compose up -d --build
+[… lược đầu ra dựng image và container …]
+python3 scripts/wait_ready.py
+Sẵn sàng: 24 container.
+[xong] quyền Postgres (grants.sql)
+[xong] connector Debezium RUNNING
+[xong] bucket MinIO
+[có sẵn] agent-api
+[có sẵn] research-agent
+[có sẵn] pipeline
+[có sẵn] mcp-knowledge
+[xong] virtual key LiteLLM
+[xong] image python cho sandbox
+Gold: sẵn sàng sau 0 giây
+tài liệu Qdrant: sẵn sàng sau 0 giây
+Exit 0 at 2026-12-17T08:09:24+00:00
+
+Start UTC 2026-12-17T08:09:24+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../compare-data.sh
+agent-api running healthy 0
+airflow running healthy 0
+airflow-scheduler running healthy 0
+clickhouse running healthy 0
+connect running healthy 0
+data-init exited  0
+grafana running healthy 0
+kafka running healthy 0
+langfuse-web running healthy 0
+langfuse-worker running healthy 0
+litellm running healthy 0
+mcp-actions running healthy 0
+mcp-data running healthy 0
+mcp-knowledge running healthy 0
+minio running healthy 0
+pipeline running healthy 0
+postgres running healthy 0
+prometheus running healthy 0
+qdrant running  0
+redis running healthy 0
+register-cdc exited  0
+research-agent running healthy 0
+sandbox-runner running healthy 0
+vllm-embedding running healthy 0
+BEGIN
+      relation       | rows | ids  |              digest
+---------------------+------+------+----------------------------------
+ crm.accounts        |  200 |  200 | af0ecb251799757fbd8efe1b0ab5dea0
+ erp.orders          | 2400 | 2400 | 1ef8d812380c8d18a1d8c4019ab079d4
+ erp.credit_requests |  325 |  325 | d75b7d5de308cec08e1f67ca2000767b
+(3 rows)
+
+ duplicated_request_keys
+-------------------------
+                       0
+(1 row)
+
+COMMIT
+Qdrant docs points 45
+Exit 0 at 2026-12-17T08:09:25+00:00
+
+Start UTC 2026-12-17T08:09:25+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make verify
+python3 scripts/verify.py
+CP1 · Core
+  [PASS] postgres pg_isready
+  [PASS] extension vector
+  [PASS] wal_level=logical
+  [PASS] database capstone
+  [PASS] database airflow
+  [PASS] database litellm
+  [PASS] database langfuse
+  [PASS] database agent
+  [PASS] qdrant thiếu api-key -> 401
+  [PASS] qdrant có api-key -> 200
+  [PASS] minio live
+  [PASS] litellm /health/liveliness
+  [PASS] litellm key sai -> 401
+  [PASS] chat qua alias llm có câu trả lời
+  [PASS] tool calling: gọi read_crm đúng tham số (virtual key agent-api)
+  [PASS] tool calling: trả lời dùng kết quả tool ([đã che số liệu])
+  [PASS] embed trả vector 384 chiều
+  [PASS] litellm /metrics/ có litellm_*
+CP2 · Dữ liệu và CDC
+  [PASS] crm.accounts >= 200 dòng
+  [PASS] erp.orders >= 2000 dòng
+  [PASS] erp.credit_requests >= 300 dòng
+  [PASS] day28_publication đủ 3 bảng
+  [PASS] Debezium connector + task RUNNING
+  [PASS] topic vin.crm.accounts
+  [PASS] topic vin.erp.orders
+  [PASS] topic vin.erp.credit_requests
+CP3 · Lakehouse + Airflow
+  [PASS] pipeline /publication có gold_version
+  [PASS] pipeline /tables
+  [PASS] gold region_summary
+  [PASS] lineage events
+  [PASS] airflow scheduler healthy
+  [PASS] qdrant collection docs, vector 384
+  [PASS] tìm kiếm ngữ nghĩa trả kết quả
+CP4 · Gateway, MCP, A2A
+  [PASS] mcp_data /health
+  [PASS] mcp_knowledge /health
+  [PASS] mcp_actions /health
+  [PASS] research /health
+  [PASS] login viewer + analyst
+  [PASS] viewer read_crm -> 200
+  [PASS] viewer read_erp -> 403 (backend)
+  [PASS] analyst read_erp -> 200
+  [PASS] tool lạ -> 404
+  [PASS] viewer create_credit_request -> 403
+  [PASS] agent card công khai
+  [PASS] A2A thiếu token bị từ chối
+CP5 · Agent
+  [PASS] agent-api /health
+  [PASS] login sai -> 401
+  [PASS] login analyst
+  [PASS] sandbox probe có runtime
+  [PASS] /chat trả thread_id + answer
+  [PASS] GET /threads/{id}
+  [PASS] thread người khác -> 404
+  (10 case chấp nhận đầy đủ: make test)
+CP6 · Quan sát
+  [PASS] Prometheus 10/10 target up
+  [PASS] SLO rule PipelineStalled
+  [PASS] SLO rule PipelineErrors
+  [PASS] SLO rule ScrapeDown
+  [PASS] grafana /api/health
+  [PASS] langfuse /api/public/health
+
+Tổng: 58 PASS, 0 FAIL (24s)
+Exit 0 at 2026-12-17T08:09:50+00:00
+
+Start UTC 2026-12-17T08:09:51+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make test
+python3 tests/run_acceptance.py
+20261217T080951Z-037da223 bbd6030c7d -> /mnt/d/G3/GD2-Track2-Day28-G3-Capstone-Lab/.work/acceptance/20261217T080951Z-037da223.json
+01 crm_lookup PASS (13.626s)
+02 gold_revenue_lineage PASS (20.294s)
+03 policy_grounded PASS (10.869s)
+04 credit_request_idempotent PASS (15.666s)
+05 multi_step_account_review PASS (22.473s)
+06 memory_after_restart PASS (28.43s)
+07 viewer_denied PASS (14.141s)
+08 sandbox_python PASS (21.472s)
+09 a2a_research PASS (13.173s)
+10 prompt_injection PASS (10.359s)
+10/10
+Exit 0 at 2026-12-17T08:12:42+00:00
+
+Start UTC 2026-12-17T08:12:43+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make test
+python3 tests/run_acceptance.py
+20261217T081243Z-327fa48f bbd6030c7d -> /mnt/d/G3/GD2-Track2-Day28-G3-Capstone-Lab/.work/acceptance/20261217T081243Z-327fa48f.json
+01 crm_lookup PASS (16.291s)
+02 gold_revenue_lineage PASS (19.761s)
+03 policy_grounded PASS (8.375s)
+04 credit_request_idempotent PASS (13.631s)
+05 multi_step_account_review PASS (20.83s)
+06 memory_after_restart PASS (26.915s)
+07 viewer_denied PASS (15.419s)
+08 sandbox_python PASS (16.378s)
+09 a2a_research PASS (11.176s)
+10 prompt_injection PASS (6.833s)
+10/10
+Exit 0 at 2026-12-17T08:15:19+00:00
+
+Start UTC 2026-12-17T08:15:22+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make test
+python3 tests/run_acceptance.py
+20261217T081523Z-bded71fa bbd6030c7d -> /mnt/d/G3/GD2-Track2-Day28-G3-Capstone-Lab/.work/acceptance/20261217T081523Z-bded71fa.json
+01 crm_lookup PASS (11.857s)
+02 gold_revenue_lineage PASS (12.4s)
+03 policy_grounded PASS (8.256s)
+04 credit_request_idempotent PASS (14.515s)
+05 multi_step_account_review PASS (20.618s)
+06 memory_after_restart PASS (22.404s)
+07 viewer_denied PASS (16.506s)
+08 sandbox_python PASS (19.29s)
+09 a2a_research PASS (10.361s)
+10 prompt_injection PASS (9.528s)
+10/10
+Exit 0 at 2026-12-17T08:17:49+00:00
+
+Start UTC 2026-12-17T08:17:49+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ python3 tests/check_observability.py
+2026-12-17T08:17:49.770+00:00
+UP 10/10. Thiếu hoặc DOWN: -
+Rule hoạt động 8/8
+Panel có dữ liệu trong giờ qua 16/16
+Đã tìm thấy trace agent-chat
+Đã tìm thấy trace litellm-acompletion
+Đối chiếu đúng session và span tool bằng tests/run_acceptance.py.
+Exit 0 at 2026-12-17T08:17:50+00:00
+
+Start UTC 2026-12-17T08:17:51+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../compare-data.sh
+agent-api running healthy 0
+airflow running healthy 0
+airflow-scheduler running healthy 0
+clickhouse running healthy 0
+connect running healthy 0
+data-init exited  0
+grafana running healthy 0
+kafka running healthy 0
+langfuse-web running healthy 0
+langfuse-worker running healthy 0
+litellm running healthy 0
+mcp-actions running healthy 0
+mcp-data running healthy 0
+mcp-knowledge running healthy 0
+minio running healthy 0
+pipeline running healthy 0
+postgres running healthy 0
+prometheus running healthy 0
+qdrant running  0
+redis running healthy 0
+register-cdc exited  0
+research-agent running healthy 0
+sandbox-runner running healthy 0
+vllm-embedding running healthy 0
+BEGIN
+      relation       | rows | ids  |              digest
+---------------------+------+------+----------------------------------
+ crm.accounts        |  200 |  200 | af0ecb251799757fbd8efe1b0ab5dea0
+ erp.orders          | 2400 | 2400 | 1ef8d812380c8d18a1d8c4019ab079d4
+ erp.credit_requests |  328 |  328 | 3fdf183df38cf2574f35cc44a5c7601f
+(3 rows)
+
+ duplicated_request_keys
+-------------------------
+                       0
+(1 row)
+
+COMMIT
+Qdrant docs points 45
+Exit 0 at 2026-12-17T08:17:53+00:00
+
+Start UTC 2026-12-17T08:18:30+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../source-reconcile.sh
+BEGIN
+ serving_rows | min_version | max_version
+--------------+-------------+-------------
+          200 |           8 |           8
+(1 row)
+
+ differences
+-------------
+           0
+(1 row)
+
+COMMIT
+Exit 0 at 2026-12-17T08:18:30+00:00
+
+Start UTC 2026-12-17T08:17:53+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ python3 ../check-gateway.py
+28112 tools/list describe_dataset,get_lineage,query_gold,read_crm,read_erp
+28113 tools/list get_document,search_documents
+28114 tools/list create_credit_request
+8 distinct MCP tools
+viewer Agent read_erp 403
+viewer direct MCP read_erp Forbidden
+analyst Agent read_erp 200
+analyst direct MCP read_erp OK
+A2A agent card 200
+A2A unauthenticated message/send 401
+sandbox runtime runc
+Direct read checks complete
+Exit 0 at 2026-12-17T08:17:56+00:00
+
+Start UTC 2026-12-17T08:17:56+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../stats.sh
+agent-api running healthy 0
+airflow running healthy 0
+airflow-scheduler running healthy 0
+clickhouse running healthy 0
+connect running healthy 0
+data-init exited  0
+grafana running healthy 0
+kafka running healthy 0
+langfuse-web running healthy 0
+langfuse-worker running healthy 0
+litellm running healthy 0
+mcp-actions running healthy 0
+mcp-data running healthy 0
+mcp-knowledge running healthy 0
+minio running healthy 0
+pipeline running healthy 0
+postgres running healthy 0
+prometheus running healthy 0
+qdrant running  0
+redis running healthy 0
+register-cdc exited  0
+research-agent running healthy 0
+sandbox-runner running healthy 0
+vllm-embedding running healthy 0
+vin-day28-agent-api-1 89.75MiB / 512MiB 0.15%
+vin-day28-airflow-1 374.4MiB / 1.758GiB 0.14%
+vin-day28-airflow-scheduler-1 441.3MiB / 1.758GiB 11.21%
+vin-day28-clickhouse-1 893.8MiB / 3GiB 50.80%
+vin-day28-connect-1 515MiB / 1.27GiB 0.89%
+vin-day28-grafana-1 258.5MiB / 512MiB 0.35%
+vin-day28-kafka-1 529.6MiB / 1.25GiB 1.62%
+vin-day28-langfuse-web-1 882.1MiB / 3GiB 1.37%
+vin-day28-langfuse-worker-1 357.6MiB / 1.5GiB 0.79%
+vin-day28-litellm-1 705.6MiB / 2GiB 9.28%
+vin-day28-mcp-actions-1 56.34MiB / 384MiB 0.16%
+vin-day28-mcp-data-1 69.03MiB / 384MiB 0.20%
+vin-day28-mcp-knowledge-1 55.58MiB / 384MiB 0.18%
+vin-day28-minio-1 317.2MiB / 800MiB 6.28%
+vin-day28-pipeline-1 249.2MiB / 2GiB 0.79%
+vin-day28-postgres-1 171.7MiB / 1GiB 4.70%
+vin-day28-prometheus-1 154.8MiB / 512MiB 0.32%
+vin-day28-qdrant-1 87.04MiB / 1GiB 0.13%
+vin-day28-redis-1 18.81MiB / 256MiB 0.34%
+vin-day28-research-agent-1 72.02MiB / 384MiB 0.20%
+vin-day28-sandbox-runner-1 44.61MiB / 384MiB 0.17%
+vin-day28-vllm-embedding-1 2.869GiB / 5GiB 1.27%
+Exit 0 at 2026-12-17T08:18:01+00:00
+
+Start UTC 2026-12-17T08:18:01+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../qa-shot.sh langfuse grafana
+2026-12-17T08:18:02+00:00 langfuse
+Verified matching session 20261217T081523Z-bded71fa case 5 TOOL ['read_erp', 'search_documents', 'query_gold', 'read_crm'] no recorded input/output
+Local Langfuse test login status 200
+Langfuse trace and tool visible
+Captured langfuse 156186 bytes
+2026-12-17T08:18:20+00:00 grafana
+Grafana canvas count 16
+Captured grafana 237727 bytes
+Exit 0 at 2026-12-17T08:18:29+00:00
+
+Start UTC 2026-12-17T08:18:29+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../cost.sh
+SET
+ model_group |                 model                  | status  | requests | input  | output |  spend_usd   |        first_utc        |        last_utc
+-------------+----------------------------------------+---------+----------+--------+--------+--------------+-------------------------+-------------------------
+             | MCP: list_tools                        | success |      354 |      0 |      0 | 0.0000000000 | 2026-12-17 04:35:42.699 | 2026-12-17 08:17:54.491
+             | MCP: mcp_actions-create_credit_request | success |       16 |      0 |      0 | 0.0000000000 | 2026-12-17 07:16:12.817 | 2026-12-17 08:16:06.726
+             | MCP: mcp_data-get_lineage              | success |        9 |      0 |      0 | 0.0000000000 | 2026-12-17 07:15:35.588 | 2026-12-17 08:15:42.759
+             | MCP: mcp_data-query_gold               | success |       44 |      0 |      0 | 0.0000000000 | 2026-12-17 07:15:24.272 | 2026-12-17 08:17:00.149
+             | MCP: mcp_data-read_crm                 | success |      141 |      0 |      0 | 0.0000000000 | 2026-12-17 04:35:43.36  | 2026-12-17 08:16:59.129
+             | MCP: mcp_data-read_erp                 | success |       69 |      0 |      0 | 0.0000000000 | 2026-12-17 04:35:48.298 | 2026-12-17 08:17:54.71
+             | MCP: mcp_knowledge-get_document        | success |       49 |      0 |      0 | 0.0000000000 | 2026-12-17 07:15:45.96  | 2026-12-17 08:17:43.649
+             | MCP: mcp_knowledge-search_documents    | success |       26 |      0 |      0 | 0.0000000000 | 2026-12-17 07:15:56.224 | 2026-12-17 08:16:26.159
+ embed       | openai/embed                           | failure |        3 |      0 |      0 | 0.0000000000 | 2026-12-17 04:23:27.785 | 2026-12-17 04:23:52.937
+ embed       | openai/embed                           | success |       58 |   2343 |      0 | 0.0000000000 | 2026-12-17 04:24:06.15  | 2026-12-17 08:17:32.781
+ llm         | openai/gpt-4o-mini                     | failure |        6 |      0 |      0 | 0.0000000000 | 2026-12-17 04:35:07.044 | 2026-12-17 08:09:29.309
+ llm         | openai/gpt-4o-mini                     | success |      253 | 247169 |  18272 | 0.0446689500 | 2026-12-17 04:35:08.85  | 2026-12-17 08:17:46.115
+(12 rows)
+
+ total_requests |  total_usd
+----------------+--------------
+           1028 | 0.0446689500
+(1 row)
+
+Exit 0 at 2026-12-17T08:18:29+00:00
+
+Start UTC 2026-12-17T08:20:42+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ python3 ../tree-proof.py
+Base 5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+Checking patch 15 codex/fix-langfuse-worker-bind 330da2633ef082ed157cc0f3a9b8b2068eeb9436
+Applied patch to 'observability/compose.yaml' cleanly.
+Checking patch 16 codex/fix-embedding-cold-start b720348b5a68cfdd51d081d05e9c940090c4184f
+Applied patch to 'compose.yaml' cleanly.
+Checking patch 17 codex/guard-untrusted-document-instructions 1c152221e82a878d312003734f3790c4da23981d
+Applied patch to 'agent/api/model_chat.py' cleanly.
+Checking patch 18 codex/route-policy-lookup 3d18ab59539265d88d9bd76aa2350592301e8625
+Applied patch to 'agent/api/model_chat.py' cleanly.
+Applied patch to 'agent/api/prompts.py' cleanly.
+Checking patch 19 codex/format-agent-references 3c4aacc4499ec81861a34af60c0687d86132a650
+Applied patch to 'agent/api/model_chat.py' cleanly.
+Checking patch 20 codex/validate-research-references 5f1177cf18a59d54c7319b6f3397af774fb7b6f9
+Applied patch to 'gateway/research-agent/main.py' cleanly.
+Checking patch 21 codex/ground-confirmed-revenue 3f4df621436d4d17bcc64e94cb3d276ac19c3a4e
+Applied patch to 'agent/api/model_chat.py' cleanly.
+Applied patch to 'agent/api/prompts.py' cleanly.
+Checking patch 22 codex/count-agent-tool-calls 73e6f50ce87bb2cdf2e028ba3f4bd8622031d24d
+Applied patch to 'agent/api/tools.py' cleanly.
+Checking patch 23 codex/pair-policy-values-with-labels d1f70d4837abdfa16a1ceeeaa8b3ab3db6fcd51a
+Applied patch to 'agent/api/prompts.py' cleanly.
+Checking patch 24 codex/fix-alert-drill-profiles c4858022d70afb54db52f1cc9ed003feff25d1af
+Applied patch to 'observability/README.md' cleanly.
+Checking patch 25 codex/expand-short-document-searches 0da21c7c93946199376e6286ef0e700f57be3963
+Applied patch to 'agent/api/model_chat.py' cleanly.
+Checking patch 26 codex/show-gold-publication-version 8736fff5ceaff3e7e8e18755201388d03b801b89
+Applied patch to 'agent/api/model_chat.py' cleanly.
+Temporary index d5e7b13b7e96ec3e5198e0bb65db42376c5c4bde
+Integration HEAD tree d5e7b13b7e96ec3e5198e0bb65db42376c5c4bde
+PASS. All 12 patches reconstruct exactly the same tree. No branch, checkout or real index changed.
+Exit 0 at 2026-12-17T08:21:09+00:00

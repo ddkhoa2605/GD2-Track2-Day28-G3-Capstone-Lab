@@ -1,0 +1,177 @@
+CP7 · Máy Khánh, ổ D · Ubuntu trong WSL2
+$ git clone https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git g3-cp7
+$ cd g3-cp7
+$ git rev-parse --short HEAD
+07fae2b
+
+Dùng môi trường ảo g3-integration, sao chép .llm.env cục bộ sau khi kiểm tra git check-ignore. Tạo .env riêng. Đặt COMPOSE_PROJECT_NAME=g3-cp7-07fae2b và COMPOSE_PARALLEL_LIMIT=1 khi dựng. Không đưa tệp môi trường vào Git.
+
+Start UTC 2026-12-17T10:39:45+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ make env
+OK: .env đã sẵn sàng (39 biến có giá trị).
+Exit 0 at 2026-12-17T10:39:46+00:00
+
+Start UTC 2026-12-17T10:39:46+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ bash ../final-inventory.sh
+Clean tracked files and no untracked files
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git
+main
+07fae2b28187ef0d1b558223020769a7194eea94
+.env
+.llm.env
+g3-cp7-07fae2b
+g3-cp7-07fae2b_kafka_data
+g3-cp7-07fae2b_minio_data
+g3-cp7-07fae2b_obs-clickhouse
+g3-cp7-07fae2b_obs-grafana
+g3-cp7-07fae2b_obs-prometheus
+g3-cp7-07fae2b_obs-redis
+g3-cp7-07fae2b_pg_data
+g3-cp7-07fae2b_qdrant_data
+Project volumes before start: 0
+No existing container or volume for this clone.
+Exit 0 at 2026-12-17T10:39:50+00:00
+
+Start UTC 2026-12-17T10:39:50+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ make models
+python3 infra/embedding/download_model.py
+Tải sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 -> /mnt/d/G3/g3-cp7/models/paraphrase-multilingual-MiniLM-L12-v2
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+OK: /mnt/d/G3/g3-cp7/models/paraphrase-multilingual-MiniLM-L12-v2 (476 MiB, 384 chiều)
+Exit 0 at 2026-12-17T10:40:51+00:00
+
+Start UTC 2026-12-17T10:40:51+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ git rev-parse origin/main:tests HEAD:tests
+52481894d038d07b07119c2aef2d4154ada746d8
+52481894d038d07b07119c2aef2d4154ada746d8
+Exit 0 at 2026-12-17T10:40:52+00:00
+
+Start UTC 2026-12-17T10:40:52+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ bash ../final-inventory.sh
+Clean tracked files and no untracked files
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git
+main
+07fae2b28187ef0d1b558223020769a7194eea94
+.env
+.llm.env
+g3-cp7-07fae2b
+g3-cp7-07fae2b_kafka_data
+g3-cp7-07fae2b_minio_data
+g3-cp7-07fae2b_obs-clickhouse
+g3-cp7-07fae2b_obs-grafana
+g3-cp7-07fae2b_obs-prometheus
+g3-cp7-07fae2b_obs-redis
+g3-cp7-07fae2b_pg_data
+g3-cp7-07fae2b_qdrant_data
+Project volumes before start: 0
+No existing container or volume for this clone.
+Exit 0 at 2026-12-17T10:40:57+00:00
+
+Start UTC 2026-12-17T10:41:06+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ bash ../p7facts.sh
+Environment: 2026-12-17T17:41:06+07:00
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git
+main
+07fae2b
+07fae2b28187ef0d1b558223020769a7194eea94
+52481894d038d07b07119c2aef2d4154ada746d8
+52481894d038d07b07119c2aef2d4154ada746d8
+Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+Filesystem      Size  Used Avail Use% Mounted on
+D:\             276G  154G  122G  56% /mnt/d
+Docker server 29.9.3/amd64
+Docker RAM 13073268736 bytes; CPU 8; default runtime runc
+Docker Compose version v5.7.1
+git version 2.53.0
+GNU Make 4.4.1
+Python 3.14.4
+jq-1.8.1
+curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.10
+g3-cp7-07fae2b
+g3-cp7-07fae2b_kafka_data
+g3-cp7-07fae2b_minio_data
+g3-cp7-07fae2b_obs-clickhouse
+g3-cp7-07fae2b_obs-grafana
+g3-cp7-07fae2b_obs-prometheus
+g3-cp7-07fae2b_obs-redis
+g3-cp7-07fae2b_pg_data
+g3-cp7-07fae2b_qdrant_data
+Provider key present; Langfuse key length = 64 hex characters
+Exit 0 at 2026-12-17T10:41:15+00:00
+
+Start UTC 2026-12-17T10:41:16+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ python3 -m unittest discover -s tests -q
+----------------------------------------------------------------------
+Ran 19 tests in 4.777s
+
+OK
+Exit 0 at 2026-12-17T10:41:25+00:00
+
+Giá trị băm của tests/ lấy từ origin/main và HEAD theo thứ tự trên. Thư mục làm việc không có thay đổi mã nguồn.
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../p7facts.sh
+set -euo pipefail
+echo "Environment: $(date -Is)"
+git remote get-url origin
+git branch --show-current
+git rev-parse --short HEAD
+git rev-parse HEAD
+git status --short
+git rev-parse origin/main:tests HEAD:tests
+uname -srm
+grep PRETTY_NAME /etc/os-release
+df -h /mnt/d
+docker version --format 'Docker server {{.Server.Version}}/{{.Server.Arch}}'
+docker info --format 'Docker RAM {{.MemTotal}} bytes; CPU {{.NCPU}}; default runtime {{.DefaultRuntime}}'
+docker compose version
+git --version
+make --version | head -n 1
+python3 --version
+jq --version
+curl --version | head -n 1
+docker compose --profile '*' config --format json | jq -er '.name, (.volumes[] | .name)'
+python3 - <<'PY'
+from pathlib import Path
+import re
+def read(p):
+    return dict(l.strip().split("=",1) for l in Path(p).read_text(encoding='utf-8-sig').splitlines() if "=" in l and not l.startswith("#"))
+llm=read('.llm.env')
+assert llm.get('LLM_API_KEY')
+v=llm.get('LLM_MODEL','')
+if re.fullmatch(r'(?:openai/)?gpt-[a-z0-9.-]{1,30}',v):print("LLM_MODEL",v)
+assert re.fullmatch(r'[0-9a-fA-F]{64}',read('.env')['LANGFUSE_ENCRYPTION_KEY'])
+print("Provider key present; Langfuse key length = 64 hex characters")
+PY
+
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../final-inventory.sh
+set -euo pipefail
+project="g3-cp7-$(git rev-parse --short=7 HEAD)"
+test "$COMPOSE_PROJECT_NAME" = "$project"
+test -z "$(git status --porcelain)"
+echo "Clean tracked files and no untracked files"
+git remote get-url origin
+git branch --show-current
+git rev-parse HEAD
+git check-ignore .env .llm.env
+test -s .llm.env
+test -s .env
+docker compose --profile '*' config --format json | jq -er '.name, (.volumes[] | .name)'
+test "$(docker compose --profile '*' config --format json | jq -er .name)" = "$project"
+count=$(docker volume ls -q --filter "label=com.docker.compose.project=$project" | wc -l)
+echo "Project volumes before start: $count"
+test "$count" = 0
+test -z "$(docker ps -aq --filter "label=com.docker.compose.project=$project")"
+while read -r vol; do
+    [[ "$vol" = "$project"_* ]]
+    if docker volume ls --format '{{.Name}}' | grep -Fxq "$vol"; then echo 'Existing volume!'; exit 1; fi
+done < <(docker compose --profile '*' config --format json | jq -er '.volumes[].name')
+echo 'No existing container or volume for this clone.'

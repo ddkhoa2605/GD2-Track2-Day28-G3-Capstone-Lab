@@ -1,0 +1,50 @@
+Start UTC 2026-12-17T11:20:29+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ bash ../stats.sh
+agent-api running healthy 0
+airflow running healthy 0
+airflow-scheduler running healthy 0
+clickhouse running healthy 0
+connect running healthy 0
+data-init exited  0
+grafana running healthy 0
+kafka running healthy 0
+langfuse-web running healthy 0
+langfuse-worker running healthy 0
+litellm running healthy 0
+mcp-actions running healthy 0
+mcp-data running healthy 0
+mcp-knowledge running healthy 0
+minio running healthy 0
+pipeline running healthy 0
+postgres running healthy 0
+prometheus running healthy 0
+qdrant running  0
+redis running healthy 0
+register-cdc exited  0
+research-agent running healthy 0
+sandbox-runner running healthy 0
+vllm-embedding running healthy 0
+g3-cp7-07fae2b-agent-api-1 90.57MiB / 512MiB 0.35%
+g3-cp7-07fae2b-airflow-1 609.5MiB / 1.758GiB 0.23%
+g3-cp7-07fae2b-airflow-scheduler-1 492.8MiB / 1.758GiB 10.17%
+g3-cp7-07fae2b-clickhouse-1 959.6MiB / 3GiB 12.42%
+g3-cp7-07fae2b-connect-1 415.5MiB / 1.27GiB 7.20%
+g3-cp7-07fae2b-grafana-1 119.8MiB / 512MiB 0.56%
+g3-cp7-07fae2b-kafka-1 636MiB / 1.25GiB 138.05%
+g3-cp7-07fae2b-langfuse-web-1 920.3MiB / 3GiB 10.37%
+g3-cp7-07fae2b-langfuse-worker-1 372.1MiB / 1.5GiB 5.97%
+g3-cp7-07fae2b-litellm-1 1.011GiB / 2GiB 1.75%
+g3-cp7-07fae2b-mcp-actions-1 47.19MiB / 384MiB 0.98%
+g3-cp7-07fae2b-mcp-data-1 60.22MiB / 384MiB 0.54%
+g3-cp7-07fae2b-mcp-knowledge-1 48.77MiB / 384MiB 0.38%
+g3-cp7-07fae2b-minio-1 208.3MiB / 800MiB 0.04%
+g3-cp7-07fae2b-pipeline-1 412.1MiB / 2GiB 32.12%
+g3-cp7-07fae2b-postgres-1 163.1MiB / 1GiB 3.66%
+g3-cp7-07fae2b-prometheus-1 66.18MiB / 512MiB 0.52%
+g3-cp7-07fae2b-qdrant-1 91.05MiB / 1GiB 0.36%
+g3-cp7-07fae2b-redis-1 24.97MiB / 256MiB 1.30%
+g3-cp7-07fae2b-research-agent-1 55.63MiB / 384MiB 35.26%
+g3-cp7-07fae2b-sandbox-runner-1 41.4MiB / 384MiB 4.05%
+g3-cp7-07fae2b-vllm-embedding-1 2.956GiB / 5GiB 3.32%
+Exit 0 at 2026-12-17T11:20:35+00:00

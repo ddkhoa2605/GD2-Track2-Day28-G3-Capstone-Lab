@@ -1,0 +1,10 @@
+Start UTC 2026-12-17T11:21:09+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ python3 ../check-tool-metric.py
+up{job="agent-api"} => 1
+sum(day28_agent_chats_total) => 7
+sum(day28_agent_tool_denied_total) => 5
+count(day28_agent_tool_calls_total) => 10
+sum(day28_agent_tool_calls_total) => 11
+count(increase(day28_agent_tool_calls_total[5m]) > 0) => 9
+Exit 0 at 2026-12-17T11:21:09+00:00

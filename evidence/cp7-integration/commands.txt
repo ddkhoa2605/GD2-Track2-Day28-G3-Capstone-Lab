@@ -1,0 +1,78 @@
+Bộ lệnh bổ sung · thực hiện từ gốc clone trong WSL2. Đầu ra gốc đã lọc bí mật, lược khoảng trắng cuối dòng và thay nhãn thread trong JSON. Không sửa tests/. Phần tên file .log bên dưới chỉ vị trí đối chiếu.
+
+Hai lần make up và make verify đều dùng đúng Makefile. Mỗi lần make up tự gọi infra/litellm/bootstrap.py trước kiểm tra CP1. Lệnh chạy đủ ca tương ứng với make test, truyền thêm thư mục kết quả theo yêu cầu. Trình ghi log bên ngoài gắn giờ UTC, commit và mã thoát vào kết quả của từng lệnh.
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../p7test-one.sh
+set -eu -o pipefail
+date -Is
+git rev-parse --short HEAD
+echo '$ python3 tests/run_acceptance.py --output-dir evidence/cp7-integration'
+rc=0
+python3 tests/run_acceptance.py --output-dir evidence/cp7-integration || rc=$?
+echo "exit=$rc"
+exit "$rc"
+
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../compare-data.sh
+set -euo pipefail
+docker compose --profile '*' ps -a --format '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}' | sort
+docker compose exec -T postgres psql -X -U postgres -d capstone -v ON_ERROR_STOP=1 <<'SQL'
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SELECT 'crm.accounts' AS relation, count(*) AS rows, count(DISTINCT id) AS ids, md5(string_agg(md5(to_jsonb(t)::text),'' ORDER BY id)) AS digest FROM crm.accounts t
+UNION ALL SELECT 'erp.orders',count(*),count(DISTINCT id),md5(string_agg(md5(to_jsonb(t)::text),'' ORDER BY id)) FROM erp.orders t
+UNION ALL SELECT 'erp.credit_requests',count(*),count(DISTINCT id),md5(string_agg(md5(to_jsonb(t)::text),'' ORDER BY id)) FROM erp.credit_requests t;
+SELECT count(*) AS duplicated_request_keys FROM
+(SELECT idempotency_key FROM erp.credit_requests GROUP BY idempotency_key HAVING count(*) > 1) d;
+COMMIT;
+SQL
+python3 - <<'PY'
+import json,urllib.request
+env = dict(l.split("=",1) for l in open(".env").read().splitlines() if "=" in l)
+req=urllib.request.Request("http://127.0.0.1:28107/collections/docs",headers={"api-key":env["QDRANT_API_KEY"]})
+with urllib.request.urlopen(req,timeout=15) as r:
+    print("Qdrant docs points",json.load(r)["result"]["points_count"])
+PY
+
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../source-reconcile.sh
+set -eu -o pipefail
+docker compose --profile '*' exec -T postgres psql -X -U postgres -d capstone -v ON_ERROR_STOP=1 <<'SQL'
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SELECT count(*) AS serving_rows, min(gold_version) AS min_version, max(gold_version) AS max_version
+FROM serving.account_features;
+WITH expected AS (
+  SELECT a.id, a.display_name, a.region, a.segment, a.status, a.credit_vnd,
+    (SELECT count(*) FROM erp.orders o WHERE o.account_id=a.id AND o.status='confirmed'),
+    (SELECT coalesce(sum(amount_vnd),0) FROM erp.orders o WHERE o.account_id=a.id AND o.status='confirmed'),
+    (SELECT count(*) FROM erp.credit_requests r WHERE r.account_id=a.id AND r.status='submitted')
+  FROM crm.accounts a
+), published AS (
+  SELECT account_id, display_name, region, segment, status, credit_vnd,
+    confirmed_orders, confirmed_total_vnd, open_credit_requests
+  FROM serving.account_features
+)
+SELECT count(*) AS differences
+FROM ((TABLE expected EXCEPT ALL TABLE published) UNION ALL (TABLE published EXCEPT ALL TABLE expected)) d;
+COMMIT;
+SQL
+
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../stats.sh
+set -euo pipefail
+docker compose --profile '*' ps -a --format '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}' | sort
+docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.CPUPerc}}' $(docker compose --profile '*' ps -q --status running) | sort
+
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../cost.sh
+set -euo pipefail
+docker compose --profile '*' exec -T postgres psql -X -U postgres -d litellm -v ON_ERROR_STOP=1 <<'SQL'
+SET TIME ZONE 'UTC';
+SELECT model_group, model, status, count(*) AS requests,
+       sum(prompt_tokens) AS input, sum(completion_tokens) AS output,
+       round(sum(spend)::numeric,10) AS spend_usd,
+       min("startTime") AS first_utc, max("endTime") AS last_utc
+FROM public."LiteLLM_SpendLogs"
+GROUP BY 1,2,3 ORDER BY 1,2,3;
+SELECT count(*) AS total_requests, round(sum(spend)::numeric,10) AS total_usd
+FROM public."LiteLLM_SpendLogs";
+SQL

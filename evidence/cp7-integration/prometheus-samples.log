@@ -1,0 +1,43 @@
+Đọc lại các mẫu tại thời điểm cố định qua /api/v1/query. Biểu thức dùng > 0 là phép đối chiếu, chưa thay đổi dashboard trên máy.
+
+Start UTC 2026-12-17T11:22:07+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ python3 ../p7sample.py
+2026-12-17T10:59:00Z
+max(day28_pipeline_published_seconds) 0
+time() - max(day28_pipeline_published_seconds) 1797505140
+time() - (max(day28_pipeline_published_seconds) > 0) absent
+sum(increase(litellm_spend_metric_total[1h])) or sum(increase(litellm_spend_metric[1h])) absent
+2026-12-17T11:01:00Z
+max(day28_pipeline_published_seconds) 1797505245.722287
+time() - max(day28_pipeline_published_seconds) 14.277713060379028
+time() - (max(day28_pipeline_published_seconds) > 0) 14.277713060379028
+sum(increase(litellm_spend_metric_total[1h])) or sum(increase(litellm_spend_metric[1h])) absent
+2026-12-17T11:07:00Z
+max(day28_pipeline_published_seconds) 1797505245.722287
+time() - max(day28_pipeline_published_seconds) 374.277713060379
+time() - (max(day28_pipeline_published_seconds) > 0) 374.277713060379
+sum(increase(litellm_spend_metric_total[1h])) or sum(increase(litellm_spend_metric[1h])) 0
+2026-12-17T11:20:36Z
+max(day28_pipeline_published_seconds) 1797506364.29171
+time() - max(day28_pipeline_published_seconds) 71.70829010009766
+time() - (max(day28_pipeline_published_seconds) > 0) 71.70829010009766
+sum(increase(litellm_spend_metric_total[1h])) or sum(increase(litellm_spend_metric[1h])) 0.014753799872499994
+2026-12-17T11:21:00Z
+max(day28_pipeline_published_seconds) 1797506364.29171
+time() - max(day28_pipeline_published_seconds) 95.70829010009766
+time() - (max(day28_pipeline_published_seconds) > 0) 95.70829010009766
+sum(increase(litellm_spend_metric_total[1h])) or sum(increase(litellm_spend_metric[1h])) 0.014832117067005438
+Exit 0 at 2026-12-17T11:22:08+00:00
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../p7sample.py
+import sys,datetime
+from pathlib import Path
+from urllib.parse import urlencode
+sys.path.insert(0,str(Path.cwd()/"tests"))
+from check_observability import prom
+for instant in ('2026-12-17T10:59:00Z','2026-12-17T11:01:00Z','2026-12-17T11:07:00Z','2026-12-17T11:20:36Z','2026-12-17T11:21:00Z'):
+    print(instant)
+    for q in ["max(day28_pipeline_published_seconds)","time() - max(day28_pipeline_published_seconds)","time() - (max(day28_pipeline_published_seconds) > 0)","sum(increase(litellm_spend_metric_total[1h])) or sum(increase(litellm_spend_metric[1h]))"]:
+        result=prom("/query?"+urlencode(dict(query=q,time=instant)))["result"]
+        print(q, result[0]["value"][1] if result else "absent")

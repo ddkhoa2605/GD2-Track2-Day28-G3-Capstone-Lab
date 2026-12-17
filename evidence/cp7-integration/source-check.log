@@ -1,0 +1,47 @@
+Sau cả ba lượt. Đối chiếu cây tests/ của origin/main lúc clone và HEAD. git diff --exit-code HEAD, kiểm tra git status với các tệp đã theo dõi, kiểm tra .env và .llm.env nằm ngoài Git.
+
+Start UTC 2026-12-17T11:20:36+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ bash ../p7checkcode.sh
+07fae2b28187ef0d1b558223020769a7194eea94
+52481894d038d07b07119c2aef2d4154ada746d8
+52481894d038d07b07119c2aef2d4154ada746d8
+.llm.env
+.env
+No tracked source changes or tracked environment files.
+agent-api running healthy 0
+airflow running healthy 0
+airflow-scheduler running healthy 0
+clickhouse running healthy 0
+connect running healthy 0
+data-init exited  0
+grafana running healthy 0
+kafka running healthy 0
+langfuse-web running healthy 0
+langfuse-worker running healthy 0
+litellm running healthy 0
+mcp-actions running healthy 0
+mcp-data running healthy 0
+mcp-knowledge running healthy 0
+minio running healthy 0
+pipeline running healthy 0
+postgres running healthy 0
+prometheus running healthy 0
+qdrant running  0
+redis running healthy 0
+register-cdc exited  0
+research-agent running healthy 0
+sandbox-runner running healthy 0
+vllm-embedding running healthy 0
+Exit 0 at 2026-12-17T11:20:40+00:00
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../p7checkcode.sh
+set -euo pipefail
+git rev-parse HEAD
+git diff --exit-code HEAD
+git status --short --untracked-files=no
+git rev-parse origin/main:tests HEAD:tests
+git check-ignore .llm.env .env
+test -z "$(git ls-files -- .llm.env .env)"
+echo "No tracked source changes or tracked environment files."
+docker compose --profile '*' ps -a --format '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}'|sort

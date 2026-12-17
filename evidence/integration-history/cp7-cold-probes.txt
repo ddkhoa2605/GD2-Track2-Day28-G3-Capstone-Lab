@@ -1,0 +1,245 @@
+Project g3-cp7-2f4943d, COMPOSE_PARALLEL_LIMIT=2. Dựng trên volume mới sau khi sửa thời gian chờ master của Airflow. Compose kết thúc trước khi chạy test do Langfuse Web unhealthy.
+
+Start UTC 2026-12-17T09:22:23.6403619Z
+Git HEAD 2f4943d216edbc66dfe7d428a3c8627b5d632d00
+$ git clone -c core.autocrlf=false --branch codex/g3-integration-khanh https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git D:\G3\cp7-2f4943d
+Cloning into 'D:\G3\cp7-2f4943d'...
+$ git rev-parse HEAD
+2f4943d216edbc66dfe7d428a3c8627b5d632d00
+Exit 0 at 2026-12-17T09:22:29.3425295Z
+
+Start UTC 2026-12-17T09:35:12+00:00
+Git HEAD 2f4943d216edbc66dfe7d428a3c8627b5d632d00
+$ bash ../final-inventory.sh
+Clean tracked files and no untracked files
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git
+codex/g3-integration-khanh
+2f4943d216edbc66dfe7d428a3c8627b5d632d00
+.env
+.llm.env
+g3-cp7-2f4943d
+g3-cp7-2f4943d_kafka_data
+g3-cp7-2f4943d_minio_data
+g3-cp7-2f4943d_obs-clickhouse
+g3-cp7-2f4943d_obs-grafana
+g3-cp7-2f4943d_obs-prometheus
+g3-cp7-2f4943d_obs-redis
+g3-cp7-2f4943d_pg_data
+g3-cp7-2f4943d_qdrant_data
+Project volumes before start: 0
+No existing container or volume for this clone.
+Exit 0 at 2026-12-17T09:35:16+00:00
+
+Start UTC 2026-12-17T09:35:16+00:00
+Git HEAD 2f4943d216edbc66dfe7d428a3c8627b5d632d00
+$ make up
+OK: .env đã sẵn sàng (39 biến có giá trị).
+docker compose up -d --build
+[… lược đầu ra dựng image và container …]
+dependency failed to start: container g3-cp7-2f4943d-langfuse-web-1 is unhealthy
+make: *** [Makefile:17: up] Error 1
+Exit 2 at 2026-12-17T09:41:21+00:00
+
+Start UTC 2026-12-17T09:41:49+00:00
+Git HEAD 2f4943d216edbc66dfe7d428a3c8627b5d632d00
+$ python3 ../cp7-langfuse.py
+langfuse-web running 2026-12-17T09:37:01.288560948Z unhealthy OOMKilled False failures 14
+2026-12-17T09:40:49.631072036Z -1 Health check exceeded timeout (5s)
+2026-12-17T09:41:05.714025942Z -1 Health check exceeded timeout (5s)
+2026-12-17T09:41:21.566922716Z -1 Health check exceeded timeout (5s)
+2026-12-17T09:41:37.003406275Z -1 Health check exceeded timeout (5s)
+2026-12-17T09:41:53.423299723Z -1 Health check exceeded timeout (5s)
+2026-12-17T09:38:28.720 migrations successful
+2026-12-17T09:38:43.724 Ready in 0ms
+airflow running 2026-12-17T09:36:45.796495049Z starting OOMKilled False failures 0
+connect running 2026-12-17T09:39:03.349416602Z starting OOMKilled False failures 13
+vllm-embedding running 2026-12-17T09:36:29.073890618Z starting OOMKilled False failures 0
+Langfuse /api/public/health?failIfDatabaseUnavailable=true 200 25.91 s
+Langfuse /api/public/health?failIfDatabaseUnavailable=true 200 0.08 s
+Exit 0 at 2026-12-17T09:42:27+00:00
+
+Start UTC 2026-12-17T09:43:20+00:00
+Git HEAD 2f4943d216edbc66dfe7d428a3c8627b5d632d00
+$ python3 ../cp7-langfuse.py
+langfuse-web running 2026-12-17T09:37:01.288560948Z unhealthy OOMKilled False failures 19
+2026-12-17T09:42:09.489412465Z -1 Health check exceeded timeout (5s)
+2026-12-17T09:42:26.660807679Z -1 Health check exceeded timeout (5s)
+2026-12-17T09:42:41.938021361Z -1 Health check exceeded timeout (5s)
+2026-12-17T09:42:57.677522807Z -1 Health check exceeded timeout (5s)
+2026-12-17T09:43:14.383573494Z -1 Health check exceeded timeout (5s)
+2026-12-17T09:38:43.724 Ready in 0ms
+airflow running 2026-12-17T09:36:45.796495049Z starting OOMKilled False failures 6
+connect running 2026-12-17T09:39:03.349416602Z unhealthy OOMKilled False failures 21
+vllm-embedding running 2026-12-17T09:36:29.073890618Z starting OOMKilled False failures 0
+Langfuse /api/public/health?failIfDatabaseUnavailable=true 200 0.08 s
+Langfuse /api/public/health?failIfDatabaseUnavailable=true 200 0.02 s
+Exit 0 at 2026-12-17T09:43:25+00:00
+
+Start UTC 2026-12-17T09:43:47+00:00
+Git HEAD 2f4943d216edbc66dfe7d428a3c8627b5d632d00
+$ python3 ../inspect-cold.py
+connect running 2026-12-17T09:39:03.349416602Z healthy OOMKilled False failures 0
+2026-12-17T09:43:34.184881997Z 22 ['error']
+2026-12-17T09:43:45.544087123Z 0 []
+2026-12-17T09:43:46 ['failed']
+2026-12-17T09:43:46 ['error']
+2026-12-17T09:43:46 ['failed']
+2026-12-17T09:43:46 ['failed']
+connect actual check inside container 0 1.16 s with docker exec
+airflow running 2026-12-17T09:36:45.796495049Z starting OOMKilled False failures 7
+2026-12-17T09:43:23.215375893Z 7 ['Failed to connect']
+2026-12-17T09:43:38.742802088Z 7 ['Failed to connect']
+2026-12-17T09:41:17 ['Error']
+2026-12-17T09:41:18 ['Error']
+2026-12-17T09:41:20 ['Error']
+2026-12-17T09:41:20 ['Starting gunicorn']
+langfuse-web running 2026-12-17T09:37:01.288560948Z healthy OOMKilled False failures 0
+2026-12-17T09:43:35.537494111Z 0 ['status', 'OK']
+2026-12-17T09:43:46.003802324Z 0 ['status', 'OK']
+2026-12-17T09:38:28 ['migration']
+2026-12-17T09:38:28 ['migrations', 'successfully']
+2026-12-17T09:38:43 ['Ready in']
+2026-12-17T09:38:45 ['Running']
+langfuse-web actual check inside container 0 0.52 s with docker exec
+vllm-embedding running 2026-12-17T09:36:29.073890618Z starting OOMKilled False failures 0
+2026-12-17T09:43:44.820709776Z 1 ['timeout', 'Refused', 'Error', 'refused']
+2026-12-17T09:43:50.567545765Z 1 ['timeout', 'Refused', 'Error', 'refused']
+2026-12-17T09:41:21 ['error']
+2026-12-17T09:42:22 ['starting']
+2026-12-17T09:43:40 ['Compilation', 'Initializing', 'compilation', 'pooling']
+2026-12-17T09:43:40 ['Failed']
+Exit 0 at 2026-12-17T09:43:53+00:00
+
+Start UTC 2026-12-17T09:44:53+00:00
+Git HEAD 2f4943d216edbc66dfe7d428a3c8627b5d632d00
+$ python3 ../inspect-cold.py
+connect running 2026-12-17T09:39:03.349416602Z healthy OOMKilled False failures 0
+2026-12-17T09:44:40.017884024Z 0 []
+2026-12-17T09:44:51.901329954Z 0 []
+2026-12-17T09:43:50 ['error']
+2026-12-17T09:43:50 ['started']
+2026-12-17T09:43:50 ['Starting']
+2026-12-17T09:43:50 ['starting']
+connect actual check inside container 0 0.68 s with docker exec
+airflow running 2026-12-17T09:36:45.796495049Z healthy OOMKilled False failures 0
+2026-12-17T09:44:26.202018983Z 0 []
+2026-12-17T09:44:42.86736696Z 0 []
+2026-12-17T09:41:20 ['Error']
+2026-12-17T09:41:20 ['Starting gunicorn']
+2026-12-17T09:44:17 ['Booting worker']
+2026-12-17T09:44:17 ['Booting worker']
+langfuse-web running 2026-12-17T09:37:01.288560948Z healthy OOMKilled False failures 0
+2026-12-17T09:44:40.880130591Z 0 ['status', 'OK']
+2026-12-17T09:44:51.954078792Z 0 ['status', 'OK']
+2026-12-17T09:38:28 ['migration']
+2026-12-17T09:38:28 ['migrations', 'successfully']
+2026-12-17T09:38:43 ['Ready in']
+2026-12-17T09:38:45 ['Running']
+langfuse-web actual check inside container 0 0.62 s with docker exec
+vllm-embedding running 2026-12-17T09:36:29.073890618Z starting OOMKilled False failures 0
+2026-12-17T09:44:49.354647408Z 1 ['timeout', 'Refused', 'Error', 'refused']
+2026-12-17T09:44:55.776353494Z 1 ['timeout', 'Refused', 'Error', 'refused']
+2026-12-17T09:44:30 ['failed']
+2026-12-17T09:44:30 ['failed']
+2026-12-17T09:44:31 ['Loading model']
+2026-12-17T09:44:33 ['Initializing']
+Exit 0 at 2026-12-17T09:44:58+00:00
+
+Start UTC 2026-12-17T09:44:59+00:00
+Git HEAD 2f4943d216edbc66dfe7d428a3c8627b5d632d00
+$ make stop
+docker compose stop
+ Container g3-cp7-2f4943d-mcp-data-1 Stopping
+ Container g3-cp7-2f4943d-airflow-scheduler-1 Stopping
+ Container g3-cp7-2f4943d-research-agent-1 Stopping
+ Container g3-cp7-2f4943d-mcp-actions-1 Stopping
+ Container g3-cp7-2f4943d-agent-api-1 Stopping
+ Container g3-cp7-2f4943d-langfuse-worker-1 Stopping
+ Container g3-cp7-2f4943d-grafana-1 Stopping
+ Container g3-cp7-2f4943d-qdrant-1 Stopping
+ Container g3-cp7-2f4943d-mcp-knowledge-1 Stopping
+ Container g3-cp7-2f4943d-register-cdc-1 Stopping
+ Container g3-cp7-2f4943d-litellm-1 Stopping
+ Container g3-cp7-2f4943d-sandbox-runner-1 Stopping
+ Container g3-cp7-2f4943d-langfuse-worker-1 Stopped
+ Container g3-cp7-2f4943d-langfuse-web-1 Stopping
+ Container g3-cp7-2f4943d-register-cdc-1 Stopped
+ Container g3-cp7-2f4943d-connect-1 Stopping
+ Container g3-cp7-2f4943d-litellm-1 Stopped
+ Container g3-cp7-2f4943d-vllm-embedding-1 Stopping
+ Container g3-cp7-2f4943d-airflow-scheduler-1 Stopped
+ Container g3-cp7-2f4943d-pipeline-1 Stopping
+ Container g3-cp7-2f4943d-airflow-1 Stopping
+ Container g3-cp7-2f4943d-qdrant-1 Stopped
+ Container g3-cp7-2f4943d-grafana-1 Stopped
+ Container g3-cp7-2f4943d-prometheus-1 Stopping
+ Container g3-cp7-2f4943d-connect-1 Stopped
+ Container g3-cp7-2f4943d-mcp-actions-1 Stopped
+ Container g3-cp7-2f4943d-research-agent-1 Stopped
+ Container g3-cp7-2f4943d-airflow-1 Stopped
+ Container g3-cp7-2f4943d-vllm-embedding-1 Stopped
+ Container g3-cp7-2f4943d-mcp-data-1 Stopped
+ Container g3-cp7-2f4943d-langfuse-web-1 Stopped
+ Container g3-cp7-2f4943d-clickhouse-1 Stopping
+ Container g3-cp7-2f4943d-redis-1 Stopping
+ Container g3-cp7-2f4943d-pipeline-1 Stopped
+ Container g3-cp7-2f4943d-data-init-1 Stopping
+ Container g3-cp7-2f4943d-kafka-1 Stopping
+ Container g3-cp7-2f4943d-minio-1 Stopping
+ Container g3-cp7-2f4943d-sandbox-runner-1 Stopped
+ Container g3-cp7-2f4943d-data-init-1 Stopped
+ Container g3-cp7-2f4943d-agent-api-1 Stopped
+ Container g3-cp7-2f4943d-postgres-1 Stopping
+ Container g3-cp7-2f4943d-mcp-knowledge-1 Stopped
+ Container g3-cp7-2f4943d-prometheus-1 Stopped
+ Container g3-cp7-2f4943d-minio-1 Stopped
+ Container g3-cp7-2f4943d-postgres-1 Stopped
+ Container g3-cp7-2f4943d-redis-1 Stopped
+ Container g3-cp7-2f4943d-clickhouse-1 Stopped
+ Container g3-cp7-2f4943d-kafka-1 Stopped
+Exit 0 at 2026-12-17T09:45:15+00:00
+
+Các từ đơn trích từ log dưới nhãn dịch vụ là từ khóa, không phải kết luận lỗi. Chỉ số trình kiểm tra và thời gian HTTP dùng để xác nhận.
+
+Phụ lục lệnh kiểm tra bên ngoài repo · ../cp7-langfuse.py
+import json,sys,subprocess as sp,urllib.request,time,datetime as dt
+for name in ["langfuse-web","airflow","connect","vllm-embedding"]:
+    cid="g3-cp7-2f4943d-"+name+"-1"
+    x=json.loads(sp.check_output(['docker','inspect','--format','{{json .State}}',cid]))
+    print(name,x["Status"],x['StartedAt'],x['Health']['Status'],'OOMKilled',x['OOMKilled'],'failures',x['Health']['FailingStreak'])
+    if name=='langfuse-web':
+        for l in x['Health']['Log']:
+            print(l['End'],l['ExitCode'],l['Output'][:90] if l['Output'].startswith("Health check exceeded") else 'other')
+        text=sp.run(["docker","logs","--timestamps","--tail","60",cid],stdout=sp.PIPE,stderr=sp.STDOUT).stdout.decode(errors="replace")
+        for line in text.splitlines():
+            if 'Ready in' in line or 'migrations have been successfully applied' in line: print(line[:23],line[line.index('Ready in'):][:23] if 'Ready in' in line else 'migrations successful')
+for i in range(2):
+    start=time.monotonic()
+    try:
+        with urllib.request.urlopen('http://127.0.0.1:28109/api/public/health?failIfDatabaseUnavailable=true',timeout=30) as r:
+            print('Langfuse /api/public/health?failIfDatabaseUnavailable=true',r.status,round(time.monotonic()-start,2),'s')
+    except Exception as exc:print(type(exc).__name__,round(time.monotonic()-start,2),'s')
+
+
+Phụ lục lệnh kiểm tra bên ngoài repo · ../inspect-cold.py
+import json,sys,subprocess as sp,urllib.request,time,datetime as dt,re
+for name in ["connect","airflow","langfuse-web","vllm-embedding"]:
+    cid="g3-cp7-2f4943d-"+name+"-1"
+    x=json.loads(sp.check_output(['docker','inspect','--format','{{json .State}}',cid]))
+    print(name,x["Status"],x['StartedAt'],x['Health']['Status'],'OOMKilled',x['OOMKilled'],'failures',x['Health']['FailingStreak'])
+    for l in x['Health']['Log'][-2:]:
+        print(l['End'],l['ExitCode'],re.findall('(?i)timed out|Health check exceeded|timeout|Failed to connect|refused|could not connect|error|status|ok|unhealthy',l['Output'])[:4])
+    text=sp.run(["docker","logs","--timestamps","--tail","130",cid],stdout=sp.PIPE,stderr=sp.STDOUT).stdout.decode(errors="replace")
+    events=[]
+    for line in text.splitlines():
+        tags=re.findall(r'(?i)starting gunicorn|gunicorn master|starting|ready in|migrations?|memoryerror|timeout|error\b|panic|fail(?:ed|ure)|successfully|listening on|compiling|compilation|started|running|pooling|loading weights|loading model|booting worker|healthy|initializing|REST server|Kafka Connect started|shutdown|rebalancing',line)
+        if tags and re.match(r'^\d{4}-',line): events.append((line[:19],sorted(set(tags))[:4]))
+    for e in events[-4:]:print(*e)
+    if name in ("langfuse-web","connect") and x["Status"]=="running":
+        cmd=json.loads(sp.check_output(["docker","inspect","--format","{{json .Config.Healthcheck.Test}}",cid]))
+        assert cmd[0]=="CMD" and cmd[1] in ('wget','curl') and cmd[-1].startswith(('http://127.0.0.1:3000/api/public/health','http://localhost:8083/connectors'))
+        start=time.monotonic()
+        try:
+            status=sp.run(['docker','exec',cid,*cmd[1:]],stdout=sp.DEVNULL,stderr=sp.DEVNULL,timeout=45).returncode
+            print(name,"actual check inside container",status, round(time.monotonic()-start,2),"s with docker exec")
+        except sp.TimeoutExpired:print(name,'health probe timed out at 45s')

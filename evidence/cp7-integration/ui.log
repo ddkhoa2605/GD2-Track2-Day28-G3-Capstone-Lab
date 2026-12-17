@@ -1,0 +1,12 @@
+Start UTC 2026-12-17T11:20:37+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ bash ../qa-shot.sh langfuse grafana
+2026-12-17T11:20:39+00:00 langfuse
+Verified matching session 20261217T111717Z-80c0d9f3 case 5 TOOL ['query_gold', 'read_crm', 'search_documents', 'read_erp'] no recorded input/output
+Local Langfuse test login status 200
+Langfuse trace and tool visible
+Captured langfuse 158228 bytes
+2026-12-17T11:20:57+00:00 grafana
+Grafana canvas count 16
+Captured grafana 178708 bytes
+Exit 0 at 2026-12-17T11:21:09+00:00

@@ -1,0 +1,156 @@
+Chuyển máy sau khi Khánh thông báo nhóm và xác nhận xóa volume cũ. Clone, thiết lập môi trường và tải trọng số trước khi trả cổng. Không có dịch vụ của project mới chạy cùng stack cũ. Bản gốc dùng .env riêng và ghim tên project ở mọi lệnh Compose.
+
+Thư mục /mnt/d/G3/cp7-1b4783a · COMPOSE_PROJECT_NAME=g3-cp7-1b4783a
+Lưu số liệu Prometheus trước khi dọn. Kiểm tra khớp đủ tên của tám volume.
+
+Start UTC 2026-12-17T10:50:33+00:00
+Git HEAD 1b4783a7b5eca03c2183f3acc82573b2b704d6d3
+$ docker compose --profile '*' down -v
+ Container g3-cp7-1b4783a-agent-api-1 Stopping
+ Container g3-cp7-1b4783a-mcp-data-1 Stopping
+ Container g3-cp7-1b4783a-qdrant-1 Stopping
+ Container g3-cp7-1b4783a-research-agent-1 Stopping
+ Container g3-cp7-1b4783a-grafana-1 Stopping
+ Container g3-cp7-1b4783a-register-cdc-1 Stopping
+ Container g3-cp7-1b4783a-airflow-scheduler-1 Stopping
+ Container g3-cp7-1b4783a-langfuse-worker-1 Stopping
+ Container g3-cp7-1b4783a-mcp-actions-1 Stopping
+ Container g3-cp7-1b4783a-sandbox-runner-1 Stopping
+ Container g3-cp7-1b4783a-litellm-1 Stopping
+ Container g3-cp7-1b4783a-mcp-knowledge-1 Stopping
+ Container g3-cp7-1b4783a-register-cdc-1 Stopped
+ Container g3-cp7-1b4783a-register-cdc-1 Removing
+ Container g3-cp7-1b4783a-register-cdc-1 Removed
+ Container g3-cp7-1b4783a-connect-1 Stopping
+ Container g3-cp7-1b4783a-grafana-1 Stopped
+ Container g3-cp7-1b4783a-grafana-1 Removing
+ Container g3-cp7-1b4783a-qdrant-1 Stopped
+ Container g3-cp7-1b4783a-qdrant-1 Removing
+ Container g3-cp7-1b4783a-grafana-1 Removed
+ Container g3-cp7-1b4783a-prometheus-1 Stopping
+ Container g3-cp7-1b4783a-qdrant-1 Removed
+ Container g3-cp7-1b4783a-research-agent-1 Stopped
+ Container g3-cp7-1b4783a-research-agent-1 Removing
+ Container g3-cp7-1b4783a-research-agent-1 Removed
+ Container g3-cp7-1b4783a-airflow-scheduler-1 Stopped
+ Container g3-cp7-1b4783a-airflow-scheduler-1 Removing
+ Container g3-cp7-1b4783a-connect-1 Stopped
+ Container g3-cp7-1b4783a-connect-1 Removing
+ Container g3-cp7-1b4783a-langfuse-worker-1 Stopped
+ Container g3-cp7-1b4783a-langfuse-worker-1 Removing
+ Container g3-cp7-1b4783a-mcp-knowledge-1 Stopped
+ Container g3-cp7-1b4783a-mcp-knowledge-1 Removing
+ Container g3-cp7-1b4783a-mcp-actions-1 Stopped
+ Container g3-cp7-1b4783a-mcp-actions-1 Removing
+ Container g3-cp7-1b4783a-mcp-data-1 Stopped
+ Container g3-cp7-1b4783a-mcp-data-1 Removing
+ Container g3-cp7-1b4783a-prometheus-1 Stopped
+ Container g3-cp7-1b4783a-prometheus-1 Removing
+ Container g3-cp7-1b4783a-agent-api-1 Stopped
+ Container g3-cp7-1b4783a-agent-api-1 Removing
+ Container g3-cp7-1b4783a-sandbox-runner-1 Stopped
+ Container g3-cp7-1b4783a-sandbox-runner-1 Removing
+ Container g3-cp7-1b4783a-litellm-1 Stopped
+ Container g3-cp7-1b4783a-litellm-1 Removing
+ Container g3-cp7-1b4783a-airflow-scheduler-1 Removed
+ Container g3-cp7-1b4783a-airflow-1 Stopping
+ Container g3-cp7-1b4783a-pipeline-1 Stopping
+ Container g3-cp7-1b4783a-litellm-1 Removed
+ Container g3-cp7-1b4783a-vllm-embedding-1 Stopping
+ Container g3-cp7-1b4783a-sandbox-runner-1 Removed
+ Container g3-cp7-1b4783a-agent-api-1 Removed
+ Container g3-cp7-1b4783a-mcp-data-1 Removed
+ Container g3-cp7-1b4783a-connect-1 Removed
+ Container g3-cp7-1b4783a-langfuse-worker-1 Removed
+ Container g3-cp7-1b4783a-langfuse-web-1 Stopping
+ Container g3-cp7-1b4783a-mcp-actions-1 Removed
+ Container g3-cp7-1b4783a-prometheus-1 Removed
+ Container g3-cp7-1b4783a-mcp-knowledge-1 Removed
+ Container g3-cp7-1b4783a-airflow-1 Stopped
+ Container g3-cp7-1b4783a-airflow-1 Removing
+ Container g3-cp7-1b4783a-pipeline-1 Stopped
+ Container g3-cp7-1b4783a-pipeline-1 Removing
+ Container g3-cp7-1b4783a-vllm-embedding-1 Stopped
+ Container g3-cp7-1b4783a-vllm-embedding-1 Removing
+ Container g3-cp7-1b4783a-langfuse-web-1 Stopped
+ Container g3-cp7-1b4783a-langfuse-web-1 Removing
+ Container g3-cp7-1b4783a-airflow-1 Removed
+ Container g3-cp7-1b4783a-pipeline-1 Removed
+ Container g3-cp7-1b4783a-data-init-1 Stopping
+ Container g3-cp7-1b4783a-kafka-1 Stopping
+ Container g3-cp7-1b4783a-minio-1 Stopping
+ Container g3-cp7-1b4783a-vllm-embedding-1 Removed
+ Container g3-cp7-1b4783a-langfuse-web-1 Removed
+ Container g3-cp7-1b4783a-clickhouse-1 Stopping
+ Container g3-cp7-1b4783a-redis-1 Stopping
+ Container g3-cp7-1b4783a-data-init-1 Stopped
+ Container g3-cp7-1b4783a-data-init-1 Removing
+ Container g3-cp7-1b4783a-data-init-1 Removed
+ Container g3-cp7-1b4783a-postgres-1 Stopping
+ Container g3-cp7-1b4783a-minio-1 Stopped
+ Container g3-cp7-1b4783a-minio-1 Removing
+ Container g3-cp7-1b4783a-postgres-1 Stopped
+ Container g3-cp7-1b4783a-postgres-1 Removing
+ Container g3-cp7-1b4783a-minio-1 Removed
+ Container g3-cp7-1b4783a-postgres-1 Removed
+ Container g3-cp7-1b4783a-redis-1 Stopped
+ Container g3-cp7-1b4783a-redis-1 Removing
+ Container g3-cp7-1b4783a-kafka-1 Stopped
+ Container g3-cp7-1b4783a-kafka-1 Removing
+ Container g3-cp7-1b4783a-clickhouse-1 Stopped
+ Container g3-cp7-1b4783a-clickhouse-1 Removing
+ Container g3-cp7-1b4783a-redis-1 Removed
+ Container g3-cp7-1b4783a-kafka-1 Removed
+ Container g3-cp7-1b4783a-clickhouse-1 Removed
+ Volume g3-cp7-1b4783a_kafka_data Removing
+ Volume g3-cp7-1b4783a_obs-prometheus Removing
+ Volume g3-cp7-1b4783a_obs-clickhouse Removing
+ Volume g3-cp7-1b4783a_minio_data Removing
+ Volume g3-cp7-1b4783a_qdrant_data Removing
+ Volume g3-cp7-1b4783a_obs-grafana Removing
+ Network g3-cp7-1b4783a_models Removing
+ Network g3-cp7-1b4783a_agents-net Removing
+ Network g3-cp7-1b4783a_core-net Removing
+ Volume g3-cp7-1b4783a_obs-redis Removing
+ Network g3-cp7-1b4783a_obs-net Removing
+ Network g3-cp7-1b4783a_sandbox-net Removing
+ Volume g3-cp7-1b4783a_pg_data Removing
+ Volume g3-cp7-1b4783a_kafka_data Removed
+ Volume g3-cp7-1b4783a_obs-prometheus Removed
+ Network g3-cp7-1b4783a_models Removed
+ Volume g3-cp7-1b4783a_obs-clickhouse Removed
+ Network g3-cp7-1b4783a_agents-net Removed
+ Network g3-cp7-1b4783a_core-net Removed
+ Volume g3-cp7-1b4783a_pg_data Removed
+ Volume g3-cp7-1b4783a_qdrant_data Removed
+ Volume g3-cp7-1b4783a_obs-grafana Removed
+ Network g3-cp7-1b4783a_sandbox-net Removed
+ Volume g3-cp7-1b4783a_minio_data Removed
+ Volume g3-cp7-1b4783a_obs-redis Removed
+ Network g3-cp7-1b4783a_obs-net Removed
+Exit 0 at 2026-12-17T10:51:04+00:00
+
+Thư mục /mnt/d/G3/g3-cp7 · COMPOSE_PROJECT_NAME=g3-cp7-07fae2b
+Kiểm tra lại ngay trước make up lần đầu.
+
+Start UTC 2026-12-17T10:51:09+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ bash ../final-inventory.sh
+Clean tracked files and no untracked files
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git
+main
+07fae2b28187ef0d1b558223020769a7194eea94
+.env
+.llm.env
+g3-cp7-07fae2b
+g3-cp7-07fae2b_kafka_data
+g3-cp7-07fae2b_minio_data
+g3-cp7-07fae2b_obs-clickhouse
+g3-cp7-07fae2b_obs-grafana
+g3-cp7-07fae2b_obs-prometheus
+g3-cp7-07fae2b_obs-redis
+g3-cp7-07fae2b_pg_data
+g3-cp7-07fae2b_qdrant_data
+Project volumes before start: 0
+No existing container or volume for this clone.
+Exit 0 at 2026-12-17T10:51:18+00:00

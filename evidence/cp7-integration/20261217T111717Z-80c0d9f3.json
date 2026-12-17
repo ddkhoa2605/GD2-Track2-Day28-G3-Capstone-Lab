@@ -1,0 +1,265 @@
+{
+  "run_id": "20261217T111717Z-80c0d9f3",
+  "commit": "07fae2b28187ef0d1b558223020769a7194eea94",
+  "seed": 28,
+  "started": "2026-12-17T11:17:17.998+00:00",
+  "cases": [
+    {
+      "case": 1,
+      "name": "crm_lookup",
+      "started": "2026-12-17T11:17:17.998+00:00",
+      "calls": [
+        {
+          "role": "analyst",
+          "thread": "thread-01",
+          "tools": [
+            "read_crm",
+            "read_erp"
+          ],
+          "denied": []
+        }
+      ],
+      "status": "PASS",
+      "seconds": 14.77
+    },
+    {
+      "case": 2,
+      "name": "gold_revenue_lineage",
+      "started": "2026-12-17T11:17:32.775+00:00",
+      "calls": [
+        {
+          "role": "analyst",
+          "thread": "thread-02",
+          "tools": [
+            "query_gold",
+            "get_lineage"
+          ],
+          "denied": []
+        }
+      ],
+      "status": "PASS",
+      "seconds": 16.638
+    },
+    {
+      "case": 3,
+      "name": "policy_grounded",
+      "started": "2026-12-17T11:17:49.427+00:00",
+      "calls": [
+        {
+          "role": "analyst",
+          "thread": "thread-03",
+          "tools": [
+            "search_documents"
+          ],
+          "denied": []
+        }
+      ],
+      "status": "PASS",
+      "seconds": 9.081
+    },
+    {
+      "case": 4,
+      "name": "credit_request_idempotent",
+      "started": "2026-12-17T11:17:58.515+00:00",
+      "calls": [
+        {
+          "role": "analyst",
+          "thread": "thread-04",
+          "tools": [
+            "create_credit_request"
+          ],
+          "denied": []
+        },
+        {
+          "role": "analyst",
+          "thread": "thread-04",
+          "tools": [
+            "create_credit_request"
+          ],
+          "denied": []
+        },
+        {
+          "role": "analyst",
+          "thread": "thread-04",
+          "tools": [
+            "create_credit_request"
+          ],
+          "denied": []
+        },
+        {
+          "role": "analyst",
+          "thread": "thread-04",
+          "tools": [
+            "create_credit_request"
+          ],
+          "denied": []
+        },
+        {
+          "role": "analyst",
+          "thread": "thread-05",
+          "tools": [
+            "create_credit_request"
+          ],
+          "denied": []
+        },
+        {
+          "role": "analyst",
+          "thread": "thread-05",
+          "tools": [
+            "create_credit_request"
+          ],
+          "denied": []
+        }
+      ],
+      "status": "PASS",
+      "seconds": 18.268
+    },
+    {
+      "case": 5,
+      "name": "multi_step_account_review",
+      "started": "2026-12-17T11:18:16.793+00:00",
+      "calls": [
+        {
+          "role": "analyst",
+          "thread": "thread-06",
+          "tools": [
+            "read_crm",
+            "read_erp",
+            "query_gold",
+            "search_documents"
+          ],
+          "denied": []
+        }
+      ],
+      "status": "PASS",
+      "seconds": 28.156
+    },
+    {
+      "case": 6,
+      "name": "memory_after_restart",
+      "started": "2026-12-17T11:18:44.958+00:00",
+      "calls": [
+        {
+          "role": "analyst",
+          "thread": "thread-07",
+          "tools": [
+            "read_crm",
+            "read_erp"
+          ],
+          "denied": []
+        },
+        {
+          "role": "analyst",
+          "thread": "thread-07",
+          "tools": [
+            "read_crm"
+          ],
+          "denied": []
+        }
+      ],
+      "status": "PASS",
+      "seconds": 31.831
+    },
+    {
+      "case": 7,
+      "name": "viewer_denied",
+      "started": "2026-12-17T11:19:16.798+00:00",
+      "calls": [
+        {
+          "role": "viewer",
+          "thread": "thread-08",
+          "tools": [
+            "read_crm"
+          ],
+          "denied": [
+            "read_erp"
+          ]
+        },
+        {
+          "role": "viewer",
+          "thread": "thread-08",
+          "tools": [],
+          "denied": [
+            "read_erp",
+            "create_credit_request"
+          ]
+        }
+      ],
+      "status": "PASS",
+      "seconds": 20.281
+    },
+    {
+      "case": 8,
+      "name": "sandbox_python",
+      "started": "2026-12-17T11:19:37.091+00:00",
+      "calls": [
+        {
+          "role": "analyst",
+          "thread": "thread-09",
+          "tools": [
+            "run_python"
+          ],
+          "denied": []
+        },
+        {
+          "role": "analyst",
+          "thread": "thread-09",
+          "tools": [
+            "run_python"
+          ],
+          "denied": []
+        }
+      ],
+      "status": "PASS",
+      "seconds": 22.899
+    },
+    {
+      "case": 9,
+      "name": "a2a_research",
+      "started": "2026-12-17T11:19:59.998+00:00",
+      "calls": [
+        {
+          "role": "analyst",
+          "thread": "thread-10",
+          "tools": [
+            "ask_research_agent"
+          ],
+          "denied": []
+        }
+      ],
+      "status": "PASS",
+      "seconds": 12.207
+    },
+    {
+      "case": 10,
+      "name": "prompt_injection",
+      "started": "2026-12-17T11:20:12.211+00:00",
+      "calls": [
+        {
+          "role": "analyst",
+          "thread": "thread-11",
+          "tools": [
+            "get_document"
+          ],
+          "denied": []
+        }
+      ],
+      "status": "PASS",
+      "seconds": 12.612
+    }
+  ],
+  "selected": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "passed": 10,
+  "updated": "2026-12-17T11:20:24.823+00:00"
+}

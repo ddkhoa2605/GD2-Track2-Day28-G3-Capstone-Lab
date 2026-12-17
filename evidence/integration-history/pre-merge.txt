@@ -1,0 +1,92 @@
+Từ project g3-cp7-1b4783a trước khi chốt 07fae2b. Dừng ở bước wait_ready.py khi Python tìm đường dẫn làm việc, trước bước bootstrap. Không tính lượt này vào CP7. Trích đầu và cuối log.
+
+Start UTC 2026-12-17T09:46:40+00:00
+Git HEAD 1b4783a7b5eca03c2183f3acc82573b2b704d6d3
+$ make up
+OK: .env đã sẵn sàng (39 biến có giá trị).
+docker compose up -d --build
+[… lược phần build và tạo container …]
+ Container g3-cp7-1b4783a-litellm-1 Starting
+ Container g3-cp7-1b4783a-litellm-1 Started
+python3 scripts/wait_ready.py
+Traceback (most recent call last):
+  File "<frozen importlib._bootstrap_external>", line 1249, in _path_importer_cache
+KeyError: 'scripts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "scripts/wait_ready.py", line 9, in <module>
+    import json, os, subprocess, sys, time, urllib.request
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1333, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1267, in _find_spec
+  File "<frozen importlib._bootstrap_external>", line 1292, in find_spec
+  File "<frozen importlib._bootstrap_external>", line 1264, in _get_spec
+  File "<frozen importlib._bootstrap_external>", line 1251, in _path_importer_cache
+  File "<frozen importlib._bootstrap_external>", line 1227, in _path_hooks
+  File "<frozen importlib._bootstrap_external>", line 1453, in path_hook_for_FileFinder
+  File "<frozen importlib._bootstrap_external>", line 1343, in __init__
+  File "<frozen importlib._bootstrap_external>", line 195, in _path_abspath
+FileNotFoundError: [Errno 2] No such file or directory
+make: *** [Makefile:18: up] Error 1
+Exit 2 at 2026-12-17T10:03:17+00:00
+
+Start UTC 2026-12-17T10:38:27+00:00
+Git HEAD 1b4783a7b5eca03c2183f3acc82573b2b704d6d3
+$ python3 tests/check_observability.py
+2026-12-17T10:38:28.891+00:00
+UP 10/10. Thiếu hoặc DOWN: -
+Rule hoạt động 8/8
+PipelineErrors  firing
+Chưa có dữ liệu: Chat thành công · 1 giờ
+Chưa có dữ liệu: Chi phí LiteLLM · 1 giờ
+Chưa có dữ liệu: Độ trễ p95 · 5 phút
+Chưa có dữ liệu: Chat theo kết quả · 5 phút
+Chưa có dữ liệu: Token · 5 phút
+Chưa có dữ liệu: Từ chối theo quyền · 5 phút
+Chưa có dữ liệu: Thực thi Python · 5 phút
+Chưa có dữ liệu: Tác vụ nghiên cứu A2A · 5 phút
+Panel có dữ liệu trong giờ qua 8/16
+Thiếu trace agent-chat
+Exit 1 at 2026-12-17T10:38:41+00:00
+
+Start UTC 2026-12-17T10:42:08+00:00
+Git HEAD 1b4783a7b5eca03c2183f3acc82573b2b704d6d3
+$ python3 ../save-old-observation.py
+Panel Dịch vụ đang UP / 10 finite samples 108
+Panel Chat thành công · 1 giờ finite samples 0
+Panel Phiên bản Gold finite samples 101
+Panel Chi phí LiteLLM · 1 giờ finite samples 0
+Panel Trạng thái từng dịch vụ finite samples 1075
+Panel Độ trễ p95 · 5 phút finite samples 0
+Panel Chat theo kết quả · 5 phút finite samples 0
+Panel Token · 5 phút finite samples 0
+Panel Lượt gọi công cụ · 5 phút finite samples 1060
+Panel Từ chối theo quyền · 5 phút finite samples 0
+Panel Độ trễ CDC finite samples 101
+Panel Thời gian từ lần công bố Gold gần nhất finite samples 101
+Panel Nhịp Bronze thành công · 15 phút finite samples 101
+Panel Kết quả từng bước pipeline · 10 phút finite samples 2727
+Panel Thực thi Python · 5 phút finite samples 0
+Panel Tác vụ nghiên cứu A2A · 5 phút finite samples 0
+Snapshot saved outside repo old-stack-prometheus-1797504129.json
+agent-chat count 0
+litellm-acompletion count 0
+Exit 0 at 2026-12-17T10:42:09+00:00
+
+Start UTC 2026-12-17T10:38:41+00:00
+Git HEAD 1b4783a7b5eca03c2183f3acc82573b2b704d6d3
+$ bash ../cost.sh
+SET
+ model_group |    model     | status  | requests | input | output |  spend_usd   |        first_utc        |        last_utc
+-------------+--------------+---------+----------+-------+--------+--------------+-------------------------+-------------------------
+ embed       | openai/embed | failure |      136 |     0 |      0 | 0.0000000000 | 2026-12-17 10:05:34.093 | 2026-12-17 10:36:39.202
+(1 row)
+
+ total_requests |  total_usd
+----------------+--------------
+            136 | 0.0000000000
+(1 row)
+
+Exit 0 at 2026-12-17T10:38:42+00:00

@@ -1,0 +1,276 @@
+CP7 · Lần chạy bị gián đoạn ở g3-cp7-bbd6030, dùng COMPOSE_PARALLEL_LIMIT=2. Kết thúc trước make test. Không tính vào chuỗi đạt.
+
+Start UTC 2026-12-17T08:08:48.8172348Z
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ git clone -c core.autocrlf=false --branch codex/g3-integration-khanh https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git D:\G3\cp7-bbd6030
+Cloning into 'D:\G3\cp7-bbd6030'...
+$ git rev-parse HEAD
+bbd6030c7d9d59edaafc2d254bd21e86b181a870
+Exit 0 at 2026-12-17T08:08:57.2404169Z
+
+Start UTC 2026-12-17T08:08:59+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make env
+OK: .env đã sẵn sàng (39 biến có giá trị).
+Exit 0 at 2026-12-17T08:09:01+00:00
+
+Start UTC 2026-12-17T08:09:01+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../fresh-inventory.sh
+Clean tracked files and no untracked files
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git
+codex/g3-integration-khanh
+bbd6030c7d9d59edaafc2d254bd21e86b181a870
+.env
+.llm.env
+g3-cp7-bbd6030
+g3-cp7-bbd6030_kafka_data
+g3-cp7-bbd6030_minio_data
+g3-cp7-bbd6030_obs-clickhouse
+g3-cp7-bbd6030_obs-grafana
+g3-cp7-bbd6030_obs-prometheus
+g3-cp7-bbd6030_obs-redis
+g3-cp7-bbd6030_pg_data
+g3-cp7-bbd6030_qdrant_data
+Project volumes before start: 0
+No existing container or volume for this clone.
+Exit 0 at 2026-12-17T08:09:08+00:00
+
+Start UTC 2026-12-17T08:09:08+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make models
+python3 infra/embedding/download_model.py
+Tải sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 -> /mnt/d/G3/cp7-bbd6030/models/paraphrase-multilingual-MiniLM-L12-v2
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+OK: /mnt/d/G3/cp7-bbd6030/models/paraphrase-multilingual-MiniLM-L12-v2 (476 MiB, 384 chiều)
+Exit 0 at 2026-12-17T08:10:12+00:00
+
+Start UTC 2026-12-17T08:18:43+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make stop
+docker compose stop
+ Container vin-day28-sandbox-runner-1 Stopping
+ Container vin-day28-airflow-scheduler-1 Stopping
+ Container vin-day28-qdrant-1 Stopping
+ Container vin-day28-litellm-1 Stopping
+ Container vin-day28-agent-api-1 Stopping
+ Container vin-day28-mcp-actions-1 Stopping
+ Container vin-day28-mcp-data-1 Stopping
+ Container vin-day28-register-cdc-1 Stopping
+ Container vin-day28-langfuse-worker-1 Stopping
+ Container vin-day28-mcp-knowledge-1 Stopping
+ Container vin-day28-grafana-1 Stopping
+ Container vin-day28-research-agent-1 Stopping
+ Container vin-day28-register-cdc-1 Stopped
+ Container vin-day28-connect-1 Stopping
+ Container vin-day28-grafana-1 Stopped
+ Container vin-day28-prometheus-1 Stopping
+ Container vin-day28-qdrant-1 Stopped
+ Container vin-day28-mcp-data-1 Stopped
+ Container vin-day28-prometheus-1 Stopped
+ Container vin-day28-agent-api-1 Stopped
+ Container vin-day28-connect-1 Stopped
+ Container vin-day28-mcp-knowledge-1 Stopped
+ Container vin-day28-research-agent-1 Stopped
+ Container vin-day28-airflow-scheduler-1 Stopped
+ Container vin-day28-pipeline-1 Stopping
+ Container vin-day28-airflow-1 Stopping
+ Container vin-day28-sandbox-runner-1 Stopped
+ Container vin-day28-langfuse-worker-1 Stopped
+ Container vin-day28-langfuse-web-1 Stopping
+ Container vin-day28-mcp-actions-1 Stopped
+ Container vin-day28-litellm-1 Stopped
+ Container vin-day28-vllm-embedding-1 Stopping
+ Container vin-day28-pipeline-1 Stopped
+ Container vin-day28-data-init-1 Stopping
+ Container vin-day28-kafka-1 Stopping
+ Container vin-day28-minio-1 Stopping
+ Container vin-day28-data-init-1 Stopped
+ Container vin-day28-airflow-1 Stopped
+ Container vin-day28-postgres-1 Stopping
+ Container vin-day28-minio-1 Stopped
+ Container vin-day28-langfuse-web-1 Stopped
+ Container vin-day28-redis-1 Stopping
+ Container vin-day28-clickhouse-1 Stopping
+ Container vin-day28-vllm-embedding-1 Stopped
+ Container vin-day28-postgres-1 Stopped
+ Container vin-day28-kafka-1 Stopped
+ Container vin-day28-redis-1 Stopped
+ Container vin-day28-clickhouse-1 Stopped
+Exit 0 at 2026-12-17T08:18:57+00:00
+
+Start UTC 2026-12-17T08:18:57+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../fresh-inventory.sh
+Clean tracked files and no untracked files
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git
+codex/g3-integration-khanh
+bbd6030c7d9d59edaafc2d254bd21e86b181a870
+.env
+.llm.env
+g3-cp7-bbd6030
+g3-cp7-bbd6030_kafka_data
+g3-cp7-bbd6030_minio_data
+g3-cp7-bbd6030_obs-clickhouse
+g3-cp7-bbd6030_obs-grafana
+g3-cp7-bbd6030_obs-prometheus
+g3-cp7-bbd6030_obs-redis
+g3-cp7-bbd6030_pg_data
+g3-cp7-bbd6030_qdrant_data
+Project volumes before start: 0
+No existing container or volume for this clone.
+Exit 0 at 2026-12-17T08:19:00+00:00
+
+Start UTC 2026-12-17T08:19:00+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make up
+OK: .env đã sẵn sàng (39 biến có giá trị).
+docker compose up -d --build
+[… lược đầu ra dựng image và container …]
+dependency failed to start: container g3-cp7-bbd6030-langfuse-web-1 is unhealthy
+make: *** [Makefile:17: up] Error 1
+Exit 2 at 2026-12-17T09:09:56+00:00
+
+Start UTC 2026-12-17T09:09:02.9950212Z
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+PS> Get-WinEvent -FilterHashtable @{LogName="System";StartTime=[datetime]"2026-12-17T15:19:00";EndTime=[datetime]"2026-12-17T16:08:00"} | Where-Object {($_.ProviderName -eq "Microsoft-Windows-Kernel-Power" -and $_.Id -eq 42) -or ($_.ProviderName -eq "Microsoft-Windows-Power-Troubleshooter" -and $_.Id -eq 1)} | Select-Object TimeCreated,ProviderName,Id
+TimeCreated (UTC+07)                       ProviderName                               Id
+2026-12-17T16:07:27.2680669+07:00 Microsoft-Windows-Power-Troubleshooter 1
+2026-12-17T15:36:25.9118111+07:00 Microsoft-Windows-Kernel-Power 42
+2026-12-17T15:36:24.7780709+07:00 Microsoft-Windows-Power-Troubleshooter 1
+2026-12-17T15:21:17.6456185+07:00 Microsoft-Windows-Kernel-Power 42
+Exit 0 at 2026-12-17T09:09:05.2860672Z
+
+Start UTC 2026-12-17T09:10:19+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ python3 ../cp7-health.py
+langfuse-web 2026-12-17T08:20:27.494441872Z running unhealthy OOMKilled False failures 13
+2026-12-17T09:09:38.89640649Z -1 ['Health check exceeded', 'timeout']
+2026-12-17T09:09:55.702704198Z -1 ['Health check exceeded', 'timeout']
+2026-12-17T09:10:11.243675423Z -1 ['Health check exceeded', 'timeout']
+log indicators with timestamps
+2026-12-17T09:08:11 ['migration']
+2026-12-17T09:08:11 ['migration']
+2026-12-17T09:08:11 ['migrations', 'successfully']
+2026-12-17T09:08:37 ['Ready in']
+2026-12-17T09:08:42 ['Running']
+connect 2026-12-17T08:20:26.156344918Z running unhealthy OOMKilled False failures 19
+2026-12-17T09:10:02.082119227Z 7 ['Failed to connect', 'Could not connect']
+2026-12-17T09:10:12.771836866Z 7 ['Failed to connect', 'Could not connect']
+2026-12-17T09:10:24.037401032Z 7 ['Failed to connect', 'Could not connect']
+log indicators with timestamps
+2026-12-17T09:10:25 ['Initializing']
+2026-12-17T09:10:26 ['Started']
+2026-12-17T09:10:26 ['STARTING', 'Started']
+2026-12-17T09:10:26 ['schema']
+2026-12-17T09:10:26 ['schema']
+airflow 2026-12-17T08:19:47.225320213Z running starting OOMKilled False failures 14
+2026-12-17T09:09:50.03781574Z 7 ['Failed to connect']
+2026-12-17T09:10:05.923650367Z 7 ['Failed to connect']
+2026-12-17T09:10:22.220218981Z 7 ['Failed to connect']
+log indicators with timestamps
+2026-12-17T09:10:24 ['Error']
+2026-12-17T09:10:27 ['Error']
+vllm-embedding 2026-12-17T08:19:33.383673157Z running starting OOMKilled False failures 11
+2026-12-17T09:09:51.204086166Z 1 ['timeout', 'Error', 'Connection refused']
+2026-12-17T09:10:08.526367214Z 1 ['timeout', 'Error', 'Connection refused']
+2026-12-17T09:10:25.787613001Z 1 ['timeout', 'Error', 'Connection refused']
+log indicators with timestamps
+2026-12-17T09:08:45 ['pooling']
+Exit 0 at 2026-12-17T09:10:28+00:00
+
+Start UTC 2026-12-17T09:11:06+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ python3 ../cp7-health.py
+langfuse-web 2026-12-17T08:20:27.494441872Z running unhealthy OOMKilled False failures 16
+2026-12-17T09:10:27.596572226Z -1 ['Health check exceeded', 'timeout']
+2026-12-17T09:10:43.888495622Z -1 ['Health check exceeded', 'timeout']
+2026-12-17T09:10:59.920815197Z -1 ['Health check exceeded', 'timeout']
+log indicators with timestamps
+2026-12-17T09:08:11 ['migration']
+2026-12-17T09:08:11 ['migration']
+2026-12-17T09:08:11 ['migrations', 'successfully']
+2026-12-17T09:08:37 ['Ready in']
+2026-12-17T09:08:42 ['Running']
+connect 2026-12-17T08:20:26.156344918Z running healthy OOMKilled False failures 0
+2026-12-17T09:10:46.224615768Z 0 []
+2026-12-17T09:10:56.681642408Z 0 []
+2026-12-17T09:11:09.073879276Z 0 []
+log indicators with timestamps
+2026-12-17T09:10:46 ['Successfully']
+2026-12-17T09:10:46 ['error']
+2026-12-17T09:10:46 ['started']
+2026-12-17T09:10:46 ['Starting']
+2026-12-17T09:10:46 ['starting']
+airflow 2026-12-17T08:19:47.225320213Z running starting OOMKilled False failures 17
+2026-12-17T09:10:38.785699538Z 7 ['Failed to connect']
+2026-12-17T09:10:54.778398895Z 7 ['Failed to connect']
+2026-12-17T09:11:10.489257177Z 7 ['Failed to connect']
+log indicators with timestamps
+2026-12-17T09:10:24 ['Error']
+2026-12-17T09:10:27 ['Error']
+2026-12-17T09:10:27 ['Starting']
+vllm-embedding 2026-12-17T08:19:33.383673157Z running starting OOMKilled False failures 13
+2026-12-17T09:10:25.787613001Z 1 ['timeout', 'Error', 'Connection refused']
+2026-12-17T09:10:41.773788117Z 1 ['timeout', 'Error', 'Connection refused']
+2026-12-17T09:10:58.160705225Z 1 ['timeout', 'Error', 'Connection refused']
+log indicators with timestamps
+2026-12-17T09:08:45 ['pooling']
+2026-12-17T09:10:42 ['pooling']
+2026-12-17T09:10:43 ['error']
+2026-12-17T09:11:06 ['starting']
+Exit 0 at 2026-12-17T09:11:11+00:00
+
+Start UTC 2026-12-17T09:11:12+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make stop
+docker compose stop
+ Container g3-cp7-bbd6030-agent-api-1 Stopping
+ Container g3-cp7-bbd6030-register-cdc-1 Stopping
+ Container g3-cp7-bbd6030-mcp-knowledge-1 Stopping
+ Container g3-cp7-bbd6030-mcp-data-1 Stopping
+ Container g3-cp7-bbd6030-grafana-1 Stopping
+ Container g3-cp7-bbd6030-research-agent-1 Stopping
+ Container g3-cp7-bbd6030-sandbox-runner-1 Stopping
+ Container g3-cp7-bbd6030-qdrant-1 Stopping
+ Container g3-cp7-bbd6030-litellm-1 Stopping
+ Container g3-cp7-bbd6030-airflow-scheduler-1 Stopping
+ Container g3-cp7-bbd6030-langfuse-worker-1 Stopping
+ Container g3-cp7-bbd6030-mcp-actions-1 Stopping
+ Container g3-cp7-bbd6030-langfuse-worker-1 Stopped
+ Container g3-cp7-bbd6030-langfuse-web-1 Stopping
+ Container g3-cp7-bbd6030-register-cdc-1 Stopped
+ Container g3-cp7-bbd6030-connect-1 Stopping
+ Container g3-cp7-bbd6030-litellm-1 Stopped
+ Container g3-cp7-bbd6030-vllm-embedding-1 Stopping
+ Container g3-cp7-bbd6030-airflow-scheduler-1 Stopped
+ Container g3-cp7-bbd6030-pipeline-1 Stopping
+ Container g3-cp7-bbd6030-airflow-1 Stopping
+ Container g3-cp7-bbd6030-qdrant-1 Stopped
+ Container g3-cp7-bbd6030-grafana-1 Stopped
+ Container g3-cp7-bbd6030-prometheus-1 Stopping
+ Container g3-cp7-bbd6030-prometheus-1 Stopped
+ Container g3-cp7-bbd6030-connect-1 Stopped
+ Container g3-cp7-bbd6030-airflow-1 Stopped
+ Container g3-cp7-bbd6030-vllm-embedding-1 Stopped
+ Container g3-cp7-bbd6030-research-agent-1 Stopped
+ Container g3-cp7-bbd6030-mcp-data-1 Stopped
+ Container g3-cp7-bbd6030-pipeline-1 Stopped
+ Container g3-cp7-bbd6030-minio-1 Stopping
+ Container g3-cp7-bbd6030-data-init-1 Stopping
+ Container g3-cp7-bbd6030-kafka-1 Stopping
+ Container g3-cp7-bbd6030-data-init-1 Stopped
+ Container g3-cp7-bbd6030-mcp-actions-1 Stopped
+ Container g3-cp7-bbd6030-agent-api-1 Stopped
+ Container g3-cp7-bbd6030-postgres-1 Stopping
+ Container g3-cp7-bbd6030-sandbox-runner-1 Stopped
+ Container g3-cp7-bbd6030-langfuse-web-1 Stopped
+ Container g3-cp7-bbd6030-clickhouse-1 Stopping
+ Container g3-cp7-bbd6030-redis-1 Stopping
+ Container g3-cp7-bbd6030-mcp-knowledge-1 Stopped
+ Container g3-cp7-bbd6030-minio-1 Stopped
+ Container g3-cp7-bbd6030-postgres-1 Stopped
+ Container g3-cp7-bbd6030-kafka-1 Stopped
+ Container g3-cp7-bbd6030-redis-1 Stopped
+ Container g3-cp7-bbd6030-clickhouse-1 Stopped
+Exit 0 at 2026-12-17T09:11:27+00:00

@@ -1,0 +1,16 @@
+Start UTC 2026-12-17T11:21:09+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ bash ../source-reconcile.sh
+BEGIN
+ serving_rows | min_version | max_version
+--------------+-------------+-------------
+          200 |           3 |           3
+(1 row)
+
+ differences
+-------------
+           0
+(1 row)
+
+COMMIT
+Exit 0 at 2026-12-17T11:21:10+00:00

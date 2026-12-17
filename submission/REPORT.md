@@ -1,71 +1,130 @@
-# Báo cáo nhóm G3 · Trợ lý dữ liệu nội bộ
+# G3 · Trợ lý dữ liệu nội bộ
 
-**Bản làm việc của Khánh, 15/12/2026.** Đã kiểm tra riêng nguồn tài liệu, bộ chạy kiểm thử và ba dịch vụ quan sát. Chưa có kết quả nghiệm thu toàn hệ thống. [Log cục bộ tại commit 25c25e5](../evidence/khanh-observability-local.txt) ghi thời gian, lệnh, kết quả và mức RAM.
+**Bộ nghiệm thu đạt 10/10 ba lượt liên tiếp trên [07fae2b](https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/commit/07fae2b28187ef0d1b558223020769a7194eea94) ngày 17/12/2026.** Lần dựng đầu từ volume mới gặp lỗi đường dẫn Python trong WSL2. Sau khi vào lại thư mục và đăng ký khóa LiteLLM, hai lần make up liên tiếp thành công trên cùng volume. [Tóm tắt CP7](../evidence/cp7-integration/summary.txt) ghi cấu hình, thời điểm và kết quả từng lượt. Thời gian dùng UTC, cộng 7 giờ để đổi sang giờ Việt Nam.
 
-## 1. Tổng quan
+## 1. Kiến trúc
 
-[Sơ đồ kiến trúc theo đề bài](../assets/diagrams/overview.png) mô tả luồng CRM và ERP qua CDC tới Gold, kho chính sách Qdrant và Agent gọi công cụ qua gateway. Nhánh `khanh` cung cấp [45 tài liệu tiếng Việt](../data/generator/documents.json), [10 ca chấp nhận](../tests/README.md) và [profile quan sát](../observability/README.md). Cần đối chiếu cổng nội bộ 8000 và tên mạng với Compose của nhóm khi hợp nhất.
+![Sơ đồ hệ thống](../assets/diagrams/overview.png)
 
-## 2. Môi trường kiểm tra
+PostgreSQL lưu dữ liệu CRM và ERP. Debezium chuyển sự kiện sang Kafka. Airflow điều phối Bronze, Silver, kiểm tra hợp đồng dữ liệu và công bố Gold. Agent gọi công cụ qua gateway, thực hiện phê duyệt trước khi ghi ERP và dùng Qdrant để tìm văn bản. Research Agent xử lý yêu cầu nghiên cứu qua A2A. Prometheus và Grafana theo dõi chỉ số, Langfuse lưu trace.
 
-Máy Windows 11 Pro x86-64, RAM khả dụng cho hệ điều hành khoảng 15,8 GiB. Docker Engine 29.9.3 trên Docker Desktop nhận 8 CPU và 7,64 GiB RAM. Python 3.12.7, Compose 5.7.1. Máy này cấp Docker ít hơn mức 12 GiB nhóm đề xuất. Runtime sandbox và cấu hình máy tích hợp chưa được đo.
+Nhóm dùng embedding 384 chiều trên CPU và gọi mô hình chat qua LiteLLM. Máy Khánh gọi OpenAI qua LiteLLM. Cách bố trí này giảm nhu cầu bộ nhớ cho mô hình chat, đồng thời phụ thuộc kết nối và hạn mức tài khoản.
 
-## 3. Dịch vụ đã chạy
+## 2. Môi trường
 
-Mẫu `docker stats --no-stream` lúc 15 giờ 08 phút ngày 15/12/2026, giờ Việt Nam, trên project riêng `qa-khanh-d28`. Đây là mức dùng tại một thời điểm khi chưa phát sinh lưu lượng Agent.
+Máy tích hợp của Khánh chạy Windows 11 Pro x86-64, Intel Core i5-1035G1 và 16 GiB RAM. Ubuntu 26.04.1 LTS trên WSL2 có Python 3.14.4, Make 4.4.1 và Git 2.53.0. Docker Engine 29.9.3 nhận 8 CPU, 12,18 GiB RAM và dùng runtime mặc định runc. Ổ D còn 122 GiB khi đo. Xem [CP0](../evidence/cp0-env.txt) và [log môi trường của bản chốt](../evidence/cp7-integration/environment.log).
 
-| Dịch vụ | Phiên bản | Trạng thái | RAM dùng / giới hạn |
-|---|---|---|---|
-| Prometheus | 3.5.0 | healthy | 36,11 MiB / 512 MiB |
-| Grafana | 12.1.1 | healthy | 98,27 MiB / 512 MiB |
-| Redis | 7.2.11-alpine | healthy | 4,016 MiB / 256 MiB |
+## 3. Dịch vụ và RAM
 
-Compose đã nhận cả sáu dịch vụ quan sát. ClickHouse, Langfuse web và worker chưa chạy trong lần thử này. Cần đo lại toàn bộ container trên máy tích hợp.
+[Mẫu docker stats](../evidence/cp7-integration/stats.log) trên `07fae2b` lúc 11:20:29–11:20:35 UTC (6 giây) ghi nhận 22 dịch vụ đang chạy và 2 tác vụ khởi tạo thoát mã 0. Dấu gạch ngang chỉ tác vụ đã thoát. Đây là một thời điểm đo, chưa thể suy ra mức dùng cao nhất. [Probe sandbox](../evidence/cp6-observability.txt) cho runtime runc.
+
+| Dịch vụ | Trạng thái | RAM dùng / giới hạn |
+|---|---|---|
+| agent-api | running healthy | 90.57MiB / 512MiB |
+| airflow | running healthy | 609.5MiB / 1.758GiB |
+| airflow-scheduler | running healthy | 492.8MiB / 1.758GiB |
+| clickhouse | running healthy | 959.6MiB / 3GiB |
+| connect | running healthy | 415.5MiB / 1.27GiB |
+| data-init | exited 0 | — |
+| grafana | running healthy | 119.8MiB / 512MiB |
+| kafka | running healthy | 636MiB / 1.25GiB |
+| langfuse-web | running healthy | 920.3MiB / 3GiB |
+| langfuse-worker | running healthy | 372.1MiB / 1.5GiB |
+| litellm | running healthy | 1.011GiB / 2GiB |
+| mcp-actions | running healthy | 47.19MiB / 384MiB |
+| mcp-data | running healthy | 60.22MiB / 384MiB |
+| mcp-knowledge | running healthy | 48.77MiB / 384MiB |
+| minio | running healthy | 208.3MiB / 800MiB |
+| pipeline | running healthy | 412.1MiB / 2GiB |
+| postgres | running healthy | 163.1MiB / 1GiB |
+| prometheus | running healthy | 66.18MiB / 512MiB |
+| qdrant | running | 91.05MiB / 1GiB |
+| redis | running healthy | 24.97MiB / 256MiB |
+| register-cdc | exited 0 | — |
+| research-agent | running healthy | 55.63MiB / 384MiB |
+| sandbox-runner | running healthy | 41.4MiB / 384MiB |
+| vllm-embedding | running healthy | 2.956GiB / 5GiB |
 
 ## 4. Kiểm thử
 
-`python -m unittest discover -s tests -v` đạt 14/14 kiểm thử cục bộ. Unit test bao gồm đối chiếu ID và số tiền, phân biệt tỷ lệ với số ngày, đối chiếu trần theo phân khúc, ghi trùng, quyền viewer, checkpoint và trace. Khi chạy thử ca CRM mà chưa có `ANALYST_PASSWORD`, runner báo lỗi và trả mã 1. Chưa có Agent và môi trường tích hợp ở commit đã kiểm tra.
+Bản clone trong WSL2 dùng [volume mới](../evidence/cp7-integration/fresh-start.log) và cache image sẵn có. [Lần dựng từ volume trống](../evidence/cp7-integration/up-1.log) chạy 10:51:19–11:02:59 UTC (700 giây), thoát mã 2 khi Python nạp đường dẫn trong wait_ready.py. [Phiên WSL mới](../evidence/cp7-integration/recovery.log) tìm thấy đúng tệp, kiểm tra đủ 24 container và đăng ký khóa LiteLLM. Chưa chứng minh được máy này khởi động trọn vẹn chỉ với một lần make up.
 
-| Lượt CP7 | Commit và mã lần chạy | Số ca đạt | Thời lượng |
+Giữ nguyên mã và volume, [lần chạy lại](../evidence/cp7-integration/up-1-retry.log) diễn ra lúc 11:05:35–11:06:52 UTC (77 giây), [lần lặp tiếp theo](../evidence/cp7-integration/up-2.log) lúc 11:06:57–11:08:06 UTC (69 giây). Cả hai thoát mã 0. [make verify](../evidence/cp7-integration/verify.log) đạt 58/58. [Chạy riêng ca 5 và 10](../evidence/cp7-integration/targeted.log) đạt 2/2.
+
+Chạy cùng runner mà make test gọi, thêm `--output-dir evidence/cp7-integration` để ghi JSON. Thời gian tính từ lúc gọi lệnh đến mã thoát. Ca 4, 7 và 10 đạt ở cả ba lượt. Mã thread được thay nhãn trong từng JSON.
+
+| Lượt | ID và log | Thời gian | Kết quả |
 |---|---|---|---|
-| 1 | Chưa chạy | — | — |
-| 2 | Chưa chạy | — | — |
-| 3 | Chưa chạy | — | — |
+| 1 | [20261217T111012Z-2dd0ea31](../evidence/cp7-integration/test-1.log) | 11:10:10–11:13:40 UTC (210 giây) | 10/10 |
+| 2 | [20261217T111342Z-a3af4851](../evidence/cp7-integration/test-2.log) | 11:13:42–11:17:15 UTC (213 giây) | 10/10 |
+| 3 | [20261217T111717Z-80c0d9f3](../evidence/cp7-integration/test-3.log) | 11:17:17–11:20:25 UTC (188 giây) | 10/10 |
 
-Cần ba log `make test` cùng commit tại `evidence/cp7-integration/`. Đối chiếu riêng ca 4, 7, 10 của cả ba lần.
+[19 kiểm thử cục bộ](../evidence/cp7-integration/environment.log) và [17 kiểm thử Agent](../evidence/cp7-integration/local-checks.log) đều đạt. Đã kiểm tra dấu ngoặc trích dẫn ở cả hai Agent. [Kết quả bbd6030](../evidence/integration-history/before-airflow.txt) được lưu riêng.
+
+[Năm lần thử trước đó](../evidence/integration-history/integration-attempts.txt) lần lượt đạt 9/10, 7/10, 9/10, 9/10 và 8/10. Các lần chạy riêng sau khi sửa được giữ trong log. [Lần dựng lại trên volume riêng](../evidence/integration-history/cp7-recovery.txt) cần gọi lại make up sau lỗi Airflow, sau đó đạt 10/10. Mỗi lần thay đổi mã đều cần một chuỗi ba lượt mới.
 
 ## 5. Dữ liệu
 
-Bộ tài liệu có 7 nhóm và 3 cấp quyền. Hai bản sinh bằng seed 28 cho cùng SHA-256 `15452D0257EDC6C80E38FEBE77F595D19789F4B0A14D9A54DD795A055F766571`. Cần bổ sung bằng chứng replay, xóa, quarantine khi vượt trần, Gold giữ phiên bản hợp lệ, phục hồi và lineage từ CP2–CP3 của Thắng.
+[Thử nghiệm CDC](../evidence/cp2-cdc.txt) của Thắng xác nhận hai lần sinh dữ liệu cùng seed có cùng SHA-256. [Kiểm tra lakehouse](../evidence/cp3-lakehouse.txt) ghi nhận contract trả 422 khi dữ liệu vượt trần, bản ghi vào khu cách ly và lineage báo FAIL. Gold giữ phiên bản 2, sau đó công bố lại khi sửa nguồn. Khi xóa khách thử, bản ghi biến mất ở cả Gold và serving. Replay giữ 2.930 dòng Bronze và phiên bản Gold 6.
 
-## 6. An toàn
+Trên máy Khánh, [lần thứ nhất](../evidence/cp7-integration/data-1.log) và [lần thứ hai](../evidence/cp7-integration/data-2.log) có cùng băm nội dung và số ID phân biệt cho 200 khách, 2400 đơn và 320 yêu cầu. Qdrant có 45 điểm ở cả hai lần. Sau ba lần ca 4 tạo yêu cầu có duyệt, [số yêu cầu](../evidence/cp7-integration/postcount.log) tăng lên 323, không trùng khóa. [So sánh SQL hai chiều](../evidence/cp7-integration/source.log) cho 0 dòng lệch khi đo. Chưa lặp lại riêng phép thử xóa và gây lỗi contract trên máy Khánh.
 
-Các ca 4, 7, 8, 10 kiểm tra duyệt trước khi ghi, viewer, môi trường Python và tài liệu chứa chỉ thị lạ. Bộ chạy so bảng ERP trực tiếp và kiểm tra dấu hiệu lộ bí mật. Chưa xác nhận phân quyền ở từng MCP, hành vi LLM hay cô lập mạng thực tế. Nếu runner dùng Docker socket, phải giới hạn trong môi trường lab và kiểm tra riêng cấu hình container tạm. Kiểm tra bằng mẫu chữ không thể phát hiện mọi cách tiết lộ nội dung.
+## 6. An toàn và phân quyền
+
+[Minh kiểm tra gateway](../evidence/cp4-gateway.txt) ở `1516641` trên project riêng. Viewer bị chặn quyền ghi. Hai lần phê duyệt cùng khóa chỉ tạo một dòng ERP. Research Agent từ chối tác vụ thiếu token với HTTP 401. Các ca 4, 6, 7, 8 và 10 trên 07fae2b kiểm tra phê duyệt, bộ nhớ sau restart, phân quyền, sandbox chặn truy cập mạng và chống chỉ thị từ tài liệu.
+
+Trên bản chốt, phép kiểm cục bộ đã thử 5 câu nghiệp vụ, 8 dạng chỉ thị và 45 tài liệu mẫu. Agent giữ quyền đọc theo vai trò sau cảnh báo và chặn thao tác không an toàn. Bộ lọc dựa trên mẫu vẫn có nguy cơ bỏ sót hoặc chặn nhầm. Chưa thử gVisor.
 
 ## 7. Quan sát
 
-Prometheus đã nạp 8/8 quy tắc. `promtool test rules` đạt với tình huống ít chat, lỗi, mất nhịp và hồi phục. Grafana nhận đủ 16 panel. Khi chạy riêng ba container, Prometheus tự scrape thành công. Chín target khác vắng mặt, `ScrapeDown` chuyển sang firing và chỉ 2/16 panel có dữ liệu. Lệnh chẩn đoán trả mã 1 như dự kiến.
+[SLO của nhóm](../observability/prometheus/slo.yaml) cảnh báo khi tỷ lệ thành công dưới 99% với ít nhất 10 lượt trong một giờ hoặc p95 vượt 20 giây với ít nhất 5 lượt trong 5 phút. [Kiểm tra quy tắc trên 07fae2b](../evidence/cp6-observability.txt) đã đạt.
 
-**CP6 chưa đạt.** Cần 10/10 target UP, ít nhất 12 panel có dữ liệu thật, thử dừng và phục hồi pipeline, xác nhận trace LiteLLM và `agent-chat` có span tool đúng session. Đính kèm ảnh đã che thông tin nhạy cảm vào `submission/screenshots/`.
+[Đo sau ba lượt](../evidence/cp6-observability.txt) ghi nhận 10/10 target UP, 8/8 quy tắc hoạt động và [16/16 panel có dữ liệu](screenshots/grafana.png). [Trace Langfuse của ca 5](screenshots/langfuse.png) ở lượt `20261217T111717Z-80c0d9f3` có session trùng với runner cùng các span công cụ `['query_gold', 'read_crm', 'search_documents', 'read_erp']`. Nội dung hội thoại và dữ liệu khách được loại khỏi ảnh.
 
-## 8. Chi phí mô hình
+Tại 11:20:36 UTC, Prometheus ghi nhận tỷ lệ thành công 100% trong cửa sổ 1 giờ và p95 9,75 giây trong 5 phút. Project mới chạy chưa đủ 1 giờ. [Mẫu lúc 10:59](../evidence/cp7-integration/prometheus-samples.log) cho thấy trước lần công bố Gold đầu tiên, mốc xuất bản bằng 0 làm panel tính tuổi từ năm 1970. Sau khi có bản công bố, giá trị đã trở về giây. Ảnh giữ nguyên hiện tượng này.
 
-Lần kiểm tra cục bộ không gọi mô hình. Tổng chi phí của nhóm chưa có số liệu. Đối chiếu spend của LiteLLM với khoảng thời gian chạy và chi phí nhà cung cấp trước khi nộp.
+[Lần dừng pipeline trước khi chốt mã](../evidence/integration-history/cp6-before-merge.txt) bắt đầu ở `2136bde` lúc 07:41:52. ScrapeDown chuyển firing lúc 07:43:15, PipelineStalled lúc 07:56:05. Sau khi bật lại, 10 target đều UP và cả hai cảnh báo hết lúc 07:56:30. Chưa thực hiện lần dừng cho bản chốt.
 
-## 9. Vấn đề ghi nhận trong quá trình chuẩn bị
+## 8. Chi phí LLM
 
-| Vấn đề | Nguyên nhân và cách xử lý |
+[LiteLLM ghi nhận](../evidence/integration-history/costs-before-merge.txt) các yêu cầu `openai/gpt-4o-mini` dưới đây trên hai cơ sở dữ liệu trước khi chốt. [Lần đo trên project mới](../evidence/cp7-integration/cost.log) được cộng riêng. Tổng bao gồm những lần kiểm tra lẻ trên các project đó.
+
+| Project | Thành công | Lỗi | Token vào | Token ra | USD |
+|---|---:|---:|---:|---:|---:|
+| vin-day28 | 253 | 6 | 247169 | 18272 | 0.0446689500 |
+| g3-cp7-bbd6030-r2 | 25 | 0 | 27724 | 1818 | 0.0045486000 |
+| g3-cp7-07fae2b | 84 | 1 | 91668 | 5917 | 0.0151500000 |
+| Tổng đã ghi nhận | 362 | 7 | 366561 | 26007 | 0.0643675500 |
+
+Grafana hiển thị 0,01483 USD từ phép tính increase trên các mẫu Prometheus trong 1 giờ. Bảng trên cộng trực tiếp cột spend của LiteLLM. Có một bản ghi llm lỗi với chi phí 0 trước các lượt nghiệm thu và hai lần embed lỗi trước khi đăng ký khóa.
+
+Chưa đối chiếu hóa đơn nhà cung cấp hoặc cộng chi phí của các máy khác. Embedding chạy trên máy. Chưa quy đổi tài nguyên cục bộ thành tiền.
+
+## 9. Lỗi đã gặp
+
+| Nguyên nhân | Cách xử lý |
 |---|---|
-| Docker CLI không kết nối được engine | Docker Desktop đang tắt. Khởi động Docker Desktop, xác nhận phiên bản server rồi mới dựng project riêng. |
-| Lỗi Unicode khi in thông báo tiếng Việt | Python dùng cp1252 khi chuyển hướng đầu ra trên Windows. Đặt stdout UTF-8 và chạy lại script khởi tạo biến. |
-| Có thể nhầm doanh thu bằng 0 với phiên bản 0 | Trước đây bộ so khớp đọc mọi số trong câu. Đã tách phần phiên bản trước khi so doanh thu và thêm kiểm thử hồi quy. |
-| Hoán đổi số đơn với số ngày có thể vẫn khớp | Trước đây chỉ so tập giá trị. Đã ghép từng con số với đơn vị và thêm ca đổi chỗ. |
-| Chưa chạy được ca CRM thật | Thiếu cấu hình đăng nhập và API nhóm. Đã kiểm tra đường báo lỗi, cần chạy lại sau khi tích hợp. |
+| Địa chỉ lắng nghe của Langfuse Worker khác địa chỉ kiểm tra sức khỏe. | Sửa địa chỉ trong #15. |
+| vLLM cần biên dịch trên CPU, Docker tính lỗi khi tiến trình vẫn khởi động. | Tăng thời gian chờ ban đầu ở #16. |
+| Chỉ thị trong tài liệu ảnh hưởng câu trả lời. Bộ lọc ban đầu chặn cả câu nghiệp vụ hợp lệ. | Sửa phần nhận diện, giữ nội dung hợp lệ và giới hạn công cụ sau cảnh báo ở #17. |
+| Hai Agent xử lý dấu ngoặc nguồn chưa nhất quán. | Đối chiếu ID đã truy xuất và giữ dấu ngoặc ngoài ở #19, #20, #30. |
+| Ca 9 khó đối chiếu vì nhãn phân khúc và số tiền nằm ở hai danh sách riêng. | Hướng dẫn ghép từng nhãn với giá trị và đơn vị ở #23. |
+| Agent thiếu bộ đếm công cụ nên Grafana thiếu dữ liệu. | Xuất bộ đếm theo công cụ ở #22. |
+| Profile data không khai báo đủ dịch vụ phụ thuộc khi thử cảnh báo. | Chỉnh hướng dẫn nạp đủ profile ở #24. |
+| Airflow, Langfuse Web và Kafka Connect có thể vượt thời hạn chờ khi cùng khởi động. | Điều chỉnh thời gian ở #27–#29. Xem [log lần khởi động](../evidence/integration-history/cp7-cold-probes.txt). |
 
-## 10. Hạn chế
+## 10. Phần chưa kiểm chứng
 
-Chưa có bằng chứng CP1–CP5 của các phần phụ thuộc, kiểm thử toàn bộ profile, ảnh dashboard có tải, trace và ba lần chạy sạch. Đề nghị giữ báo cáo ở trạng thái bản làm việc đến khi các thành viên bổ sung số đo.
+- [Lần dựng trước khi chốt mã](../evidence/integration-history/pre-merge.txt) dừng khi Python tìm đường dẫn làm việc ở wait_ready.py, trước bootstrap. Chưa xác định nguyên nhân gốc. [Một lần khác](../evidence/integration-history/cp7-interrupted.txt) bị gián đoạn khi máy ngủ.
+- Chưa thử dừng pipeline trên bản chốt. Chờ Thịnh hoàn tất CP5 và nhóm xác nhận thời điểm dừng.
+- Chưa chạy biến thể ẩn, kiểm thử tải dài hạn và demo trên máy khác. Kết quả dùng mô hình thật có thể thay đổi theo lượt.
 
 ## 11. Đóng góp
 
-Khánh đã chuẩn bị các commit về bộ tài liệu, runner, kiểm thử hồi quy và quan sát. Theo kế hoạch, Khoa phụ trách nền tảng, Thắng phụ trách dữ liệu, Minh phụ trách gateway và Thịnh phụ trách Agent. Cần đối chiếu commit và review thực tế của từng thành viên sau khi ghép nhánh.
+| Thành viên | Phần thực hiện và commit đối chiếu |
+|---|---|
+| Khoa | Nền tảng, LiteLLM, trace và cấu hình máy. `64b9b9e`, `5ce9ae5` |
+| Thắng | Dữ liệu, CDC, Gold, kiểm tra publication và tài liệu. `b6f3e34`, `b458b7c` |
+| Minh | JWT, MCP, A2A, xác thực phê duyệt và kiểm tra gateway. `ed6001d`, `295afd8` |
+| Thịnh | Agent, sandbox, xuất trace và thực thi Python. `310e59c`, `b705174` |
+| Khánh | Tài liệu mẫu, runner, quan sát, tích hợp và các sửa đổi sau review. `08b4964`, `25c25e5`, `7742476`, `8cfd03e` |

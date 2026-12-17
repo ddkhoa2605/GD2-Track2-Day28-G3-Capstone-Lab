@@ -1,0 +1,72 @@
+Start UTC 2026-12-17T11:08:12+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ make verify
+python3 scripts/verify.py
+CP1 · Core
+  [PASS] postgres pg_isready
+  [PASS] extension vector
+  [PASS] wal_level=logical
+  [PASS] database capstone
+  [PASS] database airflow
+  [PASS] database litellm
+  [PASS] database langfuse
+  [PASS] database agent
+  [PASS] qdrant thiếu api-key -> 401
+  [PASS] qdrant có api-key -> 200
+  [PASS] minio live
+  [PASS] litellm /health/liveliness
+  [PASS] litellm key sai -> 401
+  [PASS] chat qua alias llm có câu trả lời
+  [PASS] tool calling: gọi read_crm đúng tham số (virtual key agent-api)
+  [PASS] tool calling: trả lời dùng kết quả tool ([đã che số liệu])
+  [PASS] embed trả vector 384 chiều
+  [PASS] litellm /metrics/ có litellm_*
+CP2 · Dữ liệu và CDC
+  [PASS] crm.accounts >= 200 dòng
+  [PASS] erp.orders >= 2000 dòng
+  [PASS] erp.credit_requests >= 300 dòng
+  [PASS] day28_publication đủ 3 bảng
+  [PASS] Debezium connector + task RUNNING
+  [PASS] topic vin.crm.accounts
+  [PASS] topic vin.erp.orders
+  [PASS] topic vin.erp.credit_requests
+CP3 · Lakehouse + Airflow
+  [PASS] pipeline /publication có gold_version
+  [PASS] pipeline /tables
+  [PASS] gold region_summary
+  [PASS] lineage events
+  [PASS] airflow scheduler healthy
+  [PASS] qdrant collection docs, vector 384
+  [PASS] tìm kiếm ngữ nghĩa trả kết quả
+CP4 · Gateway, MCP, A2A
+  [PASS] mcp_data /health
+  [PASS] mcp_knowledge /health
+  [PASS] mcp_actions /health
+  [PASS] research /health
+  [PASS] login viewer + analyst
+  [PASS] viewer read_crm -> 200
+  [PASS] viewer read_erp -> 403 (backend)
+  [PASS] analyst read_erp -> 200
+  [PASS] tool lạ -> 404
+  [PASS] viewer create_credit_request -> 403
+  [PASS] agent card công khai
+  [PASS] A2A thiếu token bị từ chối
+CP5 · Agent
+  [PASS] agent-api /health
+  [PASS] login sai -> 401
+  [PASS] login analyst
+  [PASS] sandbox probe có runtime
+  [PASS] /chat trả thread_id + answer
+  [PASS] GET /threads/{id}
+  [PASS] thread người khác -> 404
+  (10 case chấp nhận đầy đủ: make test)
+CP6 · Quan sát
+  [PASS] Prometheus 10/10 target up
+  [PASS] SLO rule PipelineStalled
+  [PASS] SLO rule PipelineErrors
+  [PASS] SLO rule ScrapeDown
+  [PASS] grafana /api/health
+  [PASS] langfuse /api/public/health
+
+Tổng: 58 PASS, 0 FAIL (50s)
+Exit 0 at 2026-12-17T11:09:03+00:00
