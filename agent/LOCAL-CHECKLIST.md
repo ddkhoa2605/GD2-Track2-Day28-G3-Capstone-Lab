@@ -1,5 +1,7 @@
 # Kiểm thử độc lập phần Agent
 
+Xem [kịch bản demo và bàn giao](DEMO.md) khi chạy trên máy tích hợp của nhóm.
+
 Chạy các lệnh từ gốc repo trong Bash hoặc WSL2. Bật `AGENT_LOCAL_DEMO=1` để dùng trình chọn tool theo mẫu câu và CRM, ERP, Actions giả. Graph checkpoint dùng bộ nhớ mặc định. Có thể cấu hình `AGENT_CHECKPOINT_DSN` với Postgres thử nghiệm để checkpoint tồn tại sau restart. Bộ ghi Actions giả lưu trong tiến trình, nên kiểm tra replay của mock trong cùng một lần chạy API.
 
 ## API cục bộ

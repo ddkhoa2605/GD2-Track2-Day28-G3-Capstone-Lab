@@ -1,0 +1,58 @@
+CP0–CP4 | Bàn giao phần Agent | Thịnh (huuthinh812)
+Ngày đối chiếu: 17/12/2026 (Asia/Saigon)
+Commit tích hợp đã kiểm: 07fae2b28187ef0d1b558223020769a7194eea94
+Nguồn bên dưới phân biệt kiểm tra trên máy nhóm và kiểm tra trên máy cá nhân.
+
+CP0 — Máy tích hợp do Khánh giữ
+- Docker trên máy Khánh nhận 12,18 GiB RAM và 8 CPU. Đã chạy hello-world,
+  make models và kiểm tra Compose đủ profile. Sandbox dùng runc.
+- Máy Thịnh dùng cho thử nghiệm riêng. Số liệu máy tích hợp và quyết định
+  người giữ máy nằm trong evidence CP0 của PR #36.
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/blob/a47b970fef1d3d17c8c3cd0294ee6d0291b1dbbf/evidence/cp0-env.txt
+
+CP1 — Postgres và LiteLLM phía Agent
+- Smoke PostgreSQL riêng của Thịnh đã thử DB agent với role agent_state.
+- Trên stack nhóm, make verify ghi DB agent sẵn sàng, alias llm trả lời
+  và virtual key agent-api gọi read_crm với đúng tham số, dùng kết quả tool
+  để trả lời. Key sai bị từ chối và alias embed trả vector 384 chiều.
+Nguồn cục bộ: cp1-agent.txt. Nguồn tích hợp: verify.log ở cuối tệp này.
+
+CP2 — Dữ liệu nguồn qua Agent
+- Stack tích hợp đo 200 khách, 2400 đơn và 320 yêu cầu ban đầu. Debezium
+  connector/task RUNNING và có đủ ba topic. Evidence của Thắng đối chiếu
+  giá trị CRM trước/sau qua CDC và xác minh nạp lại cùng seed không trùng.
+- Agent đọc dữ liệu CRM/ERP qua MCP theo quyền. Dùng các kết quả này làm
+  nguồn đối chiếu cho ca CRM và viewer ở CP5.
+Nguồn: cp2-cdc.txt và verify.log.
+
+CP3 — Gold, lineage và tài liệu
+- Verify tích hợp kiểm tra publication có gold_version, lineage, Airflow,
+  Qdrant 384 chiều và tìm kiếm ngữ nghĩa. Evidence của Thắng ghi thêm
+  quarantine, phục hồi, xóa và replay.
+- Ba lượt nghiệm thu trên 07fae2b đều đạt ca doanh thu/lineage, chính sách
+  và tổng hợp nhiều công cụ. Phiên bản Gold và nội dung tài liệu có nguồn
+  đối chiếu từ API thật.
+Nguồn: cp3-lakehouse.txt, verify.log và báo cáo CP7 của Khánh.
+
+CP4 — Agent, JWT/RBAC, Actions và A2A
+- Agent API và MCP của Minh kiểm tra quyền ở từng lớp. Bằng chứng gốc
+  tại 1516641 ghi đủ 8 công cụ, viewer bị từ chối ERP, lần duyệt lại giữ
+  mã yêu cầu và số dòng ERP 320 -> 321 -> 321. A2A thiếu token nhận 401,
+  yêu cầu hợp lệ trả nguồn và không làm thay đổi ERP.
+- Lần đo gốc ghi viewer tra tài liệu bị ẩn nhận 503 và không lộ nội dung.
+  PR #33 sửa tại Agent để tài liệu bị ẩn và ID không tồn tại cùng trả 403.
+  Lỗi upstream giữ 503. Thịnh chạy lại 18 unit test Agent tại 0c79deb, đạt.
+  Bản sửa đang chờ merge. Kết quả tích hợp 07fae2b thuộc bản đã chạy trước #33.
+- PR #34 bổ sung lệnh và stdout CP4. Đã đối chiếu SHA-256 stdout,
+  cú pháp sáu script Python và xác nhận evidence CP4 gốc giữ nguyên.
+Nguồn: cp4-gateway.txt, PR #33 và PR #34.
+
+Đối chiếu thông tin nhóm
+- Dòng huuthinh812 ở PR #32 ghi vai Agent đúng với phân công. Chưa xác nhận
+  thông tin cá nhân ngoài GitHub và vai trò.
+
+Nguồn tích hợp
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/blob/a47b970fef1d3d17c8c3cd0294ee6d0291b1dbbf/evidence/cp7-integration/verify.log
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/blob/a47b970fef1d3d17c8c3cd0294ee6d0291b1dbbf/evidence/cp7-integration/summary.txt
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/pull/33
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/pull/34
