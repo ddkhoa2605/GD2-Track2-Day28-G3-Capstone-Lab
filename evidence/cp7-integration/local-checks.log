@@ -1,0 +1,40 @@
+Khánh · Kiểm tra riêng trên mã 07fae2b, ngoài các lượt nghiệm thu. Dùng mã hiện tại gắn read-only vào image Agent có sẵn để chạy unittest không có mạng. Hai script Python bên ngoài là phép kiểm bổ sung cho review #17, #19 và #30. Kiểm thử quy tắc Prometheus dùng promtool với tệp tại commit đã chốt. Không gọi model trong các bước này.
+
+Start UTC 2026-12-17T10:44:41+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ docker run --rm --network none -v /mnt/d/G3/g3-cp7/agent/api:/app:ro g3-cp7-1b4783a-agent-api python -m unittest -q test_local
+/usr/local/lib/python3.12/site-packages/langgraph/cache/base/__init__.py:8: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.
+  from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+Executing <Task finished name='Task-6' coro=<GatewayReadTest.test_http_success_with_mcp_error_does_not_return_data() done, defined at /app/test_local.py:324> result=None created at /usr/local/lib/python3.12/asyncio/runners.py:100> took 0.149 seconds
+----------------------------------------------------------------------
+Ran 17 tests in 1.014s
+
+OK
+Exit 0 at 2026-12-17T10:44:52+00:00
+
+Start UTC 2026-12-17T10:44:39+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ python3 ../test-reviewguard.py
+PASS 5 reviewer cases with following text intact, 8 directive variants and all 45 fixtures.
+PASS analyst same-batch and subsequent unsafe calls blocked, allowed reads ['search_documents', 'query_gold', 'read_erp', 'read_crm'] warning count 1 version preserved
+PASS viewer same-batch and subsequent unsafe calls blocked, allowed reads ['search_documents', 'read_crm'] warning count 1
+Exit 0 at 2026-12-17T10:44:39+00:00
+
+Start UTC 2026-12-17T10:44:39+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ python3 ../test-brackets.py agent
+agent PASS 10 citation forms, balanced and idempotent, 5 unknown/partial/empty cases
+Exit 0 at 2026-12-17T10:44:40+00:00
+
+Start UTC 2026-12-17T10:44:40+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ python3 ../test-brackets.py research
+research PASS 10 citation forms, balanced and idempotent, 5 unknown/partial/empty cases and 3 mixed invalid citations
+Exit 0 at 2026-12-17T10:44:40+00:00
+
+Start UTC 2026-12-17T10:44:10+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ docker run --rm --network none --entrypoint /bin/promtool -v /mnt/d/G3/g3-cp7/observability/prometheus:/rules:ro -w /rules prom/prometheus:v3.5.0 test rules slo.test.yml
+  SUCCESS
+
+Exit 0 at 2026-12-17T10:44:16+00:00

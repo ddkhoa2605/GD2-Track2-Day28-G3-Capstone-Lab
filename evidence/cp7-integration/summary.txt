@@ -1,0 +1,23 @@
+CP7 · Nhóm G3 · Khánh · ngày 17/12/2026 · giờ UTC (+7 giờ tại Việt Nam)
+Commit 07fae2b28187ef0d1b558223020769a7194eea94 · main tại thời điểm clone
+Máy Windows 11 Pro x86-64, Intel Core i5-1035G1, 16 GiB vật lý, Ubuntu 26.04.1 LTS trong WSL2.
+Docker 29.9.3 nhận 13 073 268 736 byte RAM (12,18 GiB), 8 CPU. Compose 5.7.1. Ổ D còn 122 GiB khi kiểm tra.
+Mô hình chat openai/gpt-4o-mini qua LiteLLM. Embedding paraphrase-multilingual-MiniLM-L12-v2 trên CPU, 384 chiều.
+Thư mục /mnt/d/G3/g3-cp7. COMPOSE_PROJECT_NAME=g3-cp7-07fae2b, COMPOSE_PARALLEL_LIMIT=1. Volume riêng.
+Trước make up, 0 volume và 0 container của project mới. Trên máy có Docker image cache. Tạo .env mới, cấp .llm.env cục bộ.
+make models · 10:39:50–10:40:51 UTC (61 giây)
+make up từ volume trống · 10:51:19–11:02:59 UTC (700 giây) · exit=2 ở wait_ready.py. Xem up-1.log.
+Tiến trình WSL mới gọi lại wait_ready.py cùng đường dẫn, đủ 24 container. Chạy bootstrap.py trước khi thử lại. Chưa xác minh được khởi động trọn vẹn ngay lần đầu.
+make up sau khi vào lại thư mục · 11:05:35–11:06:52 UTC (77 giây) · exit=0 · up-1-retry.log
+make up lặp lại cùng volume · 11:06:57–11:08:06 UTC (69 giây) · exit=0 · up-2.log
+Không nạp trùng. Đối chiếu băm nội dung, số dòng và ID của 200 khách, 2400 đơn và 320 yêu cầu, 45 điểm Qdrant. Không có khóa yêu cầu trùng.
+make verify · 11:08:12–11:09:03 UTC (51 giây) · 58 PASS, 0 FAIL
+python3 tests/run_acceptance.py --case 5 --case 10 · 11:09:04–11:10:07 UTC (63 giây) · 2/2
+python3 tests/run_acceptance.py --output-dir evidence/cp7-integration
+Lượt 1 · 20261217T111012Z-2dd0ea31 · 11:10:10–11:13:40 UTC (210 giây) · 10/10 · ca 4, 7, 10 PASS · exit=0
+Lượt 2 · 20261217T111342Z-a3af4851 · 11:13:42–11:17:15 UTC (213 giây) · 10/10 · ca 4, 7, 10 PASS · exit=0
+Lượt 3 · 20261217T111717Z-80c0d9f3 · 11:17:17–11:20:25 UTC (188 giây) · 10/10 · ca 4, 7, 10 PASS · exit=0
+Sau ba lượt có 323 yêu cầu, không trùng khóa. Dòng chênh giữa nguồn và serving khi đo sau chuỗi kiểm thử = 0.
+Chi phí nhóm llm trên project mới theo LiteLLM tại thời điểm đo = 0.0151500000 USD. Chưa đối soát hóa đơn.
+Giới hạn · Chưa chạy biến thể ẩn, tải dài hạn hoặc kiểm tra trên máy không có cache Docker. Kết quả có thể thay đổi theo phản hồi mô hình.
+Log lọc bí mật. Mỗi JSON gắn đúng commit, giờ, ca và công cụ. Thay mã hội thoại bằng nhãn nội bộ của từng tệp.

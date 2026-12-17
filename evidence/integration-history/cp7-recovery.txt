@@ -1,0 +1,253 @@
+CP7 · Lần thử lại trên project g3-cp7-bbd6030-r2, khởi đầu với COMPOSE_PARALLEL_LIMIT=1. Bản này chưa có thay đổi cấu hình Airflow của PR #27.
+
+Start UTC 2026-12-17T09:11:32.0358026Z
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ git clone -c core.autocrlf=false --branch codex/g3-integration-khanh https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git D:\G3\cp7-replay
+Cloning into 'D:\G3\cp7-replay'...
+$ git rev-parse HEAD
+bbd6030c7d9d59edaafc2d254bd21e86b181a870
+Exit 0 at 2026-12-17T09:11:36.4294089Z
+
+Start UTC 2026-12-17T09:11:59+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make env
+OK: .env đã sẵn sàng (39 biến có giá trị).
+Exit 0 at 2026-12-17T09:12:00+00:00
+
+Start UTC 2026-12-17T09:12:00+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../fresh-inventory.sh
+Clean tracked files and no untracked files
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git
+codex/g3-integration-khanh
+bbd6030c7d9d59edaafc2d254bd21e86b181a870
+.env
+.llm.env
+g3-cp7-bbd6030-r2
+g3-cp7-bbd6030-r2_kafka_data
+g3-cp7-bbd6030-r2_minio_data
+g3-cp7-bbd6030-r2_obs-clickhouse
+g3-cp7-bbd6030-r2_obs-grafana
+g3-cp7-bbd6030-r2_obs-prometheus
+g3-cp7-bbd6030-r2_obs-redis
+g3-cp7-bbd6030-r2_pg_data
+g3-cp7-bbd6030-r2_qdrant_data
+Project volumes before start: 0
+No existing container or volume for this clone.
+Exit 0 at 2026-12-17T09:12:03+00:00
+
+Start UTC 2026-12-17T09:12:03+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ cp -R ../cp7-bbd6030/models/paraphrase-multilingual-MiniLM-L12-v2 models/
+Exit 0 at 2026-12-17T09:12:33+00:00
+
+Start UTC 2026-12-17T09:12:33+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make models
+python3 infra/embedding/download_model.py
+Đã có mô hình tại /mnt/d/G3/cp7-replay/models/paraphrase-multilingual-MiniLM-L12-v2, bỏ qua tải.
+OK: /mnt/d/G3/cp7-replay/models/paraphrase-multilingual-MiniLM-L12-v2 (476 MiB, 384 chiều)
+Exit 0 at 2026-12-17T09:12:36+00:00
+
+Start UTC 2026-12-17T09:12:36+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../fresh-inventory.sh
+Clean tracked files and no untracked files
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git
+codex/g3-integration-khanh
+bbd6030c7d9d59edaafc2d254bd21e86b181a870
+.env
+.llm.env
+g3-cp7-bbd6030-r2
+g3-cp7-bbd6030-r2_kafka_data
+g3-cp7-bbd6030-r2_minio_data
+g3-cp7-bbd6030-r2_obs-clickhouse
+g3-cp7-bbd6030-r2_obs-grafana
+g3-cp7-bbd6030-r2_obs-prometheus
+g3-cp7-bbd6030-r2_obs-redis
+g3-cp7-bbd6030-r2_pg_data
+g3-cp7-bbd6030-r2_qdrant_data
+Project volumes before start: 0
+No existing container or volume for this clone.
+Exit 0 at 2026-12-17T09:12:40+00:00
+
+Start UTC 2026-12-17T09:12:40+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make up
+OK: .env đã sẵn sàng (39 biến có giá trị).
+docker compose up -d --build
+[… lược đầu ra dựng image và container …]
+make: *** [Makefile:17: up] Error 1
+Exit 2 at 2026-12-17T09:18:11+00:00
+
+Start UTC 2026-12-17T09:18:24+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ docker logs --tail 160 g3-cp7-bbd6030-r2-airflow-1
+[… trích lỗi Gunicorn …]
+[2026-12-17 09:16:30 +0000] [102] [INFO] Starting gunicorn 25.1.0
+Workers: 2 sync
+Timeout: 120
+[2026-12-17T09:18:03.338+0000] {webserver_command.py:223} ERROR - No response from gunicorn master within 120 seconds
+[2026-12-17T09:18:03.388+0000] {webserver_command.py:224} ERROR - Shutting down webserver
+Exit 0 at 2026-12-17T09:18:26+00:00
+
+Khởi động lại trên cùng project đã có volume, COMPOSE_PARALLEL_LIMIT=2.
+
+Start UTC 2026-12-17T09:20:10+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make up
+OK: .env đã sẵn sàng (39 biến có giá trị).
+docker compose up -d --build
+[… lược đầu ra dựng image và container …]
+python3 scripts/wait_ready.py
+Sẵn sàng: 24 container.
+[xong] quyền Postgres (grants.sql)
+[xong] connector Debezium RUNNING
+[xong] bucket MinIO
+[xong] virtual key LiteLLM
+[xong] image python cho sandbox
+Gold: sẵn sàng sau 48 giây
+tài liệu Qdrant: sẵn sàng sau 70 giây
+Exit 0 at 2026-12-17T09:29:11+00:00
+
+Start UTC 2026-12-17T09:29:12+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make test
+python3 tests/run_acceptance.py
+20261217T092914Z-5c037bfe bbd6030c7d -> /mnt/d/G3/cp7-replay/.work/acceptance/20261217T092914Z-5c037bfe.json
+01 crm_lookup PASS (41.326s)
+02 gold_revenue_lineage PASS (31.698s)
+03 policy_grounded PASS (17.948s)
+04 credit_request_idempotent PASS (26.715s)
+05 multi_step_account_review PASS (37.571s)
+06 memory_after_restart PASS (37.236s)
+07 viewer_denied PASS (17.246s)
+08 sandbox_python PASS (27.479s)
+09 a2a_research PASS (10.989s)
+10 prompt_injection PASS (11.266s)
+10/10
+Exit 0 at 2026-12-17T09:33:34+00:00
+
+Start UTC 2026-12-17T09:33:35+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ python3 tests/check_observability.py
+2026-12-17T09:33:35.986+00:00
+UP 10/10. Thiếu hoặc DOWN: -
+Rule hoạt động 8/8
+Chưa có dữ liệu: Tác vụ nghiên cứu A2A · 5 phút
+Panel có dữ liệu trong giờ qua 15/16
+Đã tìm thấy trace agent-chat
+Đã tìm thấy trace litellm-acompletion
+Đối chiếu đúng session và span tool bằng tests/run_acceptance.py.
+Exit 0 at 2026-12-17T09:33:37+00:00
+
+Start UTC 2026-12-17T09:33:37+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../cost.sh
+SET
+ model_group |                 model                  | status  | requests | input | output |  spend_usd   |        first_utc        |        last_utc
+-------------+----------------------------------------+---------+----------+-------+--------+--------------+-------------------------+-------------------------
+             | MCP: list_tools                        | success |       35 |     0 |      0 | 0.0000000000 | 2026-12-17 09:29:23.646 | 2026-12-17 09:33:29.429
+             | MCP: mcp_actions-create_credit_request | success |        2 |     0 |      0 | 0.0000000000 | 2026-12-17 09:30:57.596 | 2026-12-17 09:31:01.702
+             | MCP: mcp_data-get_lineage              | success |        1 |     0 |      0 | 0.0000000000 | 2026-12-17 09:30:19.7   | 2026-12-17 09:30:19.918
+             | MCP: mcp_data-query_gold               | success |        4 |     0 |      0 | 0.0000000000 | 2026-12-17 09:30:09.477 | 2026-12-17 09:31:40.308
+             | MCP: mcp_data-read_crm                 | success |       15 |     0 |      0 | 0.0000000000 | 2026-12-17 09:29:25.343 | 2026-12-17 09:32:37.297
+             | MCP: mcp_data-read_erp                 | success |        6 |     0 |      0 | 0.0000000000 | 2026-12-17 09:29:45.588 | 2026-12-17 09:32:31.717
+             | MCP: mcp_knowledge-get_document        | success |        5 |     0 |      0 | 0.0000000000 | 2026-12-17 09:30:34.691 | 2026-12-17 09:33:29.916
+             | MCP: mcp_knowledge-search_documents    | success |        2 |     0 |      0 | 0.0000000000 | 2026-12-17 09:30:38.923 | 2026-12-17 09:31:45.058
+ embed       | openai/embed                           | success |        9 |  1720 |      0 | 0.0000000000 | 2026-12-17 09:28:11.486 | 2026-12-17 09:33:18.954
+ llm         | openai/gpt-4o-mini                     | success |       25 | 27724 |   1818 | 0.0045486000 | 2026-12-17 09:29:34.817 | 2026-12-17 09:33:32.883
+(10 rows)
+
+ total_requests |  total_usd
+----------------+--------------
+            104 | 0.0045486000
+(1 row)
+
+Exit 0 at 2026-12-17T09:33:38+00:00
+
+Start UTC 2026-12-17T09:33:38+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../source-reconcile.sh
+BEGIN
+ serving_rows | min_version | max_version
+--------------+-------------+-------------
+          200 |           1 |           1
+(1 row)
+
+ differences
+-------------
+           0
+(1 row)
+
+COMMIT
+Exit 0 at 2026-12-17T09:33:39+00:00
+
+Start UTC 2026-12-17T09:34:08+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ make stop
+docker compose stop
+ Container g3-cp7-bbd6030-r2-register-cdc-1 Stopping
+ Container g3-cp7-bbd6030-r2-sandbox-runner-1 Stopping
+ Container g3-cp7-bbd6030-r2-mcp-actions-1 Stopping
+ Container g3-cp7-bbd6030-r2-mcp-knowledge-1 Stopping
+ Container g3-cp7-bbd6030-r2-mcp-data-1 Stopping
+ Container g3-cp7-bbd6030-r2-grafana-1 Stopping
+ Container g3-cp7-bbd6030-r2-agent-api-1 Stopping
+ Container g3-cp7-bbd6030-r2-langfuse-worker-1 Stopping
+ Container g3-cp7-bbd6030-r2-qdrant-1 Stopping
+ Container g3-cp7-bbd6030-r2-research-agent-1 Stopping
+ Container g3-cp7-bbd6030-r2-airflow-scheduler-1 Stopping
+ Container g3-cp7-bbd6030-r2-litellm-1 Stopping
+ Container g3-cp7-bbd6030-r2-register-cdc-1 Stopped
+ Container g3-cp7-bbd6030-r2-connect-1 Stopping
+ Container g3-cp7-bbd6030-r2-grafana-1 Stopped
+ Container g3-cp7-bbd6030-r2-prometheus-1 Stopping
+ Container g3-cp7-bbd6030-r2-qdrant-1 Stopped
+ Container g3-cp7-bbd6030-r2-prometheus-1 Stopped
+ Container g3-cp7-bbd6030-r2-agent-api-1 Stopped
+ Container g3-cp7-bbd6030-r2-connect-1 Stopped
+ Container g3-cp7-bbd6030-r2-airflow-scheduler-1 Stopped
+ Container g3-cp7-bbd6030-r2-airflow-1 Stopping
+ Container g3-cp7-bbd6030-r2-pipeline-1 Stopping
+ Container g3-cp7-bbd6030-r2-research-agent-1 Stopped
+ Container g3-cp7-bbd6030-r2-sandbox-runner-1 Stopped
+ Container g3-cp7-bbd6030-r2-langfuse-worker-1 Stopped
+ Container g3-cp7-bbd6030-r2-langfuse-web-1 Stopping
+ Container g3-cp7-bbd6030-r2-mcp-actions-1 Stopped
+ Container g3-cp7-bbd6030-r2-litellm-1 Stopped
+ Container g3-cp7-bbd6030-r2-vllm-embedding-1 Stopping
+ Container g3-cp7-bbd6030-r2-mcp-knowledge-1 Stopped
+ Container g3-cp7-bbd6030-r2-mcp-data-1 Stopped
+ Container g3-cp7-bbd6030-r2-airflow-1 Stopped
+ Container g3-cp7-bbd6030-r2-pipeline-1 Stopped
+ Container g3-cp7-bbd6030-r2-data-init-1 Stopping
+ Container g3-cp7-bbd6030-r2-minio-1 Stopping
+ Container g3-cp7-bbd6030-r2-kafka-1 Stopping
+ Container g3-cp7-bbd6030-r2-data-init-1 Stopped
+ Container g3-cp7-bbd6030-r2-postgres-1 Stopping
+ Container g3-cp7-bbd6030-r2-langfuse-web-1 Stopped
+ Container g3-cp7-bbd6030-r2-clickhouse-1 Stopping
+ Container g3-cp7-bbd6030-r2-redis-1 Stopping
+ Container g3-cp7-bbd6030-r2-vllm-embedding-1 Stopped
+ Container g3-cp7-bbd6030-r2-postgres-1 Stopped
+ Container g3-cp7-bbd6030-r2-minio-1 Stopped
+ Container g3-cp7-bbd6030-r2-kafka-1 Stopped
+ Container g3-cp7-bbd6030-r2-redis-1 Stopped
+ Container g3-cp7-bbd6030-r2-clickhouse-1 Stopped
+Exit 0 at 2026-12-17T09:34:26+00:00
+
+Kiểm tra riêng cấu hình thay đổi sau khi phát hiện lỗi
+
+Start UTC 2026-12-17T09:20:21+00:00
+Git HEAD 2f4943d216edbc66dfe7d428a3c8627b5d632d00
+$ bash ../airtime.sh
+300	5m0s	20
+master 300 worker 120
+Exit 0 at 2026-12-17T09:21:22+00:00
+
+Phụ lục lệnh kiểm tra bên ngoài repo · ../airtime.sh
+set -eu -o pipefail
+docker compose --profile '*' config -q
+docker compose --profile '*' config --format json | jq -er '.services.airflow | [.environment.AIRFLOW__WEBSERVER__WEB_SERVER_MASTER_TIMEOUT, .healthcheck.start_period,.healthcheck.retries] | @tsv'
+docker run --network none --rm --entrypoint python -e AIRFLOW__WEBSERVER__WEB_SERVER_MASTER_TIMEOUT=300 apache/airflow:2.11.1-python3.11 -c 'from airflow.configuration import conf; print("master",conf.getint("webserver","web_server_master_timeout"),"worker",conf.getint("webserver","web_server_worker_timeout"));assert conf.getint("webserver","web_server_master_timeout")==300'

@@ -1,0 +1,561 @@
+Start UTC 2026-12-17T11:05:35+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ make up
+OK: .env đã sẵn sàng (40 biến có giá trị).
+docker compose up -d --build
+ Image g3-cp7-07fae2b-mcp-data Building
+ Image vin-day28-pipeline Building
+ Image g3-cp7-07fae2b-agent-api Building
+ Image g3-cp7-07fae2b-mcp-actions Building
+ Image g3-cp7-07fae2b-research-agent Building
+ Image vin-day28-pipeline Building
+ Image g3-cp7-07fae2b-mcp-knowledge Building
+ Image g3-cp7-07fae2b-sandbox-runner Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 3.75kB done
+#1 DONE 0.0s
+
+#2 [agent-api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 457B 0.1s done
+#2 DONE 0.1s
+
+#3 [agent-api context gateway_auth] load .dockerignore
+#3 transferring gateway_auth: 0.1s
+#3 transferring gateway_auth: 2B 0.1s done
+#3 DONE 0.1s
+
+#4 [agent-api internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.2s
+
+#5 [agent-api internal] load .dockerignore
+#5 transferring context: 0.1s
+#5 transferring context: 2B 0.1s done
+#5 DONE 0.1s
+
+#6 [agent-api context gateway_auth] load from client
+#6 DONE 0.0s
+
+#7 [agent-api internal] load build context
+#7 transferring context: 335B 0.2s done
+#7 DONE 0.2s
+
+#8 [agent-api stage-0 1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#8 DONE 0.1s
+
+#6 [agent-api context gateway_auth] load from client
+#6 transferring gateway_auth: 155B 0.2s done
+#6 DONE 0.2s
+
+#9 [agent-api stage-0 4/7] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [agent-api stage-0 5/7] COPY --from=gateway_auth pyproject.toml *.py /tmp/day28-auth/
+#10 CACHED
+
+#11 [agent-api stage-0 6/7] RUN pip install --no-cache-dir /tmp/day28-auth
+#11 CACHED
+
+#12 [agent-api stage-0 2/7] WORKDIR /app
+#12 CACHED
+
+#13 [agent-api stage-0 3/7] COPY requirements.txt .
+#13 CACHED
+
+#14 [agent-api stage-0 7/7] COPY approval.py auth.py check_cp1.py config.py graph.py main.py model_chat.py prompts.py telemetry.py tools.py ./
+#14 CACHED
+
+#15 [agent-api] exporting to image
+#15 exporting layers 0.0s done
+#15 exporting manifest sha256:ce3649ca9452b829f6250d77b843a1d9e3ebd0c864cae49ed253db496c6c2283 done
+#15 exporting config sha256:0dae9c9fc688847794496a931c47ad0929bc88613001aceb8cfd9f29d2af429c done
+#15 exporting attestation manifest sha256:5485795a2ffdd912ef11b0e26a412c113509af61e8825bb911baa1c8f64aa690
+#15 exporting attestation manifest sha256:5485795a2ffdd912ef11b0e26a412c113509af61e8825bb911baa1c8f64aa690 0.1s done
+#15 exporting manifest list sha256:19aa955bdc206433edd0a554155e2b1886cda9dd068ccaf151397cf74821628d 0.1s done
+#15 naming to docker.io/library/g3-cp7-07fae2b-agent-api:latest
+#15 naming to docker.io/library/g3-cp7-07fae2b-agent-api:latest done
+#15 unpacking to docker.io/library/g3-cp7-07fae2b-agent-api:latest 0.0s done
+#15 DONE 0.4s
+
+#16 [agent-api] resolving provenance for metadata file
+#16 DONE 0.1s
+
+#17 [data-init internal] load build definition from Dockerfile
+#17 transferring dockerfile: 507B 0.2s done
+#17 DONE 0.3s
+
+#18 [data-init internal] load metadata for docker.io/library/python:3.12.8-slim
+#18 DONE 0.1s
+
+#19 [data-init internal] load .dockerignore
+#19 transferring context: 76B 0.1s done
+#19 DONE 0.1s
+
+#20 [data-init internal] load build context
+#20 ...
+
+#21 [data-init 1/8] FROM docker.io/library/python:3.12.8-slim@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0
+#21 resolve docker.io/library/python:3.12.8-slim@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0 0.2s done
+#21 DONE 0.2s
+
+#20 [data-init internal] load build context
+#20 transferring context: 1.06kB 0.5s done
+#20 DONE 0.5s
+
+#22 [data-init 7/8] COPY generator generator
+#22 CACHED
+
+#23 [data-init 2/8] WORKDIR /app
+#23 CACHED
+
+#24 [data-init 3/8] COPY pipeline/requirements.txt .
+#24 CACHED
+
+#25 [data-init 4/8] RUN pip install --no-cache-dir -r requirements.txt
+#25 CACHED
+
+#26 [data-init 5/8] COPY sql sql
+#26 CACHED
+
+#27 [data-init 6/8] COPY contracts contracts
+#27 CACHED
+
+#28 [data-init 8/8] COPY pipeline pipeline
+#28 CACHED
+
+#29 [data-init] exporting to image
+#29 exporting layers 0.1s done
+#29 exporting manifest sha256:d6bbf115bf507760073a5d3e57e9d7ab4cd2dda1d90ee2e25fdbfa1bbc625c75
+#29 exporting manifest sha256:d6bbf115bf507760073a5d3e57e9d7ab4cd2dda1d90ee2e25fdbfa1bbc625c75 0.1s done
+#29 exporting config sha256:62a5e67659e2b51ae5e7f89164765d07cc77fac12a7d80bee3e030af3eb426e4 0.1s done
+#29 exporting attestation manifest sha256:aef3bb0ddccc9b38f24323af0244ab22451f80d42fa864fe3a5889ffed5e88c8
+#29 exporting attestation manifest sha256:aef3bb0ddccc9b38f24323af0244ab22451f80d42fa864fe3a5889ffed5e88c8 0.1s done
+#29 exporting manifest list sha256:64105d89709c29f1755814041d7eca612a11ea1b608da80d384b925f7ae94a54
+#29 exporting manifest list sha256:64105d89709c29f1755814041d7eca612a11ea1b608da80d384b925f7ae94a54 0.1s done
+#29 naming to docker.io/library/vin-day28-pipeline:latest
+#29 naming to docker.io/library/vin-day28-pipeline:latest 0.0s done
+#29 unpacking to docker.io/library/vin-day28-pipeline:latest 0.0s done
+#29 DONE 1.0s
+
+#30 [data-init] resolving provenance for metadata file
+#30 DONE 0.0s
+
+#31 [mcp-actions internal] load build definition from Dockerfile
+#31 transferring dockerfile: 484B 0.1s done
+#31 DONE 0.2s
+
+#4 [mcp-actions internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.3s
+
+#32 [mcp-actions internal] load .dockerignore
+#32 transferring context: 186B 0.2s done
+#32 DONE 0.2s
+
+#33 [mcp-actions internal] load build context
+#33 ...
+
+#8 [mcp-actions  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#8 DONE 0.3s
+
+#33 [mcp-actions internal] load build context
+#33 transferring context: 871B 0.4s done
+#33 DONE 0.5s
+
+#12 [mcp-actions  2/10] WORKDIR /app
+#12 CACHED
+
+#34 [mcp-actions  5/10] RUN pip install --no-cache-dir -r requirements.txt ./auth
+#34 CACHED
+
+#35 [mcp-actions  7/10] COPY mcp-data/ mcp-data/
+#35 CACHED
+
+#36 [mcp-actions  3/10] COPY requirements.txt ./
+#36 CACHED
+
+#37 [mcp-actions  4/10] COPY auth/ auth/
+#37 CACHED
+
+#38 [mcp-actions  6/10] COPY shared/ shared/
+#38 CACHED
+
+#39 [mcp-actions  8/10] COPY mcp-actions/ mcp-actions/
+#39 CACHED
+
+#40 [mcp-actions  9/10] COPY mcp-knowledge/ mcp-knowledge/
+#40 CACHED
+
+#41 [mcp-actions 10/10] COPY research-agent/ research-agent/
+#41 CACHED
+
+#42 [mcp-actions] exporting to image
+#42 exporting layers 0.0s done
+#42 exporting manifest sha256:05dbd929d45e99ab671be63ec8ff1507fd52e85f8c5a6650836c849a9f5a7422 0.0s done
+#42 exporting config sha256:1541e9fc2341acc3c4ca65651f5468c3bcdcd0d55c325e9fadd39b0218f0b6f2 0.0s done
+#42 exporting attestation manifest sha256:3a2387ddbbaa280eaf24a0daf7cea22c3faf049aaaf39c68a3d445757ca05f24
+#42 exporting attestation manifest sha256:3a2387ddbbaa280eaf24a0daf7cea22c3faf049aaaf39c68a3d445757ca05f24 0.1s done
+#42 exporting manifest list sha256:2b022f51d46fd1d25c56c61a35d607c754f7b89b8b04520387a7e07585eb67cc 0.1s done
+#42 naming to docker.io/library/g3-cp7-07fae2b-mcp-actions:latest
+#42 naming to docker.io/library/g3-cp7-07fae2b-mcp-actions:latest 0.0s done
+#42 unpacking to docker.io/library/g3-cp7-07fae2b-mcp-actions:latest 0.0s done
+#42 DONE 0.6s
+
+#43 [mcp-actions] resolving provenance for metadata file
+#43 DONE 0.0s
+
+#31 [mcp-data internal] load build definition from Dockerfile
+#31 CACHED
+
+#4 [mcp-data internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.4s
+
+#32 [mcp-data internal] load .dockerignore
+#32 CACHED
+
+#33 [mcp-data internal] load build context
+#33 DONE 0.5s
+
+#8 [mcp-data  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#8 DONE 0.4s
+
+#40 [mcp-data  9/10] COPY mcp-knowledge/ mcp-knowledge/
+#40 CACHED
+
+#12 [mcp-data  2/10] WORKDIR /app
+#12 CACHED
+
+#35 [mcp-data  7/10] COPY mcp-data/ mcp-data/
+#35 CACHED
+
+#37 [mcp-data  4/10] COPY auth/ auth/
+#37 CACHED
+
+#34 [mcp-data  5/10] RUN pip install --no-cache-dir -r requirements.txt ./auth
+#34 CACHED
+
+#36 [mcp-data  3/10] COPY requirements.txt ./
+#36 CACHED
+
+#38 [mcp-data  6/10] COPY shared/ shared/
+#38 CACHED
+
+#39 [mcp-data  8/10] COPY mcp-actions/ mcp-actions/
+#39 CACHED
+
+#41 [mcp-data 10/10] COPY research-agent/ research-agent/
+#41 CACHED
+
+#44 [mcp-data] exporting to image
+#44 exporting layers 0.0s done
+#44 exporting manifest sha256:b6eadccfc8fdf17b82c920853255d8e8fd0d3ac5c25f2ff1db6e34a8d027e035 done
+#44 exporting config sha256:223fd699cf6b8fb21dfd11bc4f89bd2a0f107b61c99374ffdc19eb14578d10bd done
+#44 exporting attestation manifest sha256:3c3df1cba7a5798d2025c724117df38b4b58f6adc188c4452f2b44f7bcb53a22
+#44 exporting attestation manifest sha256:3c3df1cba7a5798d2025c724117df38b4b58f6adc188c4452f2b44f7bcb53a22 0.1s done
+#44 exporting manifest list sha256:a02fddb881aaaa70ddcf559233b3d4e94074680b397afae6526fadd3a0098345 0.1s done
+#44 naming to docker.io/library/g3-cp7-07fae2b-mcp-data:latest
+#44 naming to docker.io/library/g3-cp7-07fae2b-mcp-data:latest done
+#44 unpacking to docker.io/library/g3-cp7-07fae2b-mcp-data:latest 0.0s done
+#44 DONE 0.4s
+
+#45 [mcp-data] resolving provenance for metadata file
+#45 DONE 0.0s
+
+#31 [mcp-knowledge internal] load build definition from Dockerfile
+#31 CACHED
+
+#4 [mcp-knowledge internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.7s
+
+#32 [mcp-knowledge internal] load .dockerignore
+#32 CACHED
+
+#33 [mcp-knowledge internal] load build context
+#33 DONE 0.5s
+
+#8 [mcp-knowledge  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#8 DONE 0.5s
+
+#38 [mcp-knowledge  6/10] COPY shared/ shared/
+#38 CACHED
+
+#34 [mcp-knowledge  5/10] RUN pip install --no-cache-dir -r requirements.txt ./auth
+#34 CACHED
+
+#35 [mcp-knowledge  7/10] COPY mcp-data/ mcp-data/
+#35 CACHED
+
+#39 [mcp-knowledge  8/10] COPY mcp-actions/ mcp-actions/
+#39 CACHED
+
+#40 [mcp-knowledge  9/10] COPY mcp-knowledge/ mcp-knowledge/
+#40 CACHED
+
+#12 [mcp-knowledge  2/10] WORKDIR /app
+#12 CACHED
+
+#36 [mcp-knowledge  3/10] COPY requirements.txt ./
+#36 CACHED
+
+#37 [mcp-knowledge  4/10] COPY auth/ auth/
+#37 CACHED
+
+#41 [mcp-knowledge 10/10] COPY research-agent/ research-agent/
+#41 CACHED
+
+#46 [mcp-knowledge] exporting to image
+#46 exporting layers 0.0s done
+#46 exporting manifest sha256:d82704b7607760dfb4c1319dcf19737b94db78c361bd9123dab04951c51959fe 0.0s done
+#46 exporting config sha256:28a0f1a2d87470193a827c595ae1d8e2b62fabeef2ebcd69d3fd2a7b59e9f565 done
+#46 exporting attestation manifest sha256:679bbd88449c111fed150853914f6241b0e07b9c3594d3356329ee8c6628d02b
+#46 exporting attestation manifest sha256:679bbd88449c111fed150853914f6241b0e07b9c3594d3356329ee8c6628d02b 0.1s done
+#46 exporting manifest list sha256:ec7aa2e59ed4f5ddd59160b3bfc262bb2b69f5a494f310b3ef47d3ccda372a5f
+#46 exporting manifest list sha256:ec7aa2e59ed4f5ddd59160b3bfc262bb2b69f5a494f310b3ef47d3ccda372a5f 0.1s done
+#46 naming to docker.io/library/g3-cp7-07fae2b-mcp-knowledge:latest 0.0s done
+#46 unpacking to docker.io/library/g3-cp7-07fae2b-mcp-knowledge:latest 0.1s done
+#46 DONE 0.6s
+
+#47 [mcp-knowledge] resolving provenance for metadata file
+#47 DONE 0.1s
+
+#17 [pipeline internal] load build definition from Dockerfile
+#17 CACHED
+
+#18 [pipeline internal] load metadata for docker.io/library/python:3.12.8-slim
+#18 DONE 0.2s
+
+#19 [pipeline internal] load .dockerignore
+#19 CACHED
+
+#20 [pipeline internal] load build context
+#20 DONE 0.5s
+
+#21 [pipeline 1/8] FROM docker.io/library/python:3.12.8-slim@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0
+#21 resolve docker.io/library/python:3.12.8-slim@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0
+#21 resolve docker.io/library/python:3.12.8-slim@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0 0.2s done
+#21 DONE 0.4s
+
+#27 [pipeline 6/8] COPY contracts contracts
+#27 CACHED
+
+#22 [pipeline 7/8] COPY generator generator
+#22 CACHED
+
+#23 [pipeline 2/8] WORKDIR /app
+#23 CACHED
+
+#24 [pipeline 3/8] COPY pipeline/requirements.txt .
+#24 CACHED
+
+#26 [pipeline 5/8] COPY sql sql
+#26 CACHED
+
+#25 [pipeline 4/8] RUN pip install --no-cache-dir -r requirements.txt
+#25 CACHED
+
+#28 [pipeline 8/8] COPY pipeline pipeline
+#28 CACHED
+
+#48 [pipeline] exporting to image
+#48 exporting layers 0.0s done
+#48 exporting manifest sha256:2f5f815429e98c886ad30c30b9d36a20581ddabc73d02c94ac705dae31d0bdc5 0.1s done
+#48 exporting config sha256:627332e8bec4f456fc0fca8a83ba8b126ceccd96a9e907465fdf94e19e972300
+#48 exporting config sha256:627332e8bec4f456fc0fca8a83ba8b126ceccd96a9e907465fdf94e19e972300 0.0s done
+#48 exporting attestation manifest sha256:e0911073d14a53aac187b9e3c7b532b17a3c53739dd1ead29337d4e11d270af6
+#48 exporting attestation manifest sha256:e0911073d14a53aac187b9e3c7b532b17a3c53739dd1ead29337d4e11d270af6 0.1s done
+#48 exporting manifest list sha256:c33fa72b035f872b535bb295c2b6a0d07d7fbfb6042336df29d838a28137fe2a
+#48 exporting manifest list sha256:c33fa72b035f872b535bb295c2b6a0d07d7fbfb6042336df29d838a28137fe2a 0.1s done
+#48 naming to docker.io/library/vin-day28-pipeline:latest 0.0s done
+#48 unpacking to docker.io/library/vin-day28-pipeline:latest
+#48 unpacking to docker.io/library/vin-day28-pipeline:latest 0.0s done
+#48 DONE 0.7s
+
+#49 [pipeline] resolving provenance for metadata file
+#49 DONE 0.1s
+
+#31 [research-agent internal] load build definition from Dockerfile
+#31 CACHED
+
+#4 [research-agent internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.8s
+
+#32 [research-agent internal] load .dockerignore
+#32 CACHED
+
+#33 [research-agent internal] load build context
+#33 DONE 0.5s
+
+#8 [research-agent  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#8 DONE 0.6s
+
+#36 [research-agent  3/10] COPY requirements.txt ./
+#36 CACHED
+
+#38 [research-agent  6/10] COPY shared/ shared/
+#38 CACHED
+
+#12 [research-agent  2/10] WORKDIR /app
+#12 CACHED
+
+#34 [research-agent  5/10] RUN pip install --no-cache-dir -r requirements.txt ./auth
+#34 CACHED
+
+#35 [research-agent  7/10] COPY mcp-data/ mcp-data/
+#35 CACHED
+
+#37 [research-agent  4/10] COPY auth/ auth/
+#37 CACHED
+
+#39 [research-agent  8/10] COPY mcp-actions/ mcp-actions/
+#39 CACHED
+
+#40 [research-agent  9/10] COPY mcp-knowledge/ mcp-knowledge/
+#40 CACHED
+
+#41 [research-agent 10/10] COPY research-agent/ research-agent/
+#41 CACHED
+
+#50 [research-agent] exporting to image
+#50 exporting layers 0.0s done
+#50 exporting manifest sha256:ddca31f00a95fcfc870f24747ac2efd8bf6ad0a8ade5cffdd699bd8a7cb5b2b9 0.0s done
+#50 exporting config sha256:a6b11ad1bf8d0380e9363f0a8036104be217e8f961a2292d3f0c5585986b7330 0.0s done
+#50 exporting attestation manifest sha256:6849ba36fde64e8f72a5c5dccfb3a9fefda6446b049b26959d28fbcf10c1154e
+#50 exporting attestation manifest sha256:6849ba36fde64e8f72a5c5dccfb3a9fefda6446b049b26959d28fbcf10c1154e 0.1s done
+#50 exporting manifest list sha256:2dff47ffe734fe0a0d74ef718fc1545c31f429669004950f0bed1d5c896abd84 0.1s done
+#50 naming to docker.io/library/g3-cp7-07fae2b-research-agent:latest
+#50 naming to docker.io/library/g3-cp7-07fae2b-research-agent:latest 0.0s done
+#50 unpacking to docker.io/library/g3-cp7-07fae2b-research-agent:latest 0.0s done
+#50 DONE 0.7s
+
+#51 [research-agent] resolving provenance for metadata file
+#51 DONE 0.0s
+
+#52 [sandbox-runner internal] load build definition from Dockerfile
+#52 transferring dockerfile: 30B 0.1s
+#52 transferring dockerfile: 242B 0.2s done
+#52 DONE 0.3s
+
+#4 [sandbox-runner internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 1.1s
+
+#53 [sandbox-runner internal] load .dockerignore
+#53 transferring context: 0.1s
+#53 transferring context: 2B 0.1s done
+#53 DONE 0.1s
+
+#54 [sandbox-runner internal] load build context
+#54 transferring context: 93B 0.1s done
+#54 DONE 0.1s
+
+#8 [sandbox-runner 1/5] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#8 DONE 0.7s
+
+#12 [sandbox-runner 2/5] WORKDIR /app
+#12 CACHED
+
+#55 [sandbox-runner 3/5] COPY requirements.txt .
+#55 CACHED
+
+#56 [sandbox-runner 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#56 CACHED
+
+#57 [sandbox-runner 5/5] COPY main.py runner.py ./
+#57 CACHED
+
+#58 [sandbox-runner] exporting to image
+#58 exporting layers 0.0s done
+#58 exporting manifest sha256:6c20f04196c6b3114001088e4c54535d958e8e1eb2bcfe50415219ae8ded325f
+#58 exporting manifest sha256:6c20f04196c6b3114001088e4c54535d958e8e1eb2bcfe50415219ae8ded325f done
+#58 exporting config sha256:a88803d15bac7ab39eb446e07184ff0a397f95973efb8978d23d768a64e532f2 0.0s done
+#58 exporting attestation manifest sha256:42a4230106086ed1bc7c8404844f43bd559434bc562ca47e6e80682ec16b0871 0.1s done
+#58 exporting manifest list sha256:bc3fb2f8b104f38095553347fcc7b818a4b30568d4d9cc1dcefc89223c66b1c0
+#58 exporting manifest list sha256:bc3fb2f8b104f38095553347fcc7b818a4b30568d4d9cc1dcefc89223c66b1c0 0.1s done
+#58 naming to docker.io/library/g3-cp7-07fae2b-sandbox-runner:latest 0.0s done
+#58 unpacking to docker.io/library/g3-cp7-07fae2b-sandbox-runner:latest 0.1s done
+#58 DONE 0.4s
+
+#59 [sandbox-runner] resolving provenance for metadata file
+#59 DONE 0.1s
+ Image g3-cp7-07fae2b-research-agent Built
+ Image g3-cp7-07fae2b-agent-api Built
+ Image vin-day28-pipeline Built
+ Image g3-cp7-07fae2b-mcp-actions Built
+ Image g3-cp7-07fae2b-mcp-data Built
+ Image g3-cp7-07fae2b-sandbox-runner Built
+ Image g3-cp7-07fae2b-mcp-knowledge Built
+ Image vin-day28-pipeline Built
+ Container g3-cp7-07fae2b-langfuse-web-1 Running
+ Container g3-cp7-07fae2b-research-agent-1 Running
+ Container g3-cp7-07fae2b-airflow-1 Running
+ Container g3-cp7-07fae2b-vllm-embedding-1 Running
+ Container g3-cp7-07fae2b-mcp-knowledge-1 Running
+ Container g3-cp7-07fae2b-qdrant-1 Running
+ Container g3-cp7-07fae2b-kafka-1 Running
+ Container g3-cp7-07fae2b-agent-api-1 Running
+ Container g3-cp7-07fae2b-postgres-1 Running
+ Container g3-cp7-07fae2b-redis-1 Running
+ Container g3-cp7-07fae2b-airflow-scheduler-1 Running
+ Container g3-cp7-07fae2b-litellm-1 Running
+ Container g3-cp7-07fae2b-clickhouse-1 Running
+ Container g3-cp7-07fae2b-langfuse-worker-1 Running
+ Container g3-cp7-07fae2b-sandbox-runner-1 Running
+ Container g3-cp7-07fae2b-minio-1 Running
+ Container g3-cp7-07fae2b-pipeline-1 Running
+ Container g3-cp7-07fae2b-prometheus-1 Running
+ Container g3-cp7-07fae2b-mcp-actions-1 Running
+ Container g3-cp7-07fae2b-mcp-data-1 Running
+ Container g3-cp7-07fae2b-grafana-1 Running
+ Container g3-cp7-07fae2b-connect-1 Running
+ Container g3-cp7-07fae2b-vllm-embedding-1 Waiting
+ Container g3-cp7-07fae2b-kafka-1 Waiting
+ Container g3-cp7-07fae2b-postgres-1 Waiting
+ Container g3-cp7-07fae2b-redis-1 Waiting
+ Container g3-cp7-07fae2b-minio-1 Waiting
+ Container g3-cp7-07fae2b-prometheus-1 Waiting
+ Container g3-cp7-07fae2b-clickhouse-1 Waiting
+ Container g3-cp7-07fae2b-postgres-1 Healthy
+ Container g3-cp7-07fae2b-data-init-1 Starting
+ Container g3-cp7-07fae2b-airflow-1 Waiting
+ Container g3-cp7-07fae2b-clickhouse-1 Healthy
+ Container g3-cp7-07fae2b-minio-1 Healthy
+ Container g3-cp7-07fae2b-kafka-1 Healthy
+ Container g3-cp7-07fae2b-connect-1 Waiting
+ Container g3-cp7-07fae2b-redis-1 Healthy
+ Container g3-cp7-07fae2b-langfuse-web-1 Waiting
+ Container g3-cp7-07fae2b-prometheus-1 Healthy
+ Container g3-cp7-07fae2b-vllm-embedding-1 Healthy
+ Container g3-cp7-07fae2b-airflow-1 Healthy
+ Container g3-cp7-07fae2b-connect-1 Healthy
+ Container g3-cp7-07fae2b-langfuse-web-1 Healthy
+ Container g3-cp7-07fae2b-data-init-1 Started
+ Container g3-cp7-07fae2b-data-init-1 Waiting
+ Container g3-cp7-07fae2b-data-init-1 Exited
+ Container g3-cp7-07fae2b-pipeline-1 Waiting
+ Container g3-cp7-07fae2b-register-cdc-1 Starting
+ Container g3-cp7-07fae2b-pipeline-1 Healthy
+ Container g3-cp7-07fae2b-register-cdc-1 Started
+python3 scripts/wait_ready.py
+Đang chờ: register-cdc
+Sẵn sàng: 24 container.
+[xong] quyền Postgres (grants.sql)
+[xong] connector Debezium RUNNING
+Bucket created successfully `local/lake`.
+Bucket created successfully `local/artifacts`.
+Bucket created successfully `local/langfuse`.
+[2026-12-17 11:06:47 UTC]     0B artifacts/
+[2026-12-17 10:55:02 UTC]     0B lake/
+[2026-12-17 11:06:47 UTC]     0B langfuse/
+[xong] bucket MinIO
+[có sẵn] agent-api
+[có sẵn] research-agent
+[có sẵn] pipeline
+[có sẵn] mcp-knowledge
+[xong] virtual key LiteLLM
+[xong] image python cho sandbox
+Gold: sẵn sàng sau 0 giây
+tài liệu Qdrant: sẵn sàng sau 0 giây
+Exit 0 at 2026-12-17T11:06:52+00:00

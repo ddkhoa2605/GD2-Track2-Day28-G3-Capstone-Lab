@@ -1,0 +1,82 @@
+make up lần đầu dừng ở bước Python nạp scripts/wait_ready.py. Giữ nguyên mã và volume. Mở tiến trình mới vào cùng thư mục trong WSL2 để kiểm tra đường dẫn, kiểm tra dịch vụ và đăng ký khóa trước khi gọi lại make up. Dấu hiệu mount chồng trên /mnt/d cần xác minh thêm, chưa kết luận nguyên nhân gốc.
+
+Start UTC 2026-12-17T11:03:25+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ bash ../p7cwd.sh
+/mnt/d/G3/g3-cp7
+/mnt/d 9p
+/mnt/d 9p
+. 1688849860483566
+/mnt/d/G3/g3-cp7 1688849860483566
+scripts/wait_ready.py 1407374883773158
+os.getcwd() /mnt/d/G3/g3-cp7
+samefile True
+abspath /mnt/d/G3/g3-cp7/scripts/wait_ready.py
+source path /mnt/d/G3/g3-cp7/scripts/wait_ready.py
+agent-api running healthy 0
+airflow running healthy 0
+airflow-scheduler running healthy 0
+clickhouse running healthy 0
+connect running healthy 0
+data-init exited  0
+grafana running healthy 0
+kafka running healthy 0
+langfuse-web running healthy 0
+langfuse-worker running healthy 0
+litellm running starting 0
+mcp-actions running healthy 0
+mcp-data running healthy 0
+mcp-knowledge running healthy 0
+minio running healthy 0
+pipeline running healthy 0
+postgres running healthy 0
+prometheus running healthy 0
+qdrant running  0
+redis running healthy 0
+register-cdc exited  0
+research-agent running healthy 0
+sandbox-runner running healthy 0
+vllm-embedding running healthy 0
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Đang chờ: litellm
+Sẵn sàng: 24 container.
+Exit 0 at 2026-12-17T11:05:17+00:00
+
+Start UTC 2026-12-17T11:05:35+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ python3 infra/litellm/bootstrap.py
+[đã tạo] agent-api (ngân sách 1.0 USD, models ['llm', 'embed'])
+[đã tạo] research-agent (ngân sách 0.5 USD, models ['llm', 'embed'])
+[đã tạo] pipeline (ngân sách 1.0 USD, models ['embed'])
+[đã tạo] mcp-knowledge (ngân sách 1.0 USD, models ['embed'])
+Exit 0 at 2026-12-17T11:05:35+00:00
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../p7cwd.sh
+set -eu -o pipefail
+pwd -P
+findmnt -T "$PWD" -n -o TARGET,FSTYPE
+stat -c '%n %i' . "$PWD" scripts/wait_ready.py
+python3 - <<'PY'
+import sys,os, pathlib,json,subprocess,urllib.request
+print("os.getcwd()",os.getcwd())
+print('samefile',os.path.samefile('.',os.getenv('PWD')))
+print('abspath',os.path.abspath("scripts/wait_ready.py"))
+print('source path',pathlib.Path('scripts/wait_ready.py').resolve(strict=True))
+PY
+git status --short --untracked-files=no
+git diff --exit-code HEAD -- scripts/wait_ready.py Makefile
+docker compose --profile '*' ps -a --format '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}'|sort
+python3 scripts/wait_ready.py

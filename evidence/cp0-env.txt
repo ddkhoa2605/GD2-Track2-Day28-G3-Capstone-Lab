@@ -1,3 +1,286 @@
+Máy tích hợp của Khánh dùng ổ D. Cấu hình mới nhất và log make models tại 07fae2b nằm trong cp7-integration/environment.log. Phần dưới ghi lần chuẩn bị máy và phép đo độc lập của Khoa.
+
+G3 · CP0 · Máy tích hợp do Khánh (lqkhanhno) giữ
+Ngày 17/12/2026. Giờ máy là UTC+07. Các log WSL ghi rõ UTC.
+Commit kiểm tra 5942a8c077b84b8e90686a95cc1fcbe4f87faa19 (main).
+Bản tích hợp ở D:\G3\GD2-Track2-Day28-G3-Capstone-Lab.
+PR #14 tại 5ce9ae5 ghi máy của Khoa. Các số đo dưới đây chỉ áp dụng cho máy Khánh.
+
+Kết quả kiểm tra đầu vào
+- RAM lắp 16 GiB. Docker nhận 13 073 268 736 byte (12,18 GiB) và 8 CPU logic.
+- Ổ D lưu Docker còn 138,85 GiB tại lần đo sau di chuyển. Ổ C còn 52,53 GiB.
+- WSL2 Ubuntu 26.04.1 có Git, GNU Make, curl, jq, Python 3.14.4 và Compose v5.7.1.
+- Dùng runtime runc. Chưa thử gVisor.
+- Git bỏ qua .env và .llm.env. Tạo .env mới, kiểm tra khóa mã hóa Langfuse có 64 ký tự hex.
+- Kiểm tra quyền xem mô hình gpt-4o-mini qua GET nhận HTTP 200. Lệnh này không thử sinh văn bản.
+- make models thành công. Mô hình embedding 476 MiB, 384 chiều.
+- Cấu hình đủ 24 dịch vụ, bao gồm 2 job khởi tạo. Đây là kiểm tra cấu hình.
+- Đã xác nhận project vin-day28 không có container hay volume trước lần down -v được phép.
+
+Các thay đổi tại máy trước khi đo
+Ban đầu Docker nhận 7,64 GiB RAM, ổ C còn dưới 18 GiB và WSL2 thiếu make.
+Đặt memory=12800MB trong .wslconfig. Dùng Docker Desktop chuyển đĩa ảo sang D.
+Đối chiếu trước và sau khi chuyển, danh sách 22 volume, 7 container và 40 ID image trùng nhau.
+Cài make và python3-venv qua apt-get trong Ubuntu. Dùng môi trường ảo Python với huggingface_hub 2.7.0.
+Không đổi cấu hình trên máy Khoa.
+
+[1] Kiểm tra trực tiếp từ PowerShell. Đo phần cứng ở checkout Desktop trước khi clone cùng phiên bản main sang D.
+Get-Date -Format o
+git rev-parse origin/main
+Get-CimInstance Win32_OperatingSystem | Format-List Caption,Version,TotalVisibleMemorySize
+Get-CimInstance Win32_Processor | Format-List Name,NumberOfCores,NumberOfLogicalProcessors
+Get-CimInstance Win32_PhysicalMemory | Measure-Object -Property Capacity -Sum | Select-Object Count,Sum,@{Name='RAM_GiB';Expression={$_.Sum/1GB}} | Format-Table
+Get-PSDrive C,D | Select-Object Name,Free,@{Name='FreeGiB';Expression={[Math]::Round($_.Free/1GB,2)}} | Format-Table
+Get-ChildItem -LiteralPath 'D:\DockerDesktop' -Recurse -Filter 'docker_data.vhdx' | Format-Table FullName,Length
+Test-Path -LiteralPath "$env:LOCALAPPDATA\Docker\wsl\disk\docker_data.vhdx"
+Get-Content -LiteralPath "$env:USERPROFILE\.wslconfig" | Select-String '^memory='
+docker context show
+docker info --format 'engine={{.ServerVersion}} cpus={{.NCPU}} mem_bytes={{.MemTotal}} runtime={{.DefaultRuntime}}'
+wsl.exe -d Ubuntu -- bash -lc 'set -e; grep PRETTY_NAME /etc/os-release; uname -r; git --version; make --version | head -1; curl --version | head -1; jq --version; python3 --version; python3 -m venv --help | head -1; docker compose version; docker info --format "cpus={{.NCPU}} mem_bytes={{.MemTotal}}"; df -h /mnt/d; command -v git make curl jq python3'
+Get-Date -Format o
+
+Đầu ra
+2026-12-17T11:02:45.3571340+07:00
+5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+
+Caption                : Microsoft Windows 11 Pro
+Version                : 10.0.26200
+TotalVisibleMemorySize : 16538964
+
+
+Name                      : Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz
+NumberOfCores             : 4
+NumberOfLogicalProcessors : 8
+
+
+Count            Sum RAM_GiB
+-----            --- -------
+    2 17179869184.00   16.00
+
+
+Name         Free FreeGiB
+----         ---- -------
+C     56400187392   52.53
+D    149093384192  138.85
+
+
+FullName                                                     Length
+--------                                                     ------
+D:\DockerDesktop\DockerDesktopWSL\disk\docker_data.vhdx 38049677312
+
+False
+
+desktop-linux
+engine=29.9.3 cpus=8 mem_bytes=13073268736 runtime=runc
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+6.18.58.1-microsoft-standard-WSL2
+git version 2.53.0
+GNU Make 4.4.1
+curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.10
+jq-1.8.1
+Python 3.14.4
+usage: python3 -m venv [-h] [--system-site-packages] [--symlinks | --copies]
+Docker Compose version v5.7.1
+cpus=8 mem_bytes=13073268736
+Filesystem      Size  Used Avail Use% Mounted on
+D:\             276G  137G  139G  50% /mnt/d
+/usr/bin/git
+/usr/bin/make
+/usr/bin/curl
+/usr/bin/jq
+/usr/bin/python3
+memory=12800MB
+2026-12-17T11:02:57.5965608+07:00
+
+[2] Bản clone sạch trên D. Các lệnh đầu chạy trong D:\G3.
+git clone -c core.autocrlf=false --branch main https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab.git GD2-Track2-Day28-G3-Capstone-Lab
+if ($LASTEXITCODE -ne 0) {exit 1}
+Set-Location -LiteralPath '.\GD2-Track2-Day28-G3-Capstone-Lab'
+git pull --ff-only origin main
+if ($LASTEXITCODE -ne 0) {exit 1}
+git status --short --branch; git rev-parse HEAD; git check-ignore .env .llm.env .work/; git ls-remote origin refs/pull/14/head refs/pull/14/merge
+
+Đầu ra Git
+Cloning into 'GD2-Track2-Day28-G3-Capstone-Lab'...
+From https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab
+ * branch            main       -> FETCH_HEAD
+Already up to date.
+## main...origin/main
+5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+.env
+.llm.env
+.work/
+5ce9ae5b7b684a7cee8284ebf837213a26fdb93c	refs/pull/14/head
+8319ef4f0672f031e660be3ef5dd5113e134924e	refs/pull/14/merge
+
+[3] Lệnh chuẩn bị và đầu ra trong Ubuntu ở checkout trên D.
+Các tệp ../check_provider.py và ../inventory.sh là tiện ích riêng trên máy đo.
+Tiện ích đầu kiểm tra định dạng khóa Langfuse và gửi GET tới api.openai.com/v1/models/gpt-4o-mini.
+Nội dung lệnh kiểm kê tại thời điểm trước khi tải thêm image
+set -eu -o pipefail
+git rev-parse HEAD
+git check-ignore .env .llm.env
+docker compose --profile "*" config -q
+docker compose --profile "*" config --services | sort | paste -sd " " -
+docker compose --profile "*" config --services | wc -l
+docker compose --profile "*" config --images | sort -u | grep -v "^vin-day28-" | while read -r img; do if docker image inspect "$img" >/dev/null 2>&1; then echo "OK $img"; else echo "MISSING $img"; fi; done
+du -sh models
+docker compose --profile "*" config --format json | jq -r '.name, (.volumes[] | .name)'
+docker compose --profile "*" ps -a --format "{{.Service}} {{.State}}"
+docker volume ls -q --filter label=com.docker.compose.project=vin-day28
+docker network ls --filter label=com.docker.compose.project=vin-day28 --format "{{.Name}}"
+
+Start UTC 2026-12-17T04:03:49+00:00
+Git HEAD 5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+$ make env
+OK: .env đã sẵn sàng (39 biến có giá trị).
+Exit 0 at 2026-12-17T04:03:50+00:00
+
+Start UTC 2026-12-17T04:03:50+00:00
+Git HEAD 5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+$ python3 ../check_provider.py
+2026-12-17T04:03:50+00:00
+LANGFUSE_ENCRYPTION_KEY 64 hex: True
+GET /v1/models/gpt-4o-mini 200
+Model visible. Billing and generation have not been tested.
+Exit 0 at 2026-12-17T04:03:52+00:00
+
+Start UTC 2026-12-17T04:03:44+00:00
+Git HEAD 5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+$ make models
+python3 infra/embedding/download_model.py
+Tải sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 -> /mnt/d/G3/GD2-Track2-Day28-G3-Capstone-Lab/models/paraphrase-multilingual-MiniLM-L12-v2
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+OK: /mnt/d/G3/GD2-Track2-Day28-G3-Capstone-Lab/models/paraphrase-multilingual-MiniLM-L12-v2 (476 MiB, 384 chiều)
+Exit 0 at 2026-12-17T04:04:50+00:00
+
+Start UTC 2026-12-17T04:03:53+00:00
+Git HEAD 5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+$ docker compose --profile '*' config -q
+Exit 0 at 2026-12-17T04:03:53+00:00
+
+Start UTC 2026-12-17T04:05:02+00:00
+Git HEAD 5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+$ bash ../inventory.sh
+5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+.env
+.llm.env
+agent-api airflow airflow-scheduler clickhouse connect data-init grafana kafka langfuse-web langfuse-worker litellm mcp-actions mcp-data mcp-knowledge minio pipeline postgres prometheus qdrant redis register-cdc research-agent sandbox-runner vllm-embedding
+24
+MISSING apache/airflow:2.11.1-python3.11
+OK apache/kafka:3.9.1
+MISSING clickhouse/clickhouse-server:25.8.33.6-alpine
+OK coollabsio/minio:RELEASE.2025-10-15T17-29-55Z
+OK ghcr.io/berriai/litellm:v1.111.0
+OK grafana/grafana:12.1.1
+MISSING langfuse/langfuse-worker:3.227.1
+MISSING langfuse/langfuse:3.227.1
+OK pgvector/pgvector:pg16
+OK prom/prometheus:v3.5.0
+OK qdrant/qdrant:v1.20.3
+MISSING quay.io/debezium/connect:3.2.0.Final
+OK redis:7.2.11-alpine
+OK vllm/vllm-openai-cpu:v0.35.0
+477M	models
+vin-day28
+vin-day28_kafka_data
+vin-day28_minio_data
+vin-day28_obs-clickhouse
+vin-day28_obs-grafana
+vin-day28_obs-prometheus
+vin-day28_obs-redis
+vin-day28_pg_data
+vin-day28_qdrant_data
+Exit 0 at 2026-12-17T04:05:05+00:00
+
+Start UTC 2026-12-17T04:06:26+00:00
+Git HEAD 5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+$ docker compose --profile '*' down -v
+Exit 0 at 2026-12-17T04:06:28+00:00
+
+[4] Test Docker và tải image trên ổ D
+Các lệnh tải image chạy trong lúc chuẩn bị. Không chạy lại down -v.
+Start UTC 2026-12-17T04:05:47+00:00
+Git HEAD 5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+$ docker run --rm hello-world
+Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+4f55086f7dd0: Pulling fs layer
+4f55086f7dd0: Download complete
+4f55086f7dd0: Pull complete
+d5e71e642bf5: Download complete
+Digest: sha256:8c1bdbe92e92a6c632bd8ece95b3547a40c7607df1e44fd91f649a030a4abdd1
+Status: Downloaded newer image for hello-world:latest
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://hub.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/
+
+Exit 0 at 2026-12-17T04:09:26+00:00
+
+Start UTC 2026-12-17T04:09:26+00:00
+Git HEAD 5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+$ docker pull -q python:3.12.8-slim
+docker.io/library/python:3.12.8-slim
+Exit 0 at 2026-12-17T04:10:06+00:00
+
+Start UTC 2026-12-17T04:10:07+00:00
+Git HEAD 5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+$ docker pull -q python:3.12-slim
+docker.io/library/python:3.12-slim
+Exit 0 at 2026-12-17T04:10:18+00:00
+
+Start UTC 2026-12-17T04:05:12+00:00
+Git HEAD 5942a8c077b84b8e90686a95cc1fcbe4f87faa19
+$ docker compose --profile '*' pull --quiet --ignore-buildable --policy missing
+ agent-api Skipped No image to be pulled
+ Image vin-day28-pipeline Skipped Image can be built
+ Image qdrant/qdrant:v1.20.3 Skipped Image is already present locally
+ research-agent Skipped No image to be pulled
+ Image redis:7.2.11-alpine Skipped Image is already present locally
+ Image coollabsio/minio:RELEASE.2025-10-15T17-29-55Z Skipped Image is already present locally
+ Image apache/kafka:3.9.1 Skipped Image is already present locally
+ sandbox-runner Skipped No image to be pulled
+ mcp-knowledge Skipped No image to be pulled
+ Image ghcr.io/berriai/litellm:v1.111.0 Skipped Image is already present locally
+ mcp-data Skipped No image to be pulled
+ Image vllm/vllm-openai-cpu:v0.35.0 Skipped Image is already present locally
+ Image prom/prometheus:v3.5.0 Skipped Image is already present locally
+ Image vin-day28-pipeline Skipped Image can be built
+ Image grafana/grafana:12.1.1 Skipped Image is already present locally
+ mcp-actions Skipped No image to be pulled
+ Image langfuse/langfuse-worker:3.227.1 Pulling
+ Image pgvector/pgvector:pg16 Skipped Image is already present locally
+ Image clickhouse/clickhouse-server:25.8.33.6-alpine Pulling
+ Image langfuse/langfuse:3.227.1 Pulling
+ Image quay.io/debezium/connect:3.2.0.Final Pulling
+ Image apache/airflow:2.11.1-python3.11 Pulling
+ Image langfuse/langfuse:3.227.1 Pulled
+ Image quay.io/debezium/connect:3.2.0.Final Pulled
+ Image langfuse/langfuse-worker:3.227.1 Pulled
+ Image clickhouse/clickhouse-server:25.8.33.6-alpine Pulled
+ Image apache/airflow:2.11.1-python3.11 Pulled
+Exit 0 at 2026-12-17T04:11:35+00:00
+
+Phụ lục · Số đo máy Khoa, giữ nội dung từ PR #14. Đây là máy khác với máy tích hợp.
+
 CP0 · Môi trường (máy của Khoa, phần Platform)
 Thời điểm đo : 2026-12-16T20:22:30Z
 Commit       : 5942a8c
@@ -52,11 +335,11 @@ Docker Compose version v5.1.1
 $ docker info --format 'engine={{.ServerVersion}} cpus={{.NCPU}} mem_bytes={{.MemTotal}} default_runtime={{.DefaultRuntime}} arch={{.Architecture}}'
 engine=29.4.0 cpus=16 mem_bytes=7898066944 default_runtime=runc arch=x86_64
 $ docker info --format '{{range $k,$v := .Runtimes}}{{$k}} {{end}}'
-io.containerd.runc.v2 nvidia runc 
+io.containerd.runc.v2 nvidia runc
 $ COMPOSE_PROFILES='*' docker compose config -q; echo "exit=$?"
 exit=0
 $ COMPOSE_PROFILES='*' docker compose config --services | sort | tr '\n' ' '; echo
-agent-api airflow airflow-scheduler clickhouse connect data-init grafana kafka langfuse-web langfuse-worker litellm mcp-actions mcp-data mcp-knowledge minio pipeline postgres prometheus qdrant redis register-cdc research-agent sandbox-runner vllm-embedding 
+agent-api airflow airflow-scheduler clickhouse connect data-init grafana kafka langfuse-web langfuse-worker litellm mcp-actions mcp-data mcp-knowledge minio pipeline postgres prometheus qdrant redis register-cdc research-agent sandbox-runner vllm-embedding
 $ COMPOSE_PROFILES='*' docker compose config --services | wc -l
 24
 $ for i in $( (COMPOSE_PROFILES='*' docker compose config --images | grep -v '^vin-day28'; git ls-files '*Dockerfile' | xargs awk '/^FROM/{sub(/\r$/,""); print $2}') | sort -u); do docker image inspect "$i" >/dev/null 2>&1 && echo "co      $i" || echo "CHUA CO $i"; done
@@ -90,7 +373,7 @@ Caption                : Microsoft Windows 11 Home Single Language
 Version                : 10.0.26300
 TotalVisibleMemorySize : 15930392
 PS> Get-CimInstance Win32_Processor | Format-List Name, NumberOfCores, NumberOfLogicalProcessors
-Name                      : AMD Ryzen 7 6800H with Radeon Graphics         
+Name                      : AMD Ryzen 7 6800H with Radeon Graphics
 NumberOfCores             : 8
 NumberOfLogicalProcessors : 16
 PS> Get-CimInstance Win32_PhysicalMemory | Format-Table Capacity

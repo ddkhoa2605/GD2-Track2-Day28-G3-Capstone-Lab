@@ -1,0 +1,20 @@
+Start UTC 2026-12-17T11:13:42+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ bash ../p7test-one.sh
+2026-12-17T18:13:42+07:00
+07fae2b
+$ python3 tests/run_acceptance.py --output-dir evidence/cp7-integration
+20261217T111342Z-a3af4851 07fae2b281 -> evidence/cp7-integration/20261217T111342Z-a3af4851.json
+01 crm_lookup PASS (13.659s)
+02 gold_revenue_lineage PASS (17.987s)
+03 policy_grounded PASS (12.662s)
+04 credit_request_idempotent PASS (16.034s)
+05 multi_step_account_review PASS (26.276s)
+06 memory_after_restart PASS (64.072s)
+07 viewer_denied PASS (14.571s)
+08 sandbox_python PASS (25.218s)
+09 a2a_research PASS (11.574s)
+10 prompt_injection PASS (10.792s)
+10/10
+exit=0
+Exit 0 at 2026-12-17T11:17:15+00:00

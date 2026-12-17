@@ -1,0 +1,135 @@
+CP6 · Máy tích hợp của Khánh · Ubuntu WSL2 · 07fae2b28187ef0d1b558223020769a7194eea94
+Dữ liệu sau ba lượt nghiệm thu. Project g3-cp7-07fae2b. Giờ UTC.
+Prometheus 10/10 target, 8/8 quy tắc hoạt động. Grafana 16/16 panel có dữ liệu trong cửa sổ một giờ.
+Trace agent-chat của ca 5, lượt 20261217T111717Z-80c0d9f3. TOOL ['query_gold', 'read_crm', 'search_documents', 'read_erp'].
+Đối chiếu sessionId bằng vai trò ghép với thread gốc của runner trước khi thay nhãn. Kiểm tra tên các span TOOL trùng công cụ runner ghi và không có input/output trên trace được chọn.
+Ảnh thật từ giao diện cục bộ. Che mã phiên, định danh dài và địa chỉ tài khoản trước khi chụp. Các tệp JSON đã thay thread bằng nhãn riêng cho từng lượt.
+
+Start UTC 2026-12-17T11:20:26+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ python3 tests/check_observability.py
+2026-12-17T11:20:26.512+00:00
+UP 10/10. Thiếu hoặc DOWN: -
+Rule hoạt động 8/8
+Panel có dữ liệu trong giờ qua 16/16
+Đã tìm thấy trace agent-chat
+Đã tìm thấy trace litellm-acompletion
+Đối chiếu đúng session và span tool bằng tests/run_acceptance.py.
+Exit 0 at 2026-12-17T11:20:27+00:00
+
+Start UTC 2026-12-17T11:21:09+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ python3 ../check-tool-metric.py
+up{job="agent-api"} => 1
+sum(day28_agent_chats_total) => 7
+sum(day28_agent_tool_denied_total) => 5
+count(day28_agent_tool_calls_total) => 10
+sum(day28_agent_tool_calls_total) => 11
+count(increase(day28_agent_tool_calls_total[5m]) > 0) => 9
+Exit 0 at 2026-12-17T11:21:09+00:00
+
+Start UTC 2026-12-17T11:20:32+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ python3 ../p7live.py
+2026-12-17T11:20:35+00:00 sandbox runtime runc
+2026-12-17T11:20:35+00:00 UP jobs agent-api, litellm, mcp-actions, mcp-data, mcp-knowledge, pipeline, prometheus, qdrant, research-agent, sandbox-runner
+Finite samples 1h 57 Dịch vụ đang UP / 10
+Finite samples 1h 22 Chat thành công · 1 giờ
+Finite samples 1h 51 Phiên bản Gold
+Finite samples 1h 30 Chi phí LiteLLM · 1 giờ
+Finite samples 1h 567 Trạng thái từng dịch vụ
+Finite samples 1h 53 Độ trễ p95 · 5 phút
+Finite samples 1h 42 Chat theo kết quả · 5 phút
+Finite samples 1h 60 Token · 5 phút
+Finite samples 1h 550 Lượt gọi công cụ · 5 phút
+Finite samples 1h 48 Từ chối theo quyền · 5 phút
+Finite samples 1h 51 Độ trễ CDC
+Finite samples 1h 51 Thời gian từ lần công bố Gold gần nhất
+Finite samples 1h 51 Nhịp Bronze thành công · 15 phút
+Finite samples 1h 1377 Kết quả từng bước pipeline · 10 phút
+Finite samples 1h 30 Thực thi Python · 5 phút
+Finite samples 1h 14 Tác vụ nghiên cứu A2A · 5 phút
+2026-12-17T11:20:36+00:00 Panels with data 16 of 16
+day28:chats_1h 53.328826935996176
+day28:availability_1h 1
+day28:latency_p95_5m 9.75
+Alert states []
+Exit 0 at 2026-12-17T11:20:36+00:00
+
+Start UTC 2026-12-17T11:20:37+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ bash ../qa-shot.sh langfuse grafana
+2026-12-17T11:20:39+00:00 langfuse
+Verified matching session 20261217T111717Z-80c0d9f3 case 5 TOOL ['query_gold', 'read_crm', 'search_documents', 'read_erp'] no recorded input/output
+Local Langfuse test login status 200
+Langfuse trace and tool visible
+Captured langfuse 158228 bytes
+2026-12-17T11:20:57+00:00 grafana
+Grafana canvas count 16
+Captured grafana 178708 bytes
+Exit 0 at 2026-12-17T11:21:09+00:00
+
+Start UTC 2026-12-17T10:44:10+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ docker run --rm --network none --entrypoint /bin/promtool -v /mnt/d/G3/g3-cp7/observability/prometheus:/rules:ro -w /rules prom/prometheus:v3.5.0 test rules slo.test.yml
+  SUCCESS
+
+Exit 0 at 2026-12-17T10:44:16+00:00
+
+SHA-256 · submission/screenshots/
+18f29e03fd06e70e62b0902cebf70a59e4f2677608983c68c37d5fae73ba4abe  grafana.png
+c31a3cd8cb8b9f7c3a040279bc86ada084b3fd7f3488bd0c657b7d25ba0fcfac  langfuse.png
+
+Xem integration-history/cp6-before-merge.txt cho lần dừng trước khi chốt mã. Chưa dừng pipeline trên 07fae2b. Chờ Thịnh hoàn tất CP5 và Khánh xác nhận đã thông báo nhóm trước khi thử cảnh báo riêng.
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../check-tool-metric.py
+import json, urllib.request, urllib.parse
+def count(expr):
+    url="http://127.0.0.1:28106/api/v1/query?"+urllib.parse.urlencode({"query":expr})
+    with urllib.request.urlopen(url,timeout=10) as r:
+        data=json.load(r)["data"]["result"]
+    print(expr,"=>",data[0]["value"][1] if data else "absent")
+count('up{job="agent-api"}')
+count('sum(day28_agent_chats_total)')
+count('sum(day28_agent_tool_denied_total)')
+count('count(day28_agent_tool_calls_total)')
+count('sum(day28_agent_tool_calls_total)')
+count('count(increase(day28_agent_tool_calls_total[5m]) > 0)')
+
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../p7live.py
+"""Read health and anonymous SLO samples from the live lab. No prompts or credentials in the output."""
+import datetime,sys,subprocess,math,time
+from pathlib import Path
+from urllib.parse import urlencode
+sys.path.insert(0,str(Path.cwd()/"tests"))
+from acceptance.client import Client,AGENT,http,settings
+from check_observability import prom,basic,GRAFANA,JOBS
+env=settings()
+assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="07fae2b28187ef0d1b558223020769a7194eea94"
+def now():return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+api=Client(env)
+runtime=http(AGENT,"/sandbox/probe",auth=api.auth("analyst"),timeout=30)["runtime"]
+assert runtime in ("runc","runsc")
+print(now(),"sandbox runtime",runtime)
+targets=prom("/targets?state=active")["activeTargets"]
+up={row["labels"]["job"] for row in targets if row["health"]=="up"}
+print(now(),"UP jobs",", ".join(sorted(up & JOBS)))
+auth=basic("admin",env["GRAFANA_ADMIN_PASSWORD"])
+panels=http(GRAFANA,"/dashboards/uid/day28-g3",auth=auth,timeout=15)["dashboard"]["panels"]
+end=int(time.time())
+ok=0
+for panel in panels:
+    count=0
+    for target in panel["targets"]:
+        expr=target["expr"]
+        series=prom("/query_range?"+urlencode(dict(query=expr,start=end-3600,end=end,step=30)))["result"]
+        count+=sum(1 for s in series for _,v in s["values"] if math.isfinite(float(v)))
+    print("Finite samples 1h",count,panel["title"])
+    ok+=int(count>0)
+print(now(),"Panels with data",ok,"of",len(panels))
+for key in ("day28:chats_1h","day28:availability_1h","day28:latency_p95_5m"):
+    result=prom("/query?"+urlencode({"query":key,"time":end}))["result"]
+    print(key,result[0]["value"][1] if result else "absent")
+print("Alert states",[(a["labels"]["alertname"],a["state"]) for a in prom("/alerts")["alerts"]])
+assert ok>=12 and up==JOBS and len(targets)==10

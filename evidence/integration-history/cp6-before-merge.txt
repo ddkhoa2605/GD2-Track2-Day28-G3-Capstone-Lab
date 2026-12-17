@@ -1,0 +1,192 @@
+BẰNG CHỨNG LỊCH SỬ · dùng để đối chiếu. Lần dừng này xảy ra trước khi chốt 07fae2b.
+
+CP6 · Máy Khánh. Giờ UTC. Ghi mỗi lần đổi trạng thái. Cảnh báo kiểm tra ngay trên project vin-day28.
+Lần thử đầu theo README thiếu định nghĩa phụ thuộc. Trích lỗi từ Compose.
+
+Start UTC 2026-12-17T07:41:29+00:00
+Git HEAD 2136bde3dd47ad8152eca2781e6ed0bd4af51329
+$ python3 ../observe-alerts.py
+2026-12-17T07:41:29+00:00 up 10 ScrapeDown(pipeline) off PipelineStalled off bronze increase over 15m 15.168539325842698
+2026-12-17T07:41:29+00:00 $ docker compose --profile data stop pipeline
+service "data-init" depends on undefined service "postgres": invalid compose project
+2026-12-17T07:41:29+00:00 $ docker compose --profile data start pipeline
+service "pipeline" depends on undefined service "kafka": invalid compose project
+[… lược traceback …]
+Exit 1 at 2026-12-17T07:41:30+00:00
+
+Thử lại bằng profile '*' và chỉ thao tác pipeline. Đầu ca chạy 2136bde. Trong thời gian chờ, thay Agent để kiểm tra riêng ca 9. Pipeline, Prometheus, cấu hình cảnh báo và Compose giữ nguyên.
+
+Start UTC 2026-12-17T07:37:28+00:00
+Git HEAD 2136bde3dd47ad8152eca2781e6ed0bd4af51329
+$ docker compose --profile observability exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/slo.yaml
+  SUCCESS: 8 rules found
+
+Exit 0 at 2026-12-17T07:37:29+00:00
+
+Start UTC 2026-12-17T07:37:29+00:00
+Git HEAD 2136bde3dd47ad8152eca2781e6ed0bd4af51329
+$ docker compose --profile observability exec -T prometheus promtool test rules /etc/prometheus/slo.test.yml
+  SUCCESS
+
+Exit 0 at 2026-12-17T07:37:32+00:00
+
+Start UTC 2026-12-17T07:41:52+00:00
+Git HEAD 2136bde3dd47ad8152eca2781e6ed0bd4af51329
+$ python3 ../observe-alerts.py
+2026-12-17T07:41:52+00:00 up 10 ScrapeDown(pipeline) off PipelineStalled off bronze increase over 15m 15.168539325842698
+2026-12-17T07:41:52+00:00 $ docker compose --profile '*' stop pipeline
+ Container vin-day28-pipeline-1 Stopping
+ Container vin-day28-pipeline-1 Stopped
+2026-12-17T07:41:55+00:00 up 10 ScrapeDown(pipeline) off PipelineStalled off bronze increase over 15m 15.168539325842698
+2026-12-17T07:42:15+00:00 up 9 ScrapeDown(pipeline) pending PipelineStalled off bronze increase over 15m 14.171250574712646
+2026-12-17T07:43:15+00:00 up 9 ScrapeDown(pipeline) firing PipelineStalled off bronze increase over 15m 13.1703
+2026-12-17T07:56:05+00:00 up 9 ScrapeDown(pipeline) firing PipelineStalled firing bronze increase over 15m 0
+2026-12-17T07:56:05+00:00 $ docker compose --profile '*' start pipeline
+ Container vin-day28-postgres-1 Waiting
+ Container vin-day28-kafka-1 Waiting
+ Container vin-day28-minio-1 Waiting
+ Container vin-day28-postgres-1 Healthy
+ Container vin-day28-data-init-1 Starting
+ Container vin-day28-kafka-1 Healthy
+ Container vin-day28-minio-1 Healthy
+ Container vin-day28-data-init-1 Started
+ Container vin-day28-data-init-1 Waiting
+ Container vin-day28-data-init-1 Exited
+ Container vin-day28-pipeline-1 Starting
+ Container vin-day28-pipeline-1 Started
+2026-12-17T07:56:10+00:00 up 9 ScrapeDown(pipeline) firing PipelineStalled firing bronze increase over 15m 0
+2026-12-17T07:56:30+00:00 up 10 ScrapeDown(pipeline) off PipelineStalled off bronze increase over 15m 1.0112359550561798
+Both alerts fired and recovered.
+Exit 0 at 2026-12-17T07:56:30+00:00
+
+Start UTC 2026-12-17T07:57:21+00:00
+Git HEAD 0f5c85423716971b8749beb5da45a2c76a00a3ce
+$ git diff --exit-code 2136bde HEAD -- compose.yaml observability/compose.yaml observability/prometheus data/
+Exit 0 at 2026-12-17T07:57:22+00:00
+
+Start UTC 2026-12-17T07:56:32+00:00
+Git HEAD 0f5c85423716971b8749beb5da45a2c76a00a3ce
+$ python3 tests/check_observability.py
+2026-12-17T07:56:33.722+00:00
+UP 10/10. Thiếu hoặc DOWN: -
+Rule hoạt động 8/8
+Panel có dữ liệu trong giờ qua 16/16
+Đã tìm thấy trace agent-chat
+Đã tìm thấy trace litellm-acompletion
+Đối chiếu đúng session và span tool bằng tests/run_acceptance.py.
+Exit 0 at 2026-12-17T07:56:35+00:00
+
+Kiểm tra lại sau chuỗi đầy đủ
+
+Start UTC 2026-12-17T08:17:49+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ python3 tests/check_observability.py
+2026-12-17T08:17:49.770+00:00
+UP 10/10. Thiếu hoặc DOWN: -
+Rule hoạt động 8/8
+Panel có dữ liệu trong giờ qua 16/16
+Đã tìm thấy trace agent-chat
+Đã tìm thấy trace litellm-acompletion
+Đối chiếu đúng session và span tool bằng tests/run_acceptance.py.
+Exit 0 at 2026-12-17T08:17:50+00:00
+
+Start UTC 2026-12-17T08:17:53+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ python3 ../check-tool-metric.py
+up{job="agent-api"} => 1
+sum(day28_agent_chats_total) => 7
+sum(day28_agent_tool_denied_total) => 4
+count(day28_agent_tool_calls_total) => 10
+sum(day28_agent_tool_calls_total) => 12
+count(increase(day28_agent_tool_calls_total[5m]) > 0) => 9
+Exit 0 at 2026-12-17T08:17:53+00:00
+
+Start UTC 2026-12-17T08:18:01+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../qa-shot.sh langfuse grafana
+2026-12-17T08:18:02+00:00 langfuse
+Verified matching session 20261217T081523Z-bded71fa case 5 TOOL ['read_erp', 'search_documents', 'query_gold', 'read_crm'] no recorded input/output
+Local Langfuse test login status 200
+Langfuse trace and tool visible
+Captured langfuse 156186 bytes
+2026-12-17T08:18:20+00:00 grafana
+Grafana canvas count 16
+Captured grafana 237727 bytes
+Exit 0 at 2026-12-17T08:18:29+00:00
+
+Ảnh trong submission/screenshots/. Dùng phiên trình duyệt cô lập trên localhost. Chỉ lấy trace Agent khớp phiên có span TOOL và không lưu nội dung đầu vào hoặc đầu ra. Che mã phiên và mã trace.
+
+Phụ lục lệnh kiểm tra bên ngoài repo · ../observe-alerts.py
+"""Measure real Prometheus alert transitions on the G3 lab, never remove data."""
+import datetime as dt
+import urllib.request, urllib.parse, json, sys, time, os, subprocess
+def get(url):
+    with urllib.request.urlopen("http://127.0.0.1:28106/api/v1/"+url,timeout=7) as r:
+        return json.load(r)["data"]
+def query(expr):
+    rows=get("query?"+urllib.parse.urlencode({"query":expr}))["result"]
+    return rows[0]["value"][1] if rows else "missing"
+def now():
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+def state():
+    s={"ScrapeDown":"off", "PipelineStalled":"off"}
+    for a in get("alerts")["alerts"]:
+        l=a["labels"]
+        if l["alertname"]=="ScrapeDown" and l.get("job")!="pipeline":continue
+        if l["alertname"] in s:s[l["alertname"]]=a["state"]
+    return (int(query("sum(up)")),s["ScrapeDown"],s["PipelineStalled"])
+bronze='sum(increase(day28_pipeline_steps_total{step="bronze",outcome="ok"}[15m])) or vector(0)'
+def show(s):
+    print(now(),"up",s[0],"ScrapeDown(pipeline)",s[1],"PipelineStalled",s[2],"bronze increase over 15m",query(bronze),flush=True)
+def wait(healthy):
+    last=None
+    end=time.monotonic()+(660 if healthy else 990)
+    while time.monotonic()<end:
+        s=state()
+        if last!=s:
+            show(s)
+            last=s
+        if healthy:
+            if s==(10,"off","off") and float(query(bronze))>0:
+                return True
+        elif s[1:]==("firing","firing"):
+            return True
+        time.sleep(10)
+    return False
+def control(action):
+    cmd=["docker","compose","--profile","*",action,"pipeline"]
+    print(now(),"$"," ".join(cmd).replace(" * "," '*' "),flush=True)
+    subprocess.run(cmd,check=True,timeout=90)
+s=state()
+show(s)
+if len(sys.argv)>1:sys.exit(0)
+assert s==(10,"off","off")
+assert not os.getenv("COMPOSE_PROJECT_NAME") or os.getenv("COMPOSE_PROJECT_NAME")=="vin-day28"
+try:
+    control("stop")
+    fired=wait(False)
+finally:
+    control("start")
+recovered=wait(True)
+assert fired and recovered
+print("Both alerts fired and recovered.")
+
+
+Phụ lục lệnh kiểm tra bên ngoài repo · ../check-tool-metric.py
+import json, urllib.request, urllib.parse
+def count(expr):
+    url="http://127.0.0.1:28106/api/v1/query?"+urllib.parse.urlencode({"query":expr})
+    with urllib.request.urlopen(url,timeout=10) as r:
+        data=json.load(r)["data"]["result"]
+    print(expr,"=>",data[0]["value"][1] if data else "absent")
+count('up{job="agent-api"}')
+count('sum(day28_agent_chats_total)')
+count('sum(day28_agent_tool_denied_total)')
+count('count(day28_agent_tool_calls_total)')
+count('sum(day28_agent_tool_calls_total)')
+count('count(increase(day28_agent_tool_calls_total[5m]) > 0)')

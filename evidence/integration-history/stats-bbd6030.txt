@@ -1,0 +1,97 @@
+Mẫu sử dụng RAM của vin-day28. Chỉ dùng đối chiếu lịch sử.
+
+Start UTC 2026-12-17T08:17:56+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../stats.sh
+agent-api running healthy 0
+airflow running healthy 0
+airflow-scheduler running healthy 0
+clickhouse running healthy 0
+connect running healthy 0
+data-init exited  0
+grafana running healthy 0
+kafka running healthy 0
+langfuse-web running healthy 0
+langfuse-worker running healthy 0
+litellm running healthy 0
+mcp-actions running healthy 0
+mcp-data running healthy 0
+mcp-knowledge running healthy 0
+minio running healthy 0
+pipeline running healthy 0
+postgres running healthy 0
+prometheus running healthy 0
+qdrant running  0
+redis running healthy 0
+register-cdc exited  0
+research-agent running healthy 0
+sandbox-runner running healthy 0
+vllm-embedding running healthy 0
+vin-day28-agent-api-1 89.75MiB / 512MiB 0.15%
+vin-day28-airflow-1 374.4MiB / 1.758GiB 0.14%
+vin-day28-airflow-scheduler-1 441.3MiB / 1.758GiB 11.21%
+vin-day28-clickhouse-1 893.8MiB / 3GiB 50.80%
+vin-day28-connect-1 515MiB / 1.27GiB 0.89%
+vin-day28-grafana-1 258.5MiB / 512MiB 0.35%
+vin-day28-kafka-1 529.6MiB / 1.25GiB 1.62%
+vin-day28-langfuse-web-1 882.1MiB / 3GiB 1.37%
+vin-day28-langfuse-worker-1 357.6MiB / 1.5GiB 0.79%
+vin-day28-litellm-1 705.6MiB / 2GiB 9.28%
+vin-day28-mcp-actions-1 56.34MiB / 384MiB 0.16%
+vin-day28-mcp-data-1 69.03MiB / 384MiB 0.20%
+vin-day28-mcp-knowledge-1 55.58MiB / 384MiB 0.18%
+vin-day28-minio-1 317.2MiB / 800MiB 6.28%
+vin-day28-pipeline-1 249.2MiB / 2GiB 0.79%
+vin-day28-postgres-1 171.7MiB / 1GiB 4.70%
+vin-day28-prometheus-1 154.8MiB / 512MiB 0.32%
+vin-day28-qdrant-1 87.04MiB / 1GiB 0.13%
+vin-day28-redis-1 18.81MiB / 256MiB 0.34%
+vin-day28-research-agent-1 72.02MiB / 384MiB 0.20%
+vin-day28-sandbox-runner-1 44.61MiB / 384MiB 0.17%
+vin-day28-vllm-embedding-1 2.869GiB / 5GiB 1.27%
+Exit 0 at 2026-12-17T08:18:01+00:00
+
+Start UTC 2026-12-17T08:18:30+00:00
+Git HEAD bbd6030c7d9d59edaafc2d254bd21e86b181a870
+$ bash ../source-reconcile.sh
+BEGIN
+ serving_rows | min_version | max_version
+--------------+-------------+-------------
+          200 |           8 |           8
+(1 row)
+
+ differences
+-------------
+           0
+(1 row)
+
+COMMIT
+Exit 0 at 2026-12-17T08:18:30+00:00
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../stats.sh
+set -euo pipefail
+docker compose --profile '*' ps -a --format '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}' | sort
+docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.CPUPerc}}' $(docker compose --profile '*' ps -q --status running) | sort
+
+
+Lệnh kiểm tra bổ sung, ngoài repo · ../source-reconcile.sh
+set -eu -o pipefail
+docker compose --profile '*' exec -T postgres psql -X -U postgres -d capstone -v ON_ERROR_STOP=1 <<'SQL'
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SELECT count(*) AS serving_rows, min(gold_version) AS min_version, max(gold_version) AS max_version
+FROM serving.account_features;
+WITH expected AS (
+  SELECT a.id, a.display_name, a.region, a.segment, a.status, a.credit_vnd,
+    (SELECT count(*) FROM erp.orders o WHERE o.account_id=a.id AND o.status='confirmed'),
+    (SELECT coalesce(sum(amount_vnd),0) FROM erp.orders o WHERE o.account_id=a.id AND o.status='confirmed'),
+    (SELECT count(*) FROM erp.credit_requests r WHERE r.account_id=a.id AND r.status='submitted')
+  FROM crm.accounts a
+), published AS (
+  SELECT account_id, display_name, region, segment, status, credit_vnd,
+    confirmed_orders, confirmed_total_vnd, open_credit_requests
+  FROM serving.account_features
+)
+SELECT count(*) AS differences
+FROM ((TABLE expected EXCEPT ALL TABLE published) UNION ALL (TABLE published EXCEPT ALL TABLE expected)) d;
+COMMIT;
+SQL

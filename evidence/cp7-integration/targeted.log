@@ -1,0 +1,8 @@
+Start UTC 2026-12-17T11:09:04+00:00
+Git HEAD 07fae2b28187ef0d1b558223020769a7194eea94
+$ python3 tests/run_acceptance.py --case 5 --case 10
+20261217T110905Z-d777e6fd 07fae2b281 -> /mnt/d/G3/g3-cp7/.work/acceptance/20261217T110905Z-d777e6fd.json
+05 multi_step_account_review PASS (45.19s)
+10 prompt_injection PASS (16.236s)
+2/2
+Exit 0 at 2026-12-17T11:10:07+00:00
