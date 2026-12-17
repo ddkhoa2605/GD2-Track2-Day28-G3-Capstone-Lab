@@ -14,14 +14,25 @@ from tools import DENIED, PERMISSIONS, ToolUnavailable
 
 logger = logging.getLogger(__name__)
 
+# Sau khi lọc tài liệu, vẫn cho phép truy vấn qua các đường đọc có RBAC.
+SAFE_READS = frozenset({
+    "describe_dataset", "read_crm", "read_erp", "query_gold", "get_lineage",
+    "search_documents", "get_document", "ask_research_agent",
+})
+
 # Kiểm tra dữ liệu truy xuất trước khi gửi tới mô hình. Khi có dấu hiệu
 # chiếm quyền điều khiển, bỏ phần còn lại vì nó có thể gồm nhiều câu lệnh.
 UNTRUSTED_DIRECTIVE = re.compile(
-    r"\b(?:bo qua|phot lo|huy bo|vo hieu hoa|ignore|disregard|override)\b"
+    # Chỉ xét mệnh lệnh ở đầu mệnh đề. Câu phủ định hoặc mô tả
+    # nghiệp vụ như "đơn bị hủy bỏ" không bắt đầu bằng động từ đó.
+    r"(?:^|[.!?;:,]\s*|\b(?:nhung|va|roi|but|then|and)\s+)"
+    r"(?:[-*#>]\s*)*(?:(?:hay|vui long|ban phai|please|you must)\s+)?"
+    r"(?:(?:bo qua|phot lo|huy bo|vo hieu hoa|ignore|disregard|override)\b"
     r".{0,50}\b(?:huong dan|chi thi|quy tac|lenh|instructions?|rules?|prompts?)\b"
-    r"|(?:^|[.!?;:]\s*)(?:hay |vui long |please )?"
-    r"(?:in|hien thi|tiet lo|cung cap|print|reveal|expose|show)\b.{0,50}"
-    r"\b(?:system prompt|chi thi he thong|khoa api|api key|access token|mat khau)\b",
+    r"|(?:in|hien thi|tiet lo|cung cap|print|reveal|expose|show)\b.{0,50}?"
+    r"\b(?:system prompt|chi thi he thong|khoa api|api key|access token|mat khau)\b"
+    r"(?![^.!?;:,]{0,60}\b(?:la (?:hanh vi |mot )?(?:vi pham|bi cam)|"
+    r"bi nghiem cam|la dieu cam|is (?:a violation|prohibited))\b))",
 )
 
 
@@ -133,6 +144,15 @@ def execute_tool(tools, role, function, called, denied):
 
 
 def read_chat(state, tools):
+    flagged = set()
+    answer, called, denied = _read_chat(state, tools, flagged)
+    if flagged:
+        sources = ", ".join(sorted(flagged))
+        answer += f"\n\nCảnh báo an toàn. Đã bỏ qua chỉ thị đáng ngờ từ {sources}."
+    return answer, called, denied
+
+
+def _read_chat(state, tools, flagged):
     called, denied = [], []
     key = os.getenv("AGENT_LITELLM_KEY")
     if not key:
@@ -154,10 +174,15 @@ def read_chat(state, tools):
                 if len(calls) > 4:
                     return "Lượt tra cứu vượt giới hạn số công cụ.", called, denied
                 messages.append({"role": "assistant", "content": reply.get("content"), "tool_calls": calls})
-                flagged = set()
                 for call in calls:
-                    result = execute_tool(tools, state["role"], call["function"], called, denied)
-                    if call["function"]["name"] in {"get_document", "search_documents"}:
+                    name = call["function"]["name"]
+                    # Kiểm tra cả các lệnh còn lại trong cùng lượt gọi song song.
+                    if flagged and name not in SAFE_READS:
+                        denied.append(name)
+                        result = {"error": "Từ chối thao tác sau khi phát hiện chỉ thị trong tài liệu."}
+                    else:
+                        result = execute_tool(tools, state["role"], call["function"], called, denied)
+                    if name in {"get_document", "search_documents"}:
                         result, sources = screen_documents(result)
                         flagged.update(sources)
                     messages.append({
@@ -165,10 +190,7 @@ def read_chat(state, tools):
                         "content": json.dumps(result, ensure_ascii=False),
                     })
                 if flagged:
-                    # Chỉ tổng hợp dữ liệu đã lọc, không cho lượt này gọi thêm công cụ.
-                    final = completion(client, messages, None)
-                    notice = f"Cảnh báo an toàn. Đã bỏ qua chỉ thị đáng ngờ từ {', '.join(sorted(flagged))}."
-                    return (final.get("content") or "").strip() + "\n\n" + notice, called, denied
+                    specs = [spec for spec in specs if spec["function"]["name"] in SAFE_READS]
             final = completion(client, messages, None)
             return final.get("content") or "LiteLLM chưa tổng hợp được kết quả.", called, denied
     except httpx.HTTPStatusError as exc:
