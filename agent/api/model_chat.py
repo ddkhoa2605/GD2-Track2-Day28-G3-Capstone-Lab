@@ -125,11 +125,13 @@ def format_references(text, messages):
         sources.update(s for s in result.get("sources", []) if isinstance(s, str))
 
     def normalize(match):
-        doc_id = match.group("id")
+        doc_id = match.group("bracketed") or match.group("bare")
         return f"[{doc_id}]" if doc_id in sources else match.group()
 
+    # Chỉ thay cả cặp ngoặc nếu bên trong có đúng một mã tài liệu.
+    doc_id = r"DOC-[A-Za-z0-9_-]+-\d+"
     return re.sub(
-        r"(?<![\w-])(?:\[\s*)?(?P<id>DOC-[A-Za-z0-9_-]+-\d+)(?![\w-])(?:\s*\])?",
+        rf"\[\s*(?P<bracketed>{doc_id})\s*\]|(?<![\w-])(?P<bare>{doc_id})(?![\w-])",
         normalize, text,
     )
 
