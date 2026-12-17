@@ -67,7 +67,8 @@ TOOLS = {
         "view": {"type": "string", "enum": ["account_facts", "region_summary"]}, "account_id": ACCOUNT,
     }, ("view",)),
     "get_lineage": ("Đọc sự kiện lineage của bản công bố Gold.", {"limit": LIMIT}, ()),
-    "search_documents": ("Tìm tài liệu chính sách theo nội dung.", {
+    "search_documents": ("Tìm chính sách. Giữ đầy đủ cụm từ mô tả điều kiện, hành động và đối tượng "
+                         "người dùng muốn tra cứu. Bỏ mã khách và số liệu riêng tư.", {
         "query": TEXT, "top_k": {"type": "integer", "minimum": 1, "maximum": 20}, "category": TEXT,
     }, ("query",)),
     "get_document": ("Đọc tài liệu theo mã DOC.", {"doc_id": TEXT}, ("doc_id",)),
@@ -151,6 +152,11 @@ def execute_tool(tools, role, function, called, denied):
         args = json.loads(function["arguments"])
         if not isinstance(args, dict):
             raise ValueError
+        if name == "search_documents" and isinstance(args.get("query"), str):
+            # Cụm từ ngắn thường khớp nhiều chủ đề. Lấy thêm ứng viên trong
+            # phạm vi quyền hiện có, giữ nguyên giới hạn nếu đã được chỉ định.
+            if len(args["query"].split()) <= 3:
+                args.setdefault("top_k", 8)
         called.append(name)
         result = tools.call(name, args)
         if name == "run_python" and result.get("exit_code") == 0 and not result.get("stdout", "").strip():
