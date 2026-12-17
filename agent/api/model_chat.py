@@ -58,6 +58,32 @@ def tool_specs():
     ]
 
 
+def format_references(text, messages):
+    """Chuẩn hóa các mã đã được trích và có mặt trong kết quả công cụ."""
+    import re
+
+    sources = set()
+    for message in messages:
+        if message["role"] != "tool":
+            continue
+        result = json.loads(message["content"])
+        if not isinstance(result, dict):
+            continue
+        for doc in result.get("documents", [result]):
+            if isinstance(doc, dict) and isinstance(doc.get("doc_id"), str):
+                sources.add(doc["doc_id"])
+        sources.update(s for s in result.get("sources", []) if isinstance(s, str))
+
+    def normalize(match):
+        doc_id = match.group("id")
+        return f"[{doc_id}]" if doc_id in sources else match.group()
+
+    return re.sub(
+        r"(?<![\w-])(?:\[\s*)?(?P<id>DOC-[A-Za-z0-9_-]+-\d+)(?![\w-])(?:\s*\])?",
+        normalize, text,
+    )
+
+
 def completion(client, messages, specs):
     body = {"model": "llm", "messages": messages}
     if specs is not None:
@@ -66,7 +92,10 @@ def completion(client, messages, specs):
     with tool_span("chat", kind="generation"):
         response = client.post("/v1/chat/completions", json=body)
         response.raise_for_status()
-        return response.json()["choices"][0]["message"]
+        reply = response.json()["choices"][0]["message"]
+        if reply.get("content") and not reply.get("tool_calls"):
+            reply["content"] = format_references(reply["content"], messages)
+        return reply
 
 
 def execute_tool(tools, role, function, called, denied):
