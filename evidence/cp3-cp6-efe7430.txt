@@ -1,0 +1,70 @@
+CP3, CP6 · Kiểm tra bổ sung trên bản nộp · máy Thắng · ngày 17/12/2026 · giờ UTC (+7 giờ tại Việt Nam)
+Commit chạy: efe743006af1ebd3c7370e6ef5800c166dc64381 · project riêng thang-final, dựng từ volume trống.
+Phạm vi: postgres, kafka, minio, qdrant, connect, pipeline, airflow, airflow-scheduler, prometheus và hai tác vụ data-init, register-cdc.
+Không chạy: LiteLLM, vLLM, gateway, agent, Langfuse, Grafana (máy chỉ cấp 7,6 GiB RAM cho Docker và không có khóa mô hình).
+Vì vậy tệp này KHÔNG thay cho ba lượt make test, và chỉ xét target pipeline trong Prometheus.
+
+== 1. Dựng từ volume trống (docker compose up từng phần, không phải make up)
+volume trước khi dựng: 0
+2026-12-17T14:05:34Z
+Sẵn sàng: 11 container.
+2026-12-17T14:06:56Z
+airflow Up About a minute (healthy)
+airflow-scheduler Up 19 seconds (healthy)
+connect Up About a minute (healthy)
+data-init Exited (0) About a minute ago
+kafka Up About a minute (healthy)
+minio Up About a minute (healthy)
+pipeline Up About a minute (healthy)
+postgres Up About a minute (healthy)
+prometheus Up 18 seconds (healthy)
+qdrant Up About a minute
+register-cdc Exited (0) 45 seconds ago
+
+== 2. Lệnh demo ở agent/DEMO.md (data/checks/demo.sh)
+2026-12-17T14:25:12Z $ demo_chon
+C-1001 | Công ty TNHH In ấn Nam Phong | sme | 41000000 | 2 | 12000000
+C-1002 | Công ty TNHH Cơ khí Đại Thành | sme | 311000000 | 5 | 238000000
+C-1003 | Tập đoàn Tư vấn Hải Đăng | sme | 168000000 | 5 | 99000000
+C-1004 | Công ty Cổ phần Dược phẩm Phú Quý | mid | 730000000 | 5 | 430000000
+C-1005 | Công ty Cổ phần Thực phẩm Tân Tiến | sme | 284000000 | 6 | 224000000
+2026-12-17T14:25:13Z $ demo_xem C-1001
+CRM  hạn mức:              41000000
+ERP  tổng đơn confirmed:   12000000
+Gold hạn mức | tổng | version | công bố: 41000000 | 12000000 | 2 | 2026-12-17 14:09:09.523995+00
+2026-12-17T14:25:14Z $ demo_crm C-1001
+C-1001 | 40000000
+2026-12-17T14:25:14Z $ demo_don C-1001
+O-10001 | confirmed | 8000000
+2026-12-17T14:25:14Z $ demo_cho C-1001
+Gold đã khớp nguồn sau 59 giây
+CRM  hạn mức:              40000000
+ERP  tổng đơn confirmed:   15000000
+Gold hạn mức | tổng | version | công bố: 40000000 | 15000000 | 3 | 2026-12-17 14:26:11.373696+00
+-- trả dữ liệu về như cũ
+2026-12-17T14:26:14Z $ demo_crm C-1001 1000000
+C-1001 | 41000000
+2026-12-17T14:26:14Z $ demo_don C-1001 -3000000
+O-10001 | confirmed | 5000000
+2026-12-17T14:26:14Z $ demo_cho C-1001
+Gold đã khớp nguồn sau 59 giây
+CRM  hạn mức:              41000000
+ERP  tổng đơn confirmed:   12000000
+Gold hạn mức | tổng | version | công bố: 41000000 | 12000000 | 4 | 2026-12-17 14:27:10.280184+00
+
+== 3. Dừng và bật lại pipeline, quy tắc observability/prometheus/slo.yaml
+2026-12-17T14:09:17Z bronze ok trong 15 phút: 4.06336253450138
+2026-12-17T14:09:17Z up=1 ScrapeDown=off PipelineStalled=off
+2026-12-17T14:09:21Z $ docker compose --profile '*' stop pipeline exit 0
+2026-12-17T14:09:31Z up=0 ScrapeDown=off PipelineStalled=off
+2026-12-17T14:09:46Z up=0 ScrapeDown=pending PipelineStalled=off
+2026-12-17T14:10:46Z up=0 ScrapeDown=firing PipelineStalled=off
+2026-12-17T14:24:13Z up=0 ScrapeDown=firing PipelineStalled=firing
+2026-12-17T14:24:16Z $ docker compose --profile '*' start pipeline exit 0
+2026-12-17T14:24:21Z up=1 ScrapeDown=firing PipelineStalled=firing
+2026-12-17T14:24:36Z up=1 ScrapeDown=off PipelineStalled=firing
+2026-12-17T14:24:56Z up=1 ScrapeDown=off PipelineStalled=off
+2026-12-17T14:24:56Z bronze ok trong 15 phút: 1.0229761488074403
+2026-12-17T14:24:56Z KẾT QUẢ ĐẠT
+
+Kết luận: Gold khớp nguồn sau mỗi lần đổi dữ liệu. ScrapeDown và PipelineStalled cùng firing khi dừng pipeline, hết sau khi bật lại.
