@@ -65,16 +65,19 @@ Mọi cổng chỉ mở trên `127.0.0.1`.
 
 ## Trạng thái và giới hạn
 
-- Chưa chạy trọn đủ profile từ máy trống, và chưa có kết quả `make test` trên toàn hệ thống. Kết quả từng phần nằm trong [evidence/](evidence/).
-- Trace LiteLLM đã đối chiếu trên Langfuse thật với mô hình giả; trace này lưu nguyên nội dung chat và kết quả công cụ, cần che khi chụp ảnh. Trace `agent-chat` chưa được đối chiếu.
+- `make test` đạt 10/10 ba lượt liên tiếp và `make verify` đạt 58/58 ngày 17/12/2026, đủ 24 container, tại commit `07fae2b`. Xem [tóm tắt](evidence/cp7-integration/summary.txt) và [báo cáo](submission/REPORT.md).
+- Sau `07fae2b`, [#33](https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/pull/33) đổi mã trả về khi đọc tài liệu ngoài quyền (503 thành 403) và [#37](https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/pull/37) sửa một panel Grafana. Chưa chạy lại ba lượt `make test` sau hai thay đổi này.
+- Lần `make up` đầu từ volume trống trên máy tích hợp dừng ở `wait_ready.py` do lỗi đường dẫn trong WSL2. Chạy lại `make up` thì thành công.
+- Trace `agent-chat` và trace LiteLLM đã đối chiếu trên Langfuse thật. Trace LiteLLM lưu nguyên nội dung chat và kết quả công cụ, cần che khi chụp ảnh.
 - Sandbox chạy bằng `runc` trên Docker Desktop (không có gVisor).
 
 ## Khi gặp lỗi
 
 - `.env` tạo từ bản cũ có `LANGFUSE_ENCRYPTION_KEY` 32 ký tự: xem [observability/README.md](observability/README.md) trước khi sinh khóa mới.
 - Đã dựng stack có profile `data` trước khi có PR #8: chạy `docker compose --profile '*' down -v` một lần (xóa toàn bộ dữ liệu trong volume).
+- WSL2 báo `FileNotFoundError` ở `scripts/wait_ready.py` khi repo nằm trên ổ Windows (`/mnt/...`): mở lại terminal, `cd` vào repo rồi chạy lại `make up`. Nên clone vào thư mục home của Linux (`~/`).
 - Các lỗi khác: [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ## Tài liệu
 
-[Kiến trúc](docs/ARCHITECTURE.md) · [Dịch vụ](docs/SERVICES.md) · [API](docs/API-SPEC.md) · [Dữ liệu](docs/DATA-SPEC.md) · [Kế hoạch nhóm](plan.md) · [Báo cáo](submission/REPORT.md)
+[Kiến trúc](docs/ARCHITECTURE.md) · [Dịch vụ](docs/SERVICES.md) · [API](docs/API-SPEC.md) · [Dữ liệu](docs/DATA-SPEC.md) · [Kế hoạch nhóm](plan.md) · [Kịch bản demo](agent/DEMO.md) · [Báo cáo](submission/REPORT.md)

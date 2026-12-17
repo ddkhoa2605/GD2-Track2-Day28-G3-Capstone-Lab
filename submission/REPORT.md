@@ -2,6 +2,8 @@
 
 **Bộ nghiệm thu đạt 10/10 ba lượt liên tiếp trên [07fae2b](https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/commit/07fae2b28187ef0d1b558223020769a7194eea94) ngày 17/12/2026.** Lần dựng đầu từ volume mới gặp lỗi đường dẫn Python trong WSL2. Sau khi vào lại thư mục và đăng ký khóa LiteLLM, hai lần make up liên tiếp thành công trên cùng volume. [Tóm tắt CP7](../evidence/cp7-integration/summary.txt) ghi cấu hình, thời điểm và kết quả từng lượt. Thời gian dùng UTC, cộng 7 giờ để đổi sang giờ Việt Nam.
 
+Bản nộp có thêm hai thay đổi sau `07fae2b`: [#33](https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/pull/33) trả 403 thay cho 503 khi đọc tài liệu ngoài quyền, [#37](https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/pull/37) sửa biểu thức một panel Grafana. Các test đơn vị và phép thử dữ liệu, cảnh báo đã chạy lại trên bản này (mục 4, 5 và 7). **Chưa chạy lại ba lượt `make test`.**
+
 ## 1. Kiến trúc
 
 ![Sơ đồ hệ thống](../assets/diagrams/overview.png)
@@ -65,6 +67,8 @@ Chạy cùng runner mà make test gọi, thêm `--output-dir evidence/cp7-integr
 
 [Năm lần thử trước đó](../evidence/integration-history/integration-attempts.txt) lần lượt đạt 9/10, 7/10, 9/10, 9/10 và 8/10. Các lần chạy riêng sau khi sửa được giữ trong log. [Lần dựng lại trên volume riêng](../evidence/integration-history/cp7-recovery.txt) cần gọi lại make up sau lỗi Airflow, sau đó đạt 10/10. Mỗi lần thay đổi mã đều cần một chuỗi ba lượt mới.
 
+Trên cây mã đã gộp #33 và #37, 18 test Agent, 35 test gateway và 19 test trong `tests/` đều đạt. Các test này không gọi mô hình thật.
+
 **CP4 lúc 16:59 ngày 17/12, giờ Việt Nam.** Dữ liệu seed 28 có 200 khách hàng, 2.400 đơn và 320 yêu cầu ban đầu. Qdrant có 45 tài liệu. Xem [lệnh và script](../evidence/cp4-1516641/README.md), [stdout nguyên văn](../evidence/cp4-1516641/run-cp4.txt) và [bảng kết quả](../evidence/cp4-gateway.txt).
 
 | Phép thử CP4 | Kết quả tại `1516641` |
@@ -79,6 +83,8 @@ Chạy cùng runner mà make test gọi, thêm `--output-dir evidence/cp7-integr
 [Thử nghiệm CDC](../evidence/cp2-cdc.txt) của Thắng xác nhận hai lần sinh dữ liệu cùng seed có cùng SHA-256. [Kiểm tra lakehouse](../evidence/cp3-lakehouse.txt) ghi nhận contract trả 422 khi dữ liệu vượt trần, bản ghi vào khu cách ly và lineage báo FAIL. Gold giữ phiên bản 2, sau đó công bố lại khi sửa nguồn. Khi xóa khách thử, bản ghi biến mất ở cả Gold và serving. Replay giữ 2.930 dòng Bronze và phiên bản Gold 6.
 
 Trên máy Khánh, [lần thứ nhất](../evidence/cp7-integration/data-1.log) và [lần thứ hai](../evidence/cp7-integration/data-2.log) có cùng băm nội dung và số ID phân biệt cho 200 khách, 2400 đơn và 320 yêu cầu. Qdrant có 45 điểm ở cả hai lần. Sau ba lần ca 4 tạo yêu cầu có duyệt, [số yêu cầu](../evidence/cp7-integration/postcount.log) tăng lên 323, không trùng khóa. [So sánh SQL hai chiều](../evidence/cp7-integration/source.log) cho 0 dòng lệch khi đo. Chưa lặp lại riêng phép thử xóa và gây lỗi contract trên máy Khánh.
+
+Tại `efe7430`, Thắng dựng riêng phần dữ liệu từ volume trống và [chạy các lệnh demo](../evidence/cp3-cp6-efe7430.txt). Giảm hạn mức C-1001 trong CRM và tăng một đơn `confirmed`, sau 59 giây Gold khớp nguồn và tăng từ phiên bản 2 lên 3. Trả dữ liệu về như cũ mất thêm 59 giây, Gold lên phiên bản 4.
 
 ## 6. An toàn và phân quyền
 
@@ -96,7 +102,9 @@ CP4 đối chiếu quyền qua Agent API và gọi thẳng cả ba MCP server. T
 
 Tại 11:20:36 UTC, Prometheus ghi nhận tỷ lệ thành công 100% trong cửa sổ 1 giờ và p95 9,75 giây trong 5 phút. Project mới chạy chưa đủ 1 giờ. [Mẫu lúc 10:59](../evidence/cp7-integration/prometheus-samples.log) cho thấy trước lần công bố Gold đầu tiên, mốc xuất bản bằng 0 làm panel tính tuổi từ năm 1970. Sau khi có bản công bố, giá trị đã trở về giây. Ảnh giữ nguyên hiện tượng này.
 
-[Lần dừng pipeline trước khi chốt mã](../evidence/integration-history/cp6-before-merge.txt) bắt đầu ở `2136bde` lúc 07:41:52. ScrapeDown chuyển firing lúc 07:43:15, PipelineStalled lúc 07:56:05. Sau khi bật lại, 10 target đều UP và cả hai cảnh báo hết lúc 07:56:30. Chưa thực hiện lần dừng cho bản chốt.
+[Lần dừng pipeline trước khi chốt mã](../evidence/integration-history/cp6-before-merge.txt) bắt đầu ở `2136bde` lúc 07:41:52. ScrapeDown chuyển firing lúc 07:43:15, PipelineStalled lúc 07:56:05. Sau khi bật lại, 10 target đều UP và cả hai cảnh báo hết lúc 07:56:30.
+
+[Phép dừng trên bản nộp](../evidence/cp3-cp6-efe7430.txt) do Thắng chạy tại `efe7430` với phần dữ liệu và Prometheus. Dừng pipeline lúc 14:09:21 UTC, ScrapeDown chuyển firing lúc 14:10:46, PipelineStalled lúc 14:24:13. Bật lại lúc 14:24:16, cả hai cảnh báo hết lúc 14:24:56.
 
 ## 8. Chi phí LLM
 
@@ -126,12 +134,17 @@ CP4 ngày 17/12 chạy Qwen3 và EmbeddingGemma qua Ollama trên máy Minh, khô
 | Ca 9 khó đối chiếu vì nhãn phân khúc và số tiền nằm ở hai danh sách riêng. | Hướng dẫn ghép từng nhãn với giá trị và đơn vị ở #23. |
 | Agent thiếu bộ đếm công cụ nên Grafana thiếu dữ liệu. | Xuất bộ đếm theo công cụ ở #22. |
 | Profile data không khai báo đủ dịch vụ phụ thuộc khi thử cảnh báo. | Chỉnh hướng dẫn nạp đủ profile ở #24. |
+| Kafka ghi log ra ngoài volume. Dựng lại container thì mất topic, còn lake giữ offset cũ nên bước Bronze lỗi. | Đặt `KAFKA_LOG_DIRS` vào volume ở #8. Stack dựng trước đó phải xóa volume một lần. |
+| Đọc tài liệu ngoài quyền trả 503 như lỗi dịch vụ. | Nhận diện đúng lỗi từ MCP và trả 403, không phân biệt tài liệu bị ẩn với ID không tồn tại, ở #33. |
+| Panel tuổi Gold hiện hơn 50 năm trước lần công bố đầu tiên vì tính từ mốc 0. | Bỏ mốc 0 trong biểu thức ở #37. |
 | Airflow, Langfuse Web và Kafka Connect có thể vượt thời hạn chờ khi cùng khởi động. | Điều chỉnh thời gian ở #27–#29. Xem [log lần khởi động](../evidence/integration-history/cp7-cold-probes.txt). |
 
 ## 10. Phần chưa kiểm chứng
 
 - [Lần dựng trước khi chốt mã](../evidence/integration-history/pre-merge.txt) dừng khi Python tìm đường dẫn làm việc ở wait_ready.py, trước bootstrap. Chưa xác định nguyên nhân gốc. [Một lần khác](../evidence/integration-history/cp7-interrupted.txt) bị gián đoạn khi máy ngủ.
-- Chưa thử dừng pipeline trên bản chốt. Chờ Thịnh hoàn tất CP5 và nhóm xác nhận thời điểm dừng.
+- Ba lượt `make test` 10/10 thuộc `07fae2b`. Chưa chạy lại sau #33 và #37.
+- Các log hiện có chưa ghi nhận lần `make up` đủ 24 container nào thành công ngay lần đầu từ volume trống.
+- Phép dừng pipeline trên bản nộp chỉ dùng phần dữ liệu và Prometheus, không có đủ 10 target.
 - Chưa chạy biến thể ẩn, kiểm thử tải dài hạn và demo trên máy khác. Kết quả dùng mô hình thật có thể thay đổi theo lượt.
 
 ## 11. Đóng góp
@@ -139,7 +152,7 @@ CP4 ngày 17/12 chạy Qwen3 và EmbeddingGemma qua Ollama trên máy Minh, khô
 | Thành viên | Phần thực hiện và commit đối chiếu |
 |---|---|
 | Khoa | Nền tảng, LiteLLM, trace và cấu hình máy. `64b9b9e`, `5ce9ae5` |
-| Thắng | Dữ liệu, CDC, Gold, kiểm tra publication và tài liệu. `b6f3e34`, `b458b7c` |
+| Thắng | Dữ liệu, CDC, Gold, kiểm tra publication, tài liệu và lệnh demo dữ liệu. `b6f3e34`, `b458b7c` |
 | Minh | JWT, MCP, A2A, xác thực phê duyệt và kiểm tra gateway. `ed6001d`, `295afd8` |
 | Thịnh | Agent, sandbox, xuất trace và thực thi Python. `310e59c`, `b705174` |
 | Khánh | Tài liệu mẫu, runner, quan sát, tích hợp và các sửa đổi sau review. `08b4964`, `25c25e5`, `7742476`, `8cfd03e` |
