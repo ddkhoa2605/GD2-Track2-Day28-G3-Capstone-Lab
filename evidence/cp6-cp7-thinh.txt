@@ -1,0 +1,56 @@
+CP6–CP7 | Đối chiếu và kiểm tra bổ sung của Thịnh
+Commit đối chiếu: 07fae2b28187ef0d1b558223020769a7194eea94
+
+CP6 trên máy tích hợp của Khánh
+- Log observation ghi 10/10 target UP, 8/8 quy tắc hoạt động, 16/16 panel
+  có dữ liệu, có trace agent-chat và litellm-acompletion.
+- Ca 5 của lượt 20261217T111717Z-80c0d9f3 có trace cùng session và bốn
+  span TOOL: query_gold, read_crm, search_documents, read_erp. Đây là
+  kết quả của máy tích hợp, đã đối chiếu với báo cáo JSON của runner.
+- Chưa có log dừng/bật Pipeline trên stack tích hợp của commit này.
+
+CP6 kiểm tra bổ sung trên máy Thịnh · 17/12/2026 UTC
+- Build Pipeline từ Dockerfile ở commit 07fae2b. Chạy Pipeline thật với
+  lake cục bộ và Prometheus v3.5.0 trong mạng Docker riêng. Prometheus dùng
+  nguyên bộ rule slo.yaml của repo. Interval scrape và đánh giá là 5 giây
+  trong phép thử, giữ nguyên điều kiện ScrapeDown liên tục 1 phút.
+- promtool test rules slo.test.yml: SUCCESS. Bộ test kiểm ngưỡng và phục
+  hồi của PipelineStalled, PipelineErrors và ScrapeDown theo chuỗi mẫu.
+- promtool kiểm biểu thức panel tuổi Gold ở PR #37, commit e1221d4:
+  SUCCESS. Metric thiếu hoặc bằng 0 không tạo mẫu. Timestamp dương cho
+  đúng tuổi khi công bố lần đầu và khi cập nhật.
+- Kiểm tra trực tiếp qua API Prometheus với lệnh dừng và bật container
+  Pipeline thử:
+  2026-12-17T12:09:35Z  Trước khi dừng   up=1  ScrapeDown không firing
+  2026-12-17T12:10:50Z  Pipeline dừng    up=0  ScrapeDown firing
+  2026-12-17T12:11:01Z  Pipeline bật lại up=1  ScrapeDown hết firing
+- Phép thử trực tiếp xác nhận ScrapeDown và phục hồi trên stack cô lập.
+  PipelineStalled được xác minh bằng promtool. Lượt đo 10 target và trace
+  trên stack nhóm lấy từ máy Khánh, không hợp nhất thành cùng một lần chạy.
+
+CP7 trên máy tích hợp của Khánh
+- Ba báo cáo JSON và ba log đều ghi 10/10 ở cùng commit 07fae2b.
+  Run ID: 20261217T111012Z-2dd0ea31, 20261217T111342Z-a3af4851,
+  20261217T111717Z-80c0d9f3. Cây tests/ của commit nghiệm thu khớp main.
+- Lần make up đầu từ volume trống thoát 2. Python báo FileNotFoundError
+  khi xác định đường dẫn import tương đối của scripts/wait_ready.py trên WSL2.
+  Hai lần chạy sau trên cùng volume thoát 0. Đã xác nhận chạy lại ổn định
+  trên volume đó. Chưa xác nhận dựng thành công ngay lần đầu từ volume trống.
+- docker compose --profile '*' config --quiet đạt và liệt kê 24 service
+  trên máy Thịnh. Bộ test cục bộ 17 Agent và 4 Sandbox đạt.
+  Docker nhận khoảng 5,8 GiB RAM và 4 CPU. Các service đang chạy thuộc
+  project khác. Chưa có stack tích hợp của nhóm trên máy này để chạy lại
+  CP7 trọn vẹn.
+
+Điều kiện chốt phần CP7 còn mở
+- Trên máy tích hợp, ghim đúng commit cần nghiệm thu, kiểm tra cwd ở phiên
+  WSL và kiểm tra scripts/wait_ready.py đọc được trước khi chạy make up.
+- Dùng project và volume riêng trên máy lab có các cổng 281xx tương ứng
+  còn trống. Lưu danh sách container/volume trước khi bắt đầu, log lần
+  make up đầu và mã thoát. Chạy make up lần hai trên cùng volume và so dữ liệu.
+- Khi cold start đạt, chạy lại make test ba lượt trên cùng commit, lưu
+  báo cáo từng lượt và đối chiếu ca 4, 7, 10 cùng trace Langfuse.
+
+Nguồn tích hợp đã đối chiếu
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/blob/a47b970fef1d3d17c8c3cd0294ee6d0291b1dbbf/evidence/cp6-observability.txt
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/tree/a47b970fef1d3d17c8c3cd0294ee6d0291b1dbbf/evidence/cp7-integration
