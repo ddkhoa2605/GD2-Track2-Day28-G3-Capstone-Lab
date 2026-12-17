@@ -712,7 +712,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "time() - max(day28_pipeline_published_seconds)",
+          "expr": "time() - (max(day28_pipeline_published_seconds) > 0)",
           "legendFormat": "Tuổi bản Gold",
           "range": true,
           "datasource": {
