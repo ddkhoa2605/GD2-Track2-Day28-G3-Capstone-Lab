@@ -3,6 +3,8 @@
 HUMANS = frozenset({"viewer", "analyst", "admin"})
 ROLES = HUMANS | {"research"}
 PRIVILEGED = frozenset({"analyst", "admin"})
+# LiteLLM relays this exact MCP error for both unknown and role-filtered IDs.
+DOCUMENT_NOT_VISIBLE = "Không tìm thấy tài liệu"
 TOOL_ROLES = {
     "describe_dataset": ROLES,
     "read_crm": HUMANS,

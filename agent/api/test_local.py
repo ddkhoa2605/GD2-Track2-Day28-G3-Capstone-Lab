@@ -90,6 +90,28 @@ class LocalAgentTest(unittest.TestCase):
         self.assertIn("day28_agent_chat_seconds", metrics.text)
         self.assertIn("day28_agent_tool_denied_total", metrics.text)
 
+    def test_document_visibility_does_not_hide_service_errors(self):
+        body = {"tool": "get_document", "args": {"doc_id": "DOC-CREDIT-05"}}
+        with (
+            patch.object(app.state.tools, "local_demo", False),
+            patch.dict(os.environ, {"AGENT_LITELLM_KEY": "test-key"}),
+            patch("tools.streamable_http_client") as transport,
+            patch("tools.ClientSession") as session,
+        ):
+            transport.return_value.__aenter__.return_value = (None, None, None)
+            remote = session.return_value.__aenter__.return_value
+            remote.list_tools.return_value = SimpleNamespace(tools=[SimpleNamespace(name="get_document")])
+            remote.call_tool.side_effect = [
+                SimpleNamespace(isError=True, content=[SimpleNamespace(text="Không tìm thấy tài liệu")]),
+                SimpleNamespace(isError=True, content=[SimpleNamespace(text="Qdrant unavailable")]),
+                httpx.ConnectError("upstream unavailable"),
+            ]
+            for expected in (403, 503, 503):
+                result = self.client.post("/tools/call", json=body, headers=self.viewer)
+                self.assertEqual(result.status_code, expected)
+                self.assertNotIn("DOC-CREDIT-05", result.text)
+                self.assertNotIn("unavailable", result.text)
+
     def test_real_write_requires_a_live_approval_context(self):
         with self.assertRaises(ToolUnavailable):
             Tools(local_demo=False).call("create_credit_request", {})

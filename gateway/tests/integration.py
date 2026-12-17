@@ -382,6 +382,28 @@ async def check_approval_flow(client, db):
     viewer = await login("viewer")
     analyst = await login("analyst")
 
+    async def document(who, doc_id):
+        return await client.post(
+            AGENT + "/tools/call",
+            headers=who,
+            json={"tool": "get_document", "args": {"doc_id": doc_id}},
+        )
+
+    allowed = await document(analyst, "DOC-CREDIT-02")
+    assert allowed.status_code == 200
+    assert allowed.json()["result"]["doc_id"] == "DOC-CREDIT-02"
+    hidden = await document(viewer, "DOC-CREDIT-02")
+    missing = await document(viewer, "DOC-CREDIT-99")
+    assert hidden.status_code == missing.status_code == 403, hidden.status_code
+    assert (
+        hidden.json()
+        == missing.json()
+        == {"detail": "Không thể truy cập tài liệu này."}
+    )
+    print(
+        "Agent + LiteLLM + Knowledge: analyst 200, restricted and missing IDs both 403"
+    )
+
     def rows():
         return db.execute(
             "SELECT id,status FROM erp.credit_requests WHERE requested_vnd=2000000"

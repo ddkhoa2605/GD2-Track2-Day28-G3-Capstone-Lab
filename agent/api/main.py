@@ -17,7 +17,15 @@ from langgraph.types import Command
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel, Field, StringConstraints
 from telemetry import active_spans, send_trace
-from tools import DENIED, PERMISSIONS, WRITERS, Tools, ToolUnavailable, request_authorization
+from tools import (
+    DENIED,
+    PERMISSIONS,
+    WRITERS,
+    DocumentAccessDenied,
+    Tools,
+    ToolUnavailable,
+    request_authorization,
+)
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8000)]
 ThreadId = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9_-]{1,100}$")]
@@ -219,6 +227,9 @@ def call_tool(body: ToolCall, identity: Identity, request: Request):
     token = request_authorization.set(request.headers["authorization"])
     try:
         return {"tool": body.tool, "result": app.state.tools.call(body.tool, body.args)}
+    except DocumentAccessDenied as exc:
+        DENIED.labels(body.tool, identity["role"]).inc()
+        raise HTTPException(403, str(exc)) from exc
     except ToolUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc
     finally:
