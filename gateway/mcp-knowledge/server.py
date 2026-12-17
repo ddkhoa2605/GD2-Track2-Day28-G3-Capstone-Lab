@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 
 import httpx
 from day28_auth import document_roles
+from day28_auth.rbac import DOCUMENT_NOT_VISIBLE
 from pydantic import Field, StringConstraints
 from shared.tools import GatewayMCP, UserError
 from shared.web import AuthenticatedApp, required
@@ -88,7 +89,7 @@ async def get_document(
     """
     hits = await documents(doc_id=doc_id, limit=1)
     if not hits:
-        raise UserError("Không tìm thấy tài liệu")
+        raise UserError(DOCUMENT_NOT_VISIBLE)
     return hits[0]
 
 

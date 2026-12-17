@@ -106,7 +106,7 @@ Giữ tên đầy đủ của `tools/list` khi gọi qua proxy. Trả tên ngắ
 | `query_gold` | JSON của pipeline chứa `gold_version`. Cần `account_id` với `account_facts`. |
 | `get_lineage` | Sự kiện lineage và `gold_version` |
 | `search_documents` | `documents[]` với `doc_id`, `title`, `category`, `content` |
-| `get_document` | Một tài liệu theo `doc_id`. Không phân biệt ID không tồn tại với ID bị ẩn. |
+| `get_document` | Một tài liệu theo `doc_id`. Với ID bị ẩn hoặc không tồn tại, MCP trả cùng lỗi `isError=true` và Agent trả HTTP 403 qua `/tools/call`. Lỗi kết nối dịch vụ vẫn trả HTTP 503. |
 | `create_credit_request` | `request_id`, `status`, `created`, `idempotent_replay` |
 
 `ask_research_agent` là công cụ của Agent API. Chỉ analyst/admin được gọi. Lấy card qua `GET /.well-known/agent-card.json`. Gửi `POST /` kèm `Authorization: Bearer <A2A_TOKEN>` và JSON-RPC `message/send`. Xem [ví dụ gọi trong kiểm thử](tests/integration.py). Khi tác vụ `completed`, đọc artifact `answer` tại `parts[0].text` và `sources` tại `parts[0].data.doc_ids`. Nếu `failed`, trả thông báo lỗi. Tác vụ lưu trong RAM của Research Agent.

@@ -11,6 +11,7 @@ import httpx
 from approval import approval_credentials
 from day28_auth import TOOL_ROLES
 from day28_auth.approvals import HEADER
+from day28_auth.rbac import DOCUMENT_NOT_VISIBLE
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from prometheus_client import Counter
@@ -31,6 +32,10 @@ READ_SERVERS = {
 
 class ToolUnavailable(Exception):
     pass
+
+
+class DocumentAccessDenied(ToolUnavailable):
+    """The document is outside the caller's view, including unknown IDs."""
 
 
 async def submit_credit_request(args):
@@ -65,12 +70,21 @@ async def gateway_call(server, tool, args, key, authorization, extra_headers=Non
         if not name:
             raise ToolUnavailable(f"Gateway chưa cung cấp {tool}.")
         result = await session.call_tool(name, args)
-        if result.isError:
-            raise ToolUnavailable(f"MCP từ chối hoặc không thực hiện được {tool}.")
-        data = result.structuredContent or json.loads(result.content[0].text)
-        if not isinstance(data, dict):
-            raise ToolUnavailable(f"Phản hồi của {tool} không hợp lệ.")
-        return data
+        if not result.isError:
+            data = result.structuredContent or json.loads(result.content[0].text)
+            if not isinstance(data, dict):
+                raise ToolUnavailable(f"Phản hồi của {tool} không hợp lệ.")
+            return data
+
+    # Check after the SDK closes its task groups so ExceptionGroup cannot
+    # wrap a document denial and turn it into a transport error.
+    if (
+        tool == "get_document"
+        and len(result.content) == 1
+        and getattr(result.content[0], "text", None) == DOCUMENT_NOT_VISIBLE
+    ):
+        raise DocumentAccessDenied("Không thể truy cập tài liệu này.")
+    raise ToolUnavailable(f"MCP từ chối hoặc không thực hiện được {tool}.")
 
 
 def ask_research(question):
