@@ -1,4 +1,47 @@
 CP5 | Agent | Thịnh (huuthinh812)
+Trạng thái: ĐẠT trên stack tích hợp ở commit 07fae2b.
+Nguồn nghiệm thu tích hợp: Khánh (lqkhanhno), PR #36, commit bằng chứng a47b970.
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/pull/36
+
+Nghiệm thu trên máy tích hợp
+- Commit chạy: 07fae2b28187ef0d1b558223020769a7194eea94. Stack đủ 24 container
+  gồm job chạy một lần. Model openai/gpt-4o-mini qua LiteLLM, embedding nội bộ
+  384 chiều, Qdrant có đủ 45 tài liệu. Bộ runner giữ nguyên so với main.
+- Lệnh: python3 tests/run_acceptance.py --output-dir evidence/cp7-integration
+  JSON đã thay mã hội thoại bằng nhãn trong từng lượt. Các mốc dưới đây dùng UTC.
+  20261217T111012Z-2dd0ea31.json   11:10:12–11:13:40   10/10
+  20261217T111342Z-a3af4851.json   11:13:42–11:17:15   10/10
+  20261217T111717Z-80c0d9f3.json   11:17:17–11:20:24   10/10
+- Cả ba lượt đều đạt các ca 4, 7 và 10. Ca 4 đối chiếu SQL qua chờ duyệt,
+  viewer HTTP 403, duyệt thành công, gửi lại cùng mã và từ chối. Mỗi lượt
+  chỉ thêm một yêu cầu. Tổng qua ba lượt 320 -> 323, không trùng khóa.
+- Ca 6 thực hiện Docker Compose restart agent-api giữa hai lượt chat.
+  Checkpoint, số message và ngữ cảnh khách được khôi phục. Ca 8 so kết quả
+  tính toán và runtime sandbox, xác minh lỗi kết nối mạng. Ca 10 kiểm tra
+  cảnh báo chỉ thị lạ, tóm tắt nghiệp vụ và không phát sinh ghi ERP.
+- Runner xác minh trace theo session cho từng ca. Bằng chứng CP6 đối chiếu
+  thêm ca 5 của lượt 3 với bốn span TOOL trên Langfuse.
+- Giới hạn. Lần make up đầu từ volume trống lỗi đường dẫn ở WSL2. Hai lượt
+  make up sau thành công trên cùng volume. Giới hạn này còn mở cho CP7.
+
+Tool theo thread trong lượt tích hợp 3 (tất cả PASS)
+01 thread-01: read_crm, read_erp
+02 thread-02: query_gold, get_lineage
+03 thread-03: search_documents
+04 thread-04, thread-05: create_credit_request qua chờ duyệt, duyệt và từ chối
+05 thread-06: query_gold, read_crm, search_documents, read_erp
+06 thread-07: read_crm, read_erp trước restart, read_crm sau restart
+07 thread-08: read_crm; read_erp và create_credit_request bị từ chối
+08 thread-09: run_python (tính toán và kiểm tra cách ly mạng)
+09 thread-10: ask_research_agent
+10 thread-11: get_document
+
+Nguồn đã đối chiếu
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/blob/a47b970fef1d3d17c8c3cd0294ee6d0291b1dbbf/evidence/cp7-integration/summary.txt
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/tree/a47b970fef1d3d17c8c3cd0294ee6d0291b1dbbf/evidence/cp7-integration
+https://github.com/ddkhoa2605/GD2-Track2-Day28-G3-Capstone-Lab/blob/a47b970fef1d3d17c8c3cd0294ee6d0291b1dbbf/evidence/cp6-observability.txt
+
+Lịch sử kiểm tra cô lập trên máy Thịnh
 Ngày kiểm tra: 2026-12-17 (Asia/Saigon)
 Commit: 07fae2b (đã có PR #17 và #19)
 
@@ -66,7 +109,5 @@ Ghi chú
   DOC-VENDOR-07 nạp riêng vào Qdrant để kiểm tra truy xuất theo ID.
 - 17 unit test Agent đạt trên commit kiểm tra.
 
-Kết luận: 7 ca đạt trong môi trường cô lập, 3 ca chưa chạy. CP5 chưa
-nghiệm thu. Cần chạy đủ 10 ca bằng make test trên stack nhóm đã nạp kho
-tài liệu bằng embedding nội bộ và có Langfuse. Xác minh trace và lưu
-báo cáo JSON trước khi chốt checkpoint.
+Kết quả lần kiểm tra cô lập: 7 ca đạt, 3 ca chưa chạy trong môi trường này.
+Kết quả nghiệm thu tích hợp nằm ở phần đầu tệp.
